@@ -26,6 +26,26 @@
 //      storage do not stop start-up: the page's start-up block runs to its
 //      end without throwing.
 //
+//   5. Round 2 (the reviewer's stop on feb0935):
+//      a. A slot whose stored crew note carries a draft number of one billion
+//         imports, and the draft list is not padded to it: not by the import
+//         and not by start-up. The note is dropped by the load rule; a note
+//         with a small whole draft number beside it is kept. This group runs
+//         last: on a page without the cure it runs out of memory.
+//      b. A slot with no u (a legacy slot) imports.
+//      c. A stored slot list that parses to null does not stop the boot
+//         restore of the crew memory.
+//      d. A session field that is not a string reads "Invalid file." before
+//         any field is written.
+//      e. The eight clauses group 2 did not reach: the root as an array, a
+//         slot state that is an array, a vault insights, a canon title, a
+//         canon ts and a slot title that are not strings, a slot u that is
+//         not a number, an active slot of -1.
+//      f. More vault entries than VAULT_MAX, or more canon pieces than
+//         CANON_MAX, read "Invalid file."; exactly that many import. The two
+//         limits are the page's own, the ones logVault and publishCanon stop
+//         at.
+//
 // What it does not pin: how the page looks (the stylesheet is not applied),
 // a real browser's HTML parser (a render is read as the string it assigns to
 // innerHTML), the session fields (they are written to field values, never to
@@ -107,19 +127,20 @@ var page={
   // not measure.
   ts:function(){return 'Dec 1, 2026, 9:00 AM';},
   checkComplete:function(){}, getFieldsSnapshot:function(){return '';},
-  loadGroqMemoryFromState:function(){}, updateMemoryBadges:function(){},
+  resetGroqMemoryFolds:function(){}, updateMemoryBadges:function(){},
   detectMobile:function(){return true;}, updateOllamaBtn:function(){}, pollOllama:function(){},
   switchTab:function(){}, showCapModal:function(){}
 };
-var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS'];
-var FNS=['esc','ldVault','svVault','ldCanon','svCanon','ldSlots','svSlots','getActiveSlot','setActiveSlot',
+var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX'];
+var VARS=['GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX'];
+var FNS=['sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot','esc','ldVault','svVault','ldCanon','svCanon','ldSlots','svSlots','getActiveSlot','setActiveSlot',
   'renderVault','renderCanon','renderSlotsOverlay','logVault','publishCanon','saveCurrentToSlot','captureCurrentState',
   'exportAll','importState'];
 // The start-up block: the page's one immediately run function that restores
 // the session and renders the vault and the canon.
 var bootAt=html.indexOf('(function(){\n  isRestoring=true;');
 var boot=bootAt<0?'':html.slice(bootAt,lift.braceEnd(html,html.indexOf('{',bootAt))+1)+')()';
-var source=CONSTS.map(from.constant).concat(FNS.map(from.fn)).filter(Boolean).join('\n');
+var source=CONSTS.map(from.constant).concat(VARS.map(from.variable)).concat(FNS.map(from.fn)).filter(Boolean).join('\n');
 var app=lift.run(page,
   'var isRestoring=false, isMobile=false, pollTimer=null, lastSavedSnapshot="";'+
   'var groqMemory={a:[],b:[]}, groqDrafts={a:[],b:[]};\n'+source+
@@ -127,6 +148,10 @@ var app=lift.run(page,
   '\nout.boot=function(){'+(boot?boot+';':'throw new Error("the page has no start-up block");')+'};'+
   '\nout.restoring=function(){return isRestoring;};'+
   '\nout.setOllama=function(on){ollamaMode=!!on;};'+
+  '\nout.drafts=function(){return groqDrafts;};'+
+  '\nout.memory=function(){return groqMemory;};'+
+  '\nout.VAULT_MAX=typeof VAULT_MAX==="undefined"?undefined:VAULT_MAX;'+
+  '\nout.CANON_MAX=typeof CANON_MAX==="undefined"?undefined:CANON_MAX;'+
   '\nreturn out;'
 );
 
@@ -204,8 +229,24 @@ var WRONG=[
   ['six slots',function(f){f.slots=[null,null,null,null,null,null];}],
   ['an active slot of 7',function(f){f.activeSlot=7;}],
   ['an active slot of 1.5',function(f){f.activeSlot=1.5;}],
-  ['an active slot that is a string',function(f){f.activeSlot='0';}]
+  ['an active slot that is a string',function(f){f.activeSlot='0';}],
+  // 5e. The clauses the list above did not reach.
+  ['a root that is an array',function(f){return [f];}],
+  ['a slot state that is an array',function(f){f.slots[0].state=[];}],
+  ['a vault insights that is not a string',function(f){f.vault[0].insights=3;}],
+  ['a canon title that is not a string',function(f){f.canon[0].title=3;}],
+  ['a canon ts that is not a string',function(f){f.canon[0].ts=3;}],
+  ['a slot title that is not a string',function(f){f.slots[0].title=3;}],
+  ['a slot u that is not a number',function(f){f.slots[0].u='1';}],
+  ['an active slot of -1',function(f){f.activeSlot=-1;}],
+  // 5d. A session field that is not a string, after one that is.
+  ['a session field that is not a string',function(f){f.session.context={toString:null,valueOf:null};}],
+  // 5f. One over each of the page's own limits.
+  ['one vault entry over VAULT_MAX',function(f){f.vault=entries(f.vault[0],need(app.VAULT_MAX,'VAULT_MAX')+1);}],
+  ['one canon piece over CANON_MAX',function(f){f.canon=entries(f.canon[0],need(app.CANON_MAX,'CANON_MAX')+1);}]
 ];
+function need(n,name){if(typeof n!=='number')throw new Error('the page names no '+name);return n;}
+function entries(one,count){var out=[];for(var i=0;i<count;i++)out.push(Object.assign({},one));return out;}
 WRONG.forEach(function(w){
   group('2. '+w[0],function(){
     reset();
@@ -214,8 +255,8 @@ WRONG.forEach(function(w){
     var before=snapshot();
     var file=crafted(); file.vault[0].ts=file.canon[0].ts=file.slots[0].ts='Dec 1, 2026, 9:00 AM';
     file.session.sm='Invented draft from the file.';
-    w[1](file);
     var threw=null;
+    try{var swap=w[1](file);if(swap!==undefined)file=swap;}catch(e){threw=String(e&&e.message||e);}
     try{importText(JSON.stringify(file));renderAll();}catch(e){threw=String(e&&e.message||e);}
     expect('2. '+w[0]+': nothing throws',threw,null);
     expect('2. '+w[0]+': the page says "Invalid file."',alerts,['Invalid file.']);
@@ -264,6 +305,56 @@ group('4. start-up',function(){
   try{app.boot();}catch(e){threw=String(e&&e.message||e);}
   expect('4. a bad stored vault entry and a bad stored canon entry do not stop start-up',threw,null);
   expect('4. start-up runs to its end',app.restoring(),false);
+});
+
+// ── 5. Round 2. ──
+group('5b. a slot with no u',function(){
+  reset();
+  var file=crafted(); file.slots[0].ts='Dec 1, 2026, 9:00 AM'; delete file.slots[0].u;
+  file.vault[0].ts=file.canon[0].ts='Dec 1, 2026, 9:00 AM';
+  importText(JSON.stringify(file));
+  expect('5b. a legacy slot with no u imports without an alert',alerts,[]);
+  expect('5b. the slot is stored as the file holds it',JSON.parse(store.cw_slots_v1||'null'),file.slots);
+  var threw=null;
+  try{app.renderSlotsOverlay();}catch(e){threw=String(e&&e.message||e);}
+  expect('5b. the slot list renders it',threw,null);
+});
+group('5c. a stored slot list that parses to null',function(){
+  reset();
+  store.cw_slots_v1='null'; store.cw_active_slot_v1='0';
+  var threw=null;
+  try{app.restoreGroqMemoryAtBoot();}catch(e){threw=String(e&&e.message||e);}
+  expect('5c. the boot restore of the crew memory does not throw',threw,null);
+  expect('5c. the crew memory is empty',[app.memory().a,app.memory().b],[[],[]]);
+});
+group('5f. exactly the page\'s limits',function(){
+  reset();
+  var file=crafted(); file.vault[0].ts=file.canon[0].ts=file.slots[0].ts='Dec 1, 2026, 9:00 AM';
+  file.vault=entries(file.vault[0],need(app.VAULT_MAX,'VAULT_MAX'));
+  file.canon=entries(file.canon[0],need(app.CANON_MAX,'CANON_MAX'));
+  importText(JSON.stringify(file));
+  expect('5f. VAULT_MAX vault entries and CANON_MAX canon pieces import without an alert',alerts,[]);
+  expect('5f. all of them are stored',[JSON.parse(store.cw_vault_v5||'[]').length,JSON.parse(store.cw_canon_v5||'[]').length],[app.VAULT_MAX,app.CANON_MAX]);
+  expect('5f. logVault stops at VAULT_MAX and publishCanon at CANON_MAX',
+    [/e\.length>=VAULT_MAX\b/.test(from.fn('logVault')),/e\.length>=CANON_MAX\b/.test(from.fn('publishCanon'))],[true,true]);
+});
+// Last: on a page without the cure, this pads a list to a billion entries.
+group('5a. a crew note with a huge draft number',function(){
+  reset();
+  var file=crafted(); file.vault[0].ts=file.canon[0].ts=file.slots[0].ts='Dec 1, 2026, 9:00 AM';
+  file.slots[0].state.__groqMemoryA=[
+    {v:2,stage:'sparring-sm',rating:null,points:'Invented point, kept.',draft:2,ts:1},
+    {v:2,stage:'battle-sfq',rating:null,points:'Invented point, crafted.',draft:1e9,ts:2}
+  ];
+  file.slots[0].state.__groqDraftsA=['invented-hash-one','invented-hash-two'];
+  importText(JSON.stringify(file));
+  expect('5a. the file imports without an alert',alerts,[]);
+  expect('5a. the import does not pad the draft list',app.drafts().a.length,2);
+  expect('5a. the load rule drops the crafted note and keeps the other',app.memory().a.map(function(n){return [n.points,n.draft];}),[['Invented point, kept.',2]]);
+  var threw=null;
+  try{app.boot();app.restoreGroqMemoryAtBoot();}catch(e){threw=String(e&&e.message||e);}
+  expect('5a. the page still starts',threw,null);
+  expect('5a. start-up does not pad the draft list',app.drafts().a.length,2);
 });
 
 finished=true;

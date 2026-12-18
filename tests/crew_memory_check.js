@@ -119,9 +119,9 @@ var page={
   healGroqSlot:function(){return Promise.resolve(false);}, groqDeadSlotMessage:function(){return '';}
 };
 var VARS=['VENDOR_BUDGET','GROQ_NO_VOICE','GROQ_FAMILY_A','GROQ_FAMILY_B','GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP',
-  'groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','groqDrafts','GROQ_NOTE_MAX_WORDS',
+  'groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','groqDrafts','GROQ_NOTE_MAX_WORDS',
   'GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS'];
-var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS'];
+var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX'];
 var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','readStoredSlotModel','getSlotModel',
   'getSlotConfig','getModelLabel','getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens',
   'truncateSparringContext','getMaxTokens','groqBudgetError',

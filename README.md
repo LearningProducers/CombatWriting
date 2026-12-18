@@ -109,6 +109,9 @@ sentence updated at v41.8; everything else on this page is new.
   text, never as markup, and one bad stored entry no longer stops the page
   from loading. A copy of the page saved before v41.13 keeps the old
   behavior until it is downloaded again.
+  Saved slots: a crew note in a slot whose draft number is not a whole
+  number up to 1,000 is dropped when the slot loads, so a crafted slot can
+  no longer stop the page at every load.
 
 The repository also carries `gmail.html`, a separate one-page tool that
 opens a prefilled Gmail compose from a link. It is not part of Combat
