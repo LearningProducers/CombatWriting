@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.12 · Crew memory made explicit: notes, drafts, a fold (2026-11-13)      ║
+║  v41.13 · Import checked before writing; timestamps escaped (2026-12-18)     ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -1818,7 +1818,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.12</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.13</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1827,7 +1827,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.12</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.13</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -2444,7 +2444,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.12</span>
+    <span class="ovb-label">Combat Writing v41.13</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2476,7 +2476,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.12';
+const APP_VERSION='v41.13';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -3667,6 +3667,30 @@ function importState(evt){
   r.onload=(e)=>{
     try{
       const raw=JSON.parse(e.target.result);
+      // v41.13 — The file is checked before anything is written. Through
+      // v41.12 an imported vault, canon and slot list went to storage as the
+      // file held them, so a crafted timestamp reached the page as markup and
+      // a wrong type broke the render at every load. The shapes below are the
+      // ones the page itself writes (logVault, publishCanon, the slot saves),
+      // so a file made by EXPORT ALL imports unchanged.
+      const isStr=x=>typeof x==='string';
+      const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+      const okVault=x=>isObj(x)&&isStr(x.title)&&isStr(x.insights)&&isStr(x.ts)&&typeof x.offline==='boolean';
+      const okCanon=x=>isObj(x)&&isStr(x.title)&&isStr(x.piece)&&isStr(x.ts);
+      // A slot from before numeric timestamps has no u; renderSlotsOverlay
+      // still sorts it by ts.
+      const okSlot=x=>x===null||(isObj(x)&&isObj(x.state)&&isStr(x.title)&&isStr(x.ts)&&(x.u===undefined||typeof x.u==='number'));
+      // The session fields land by .value, after the check: each one is a
+      // string or absent, so no write can throw halfway through.
+      const sess=isObj(raw)?(raw.session||raw):null;
+      if(!isObj(raw)
+        ||!FIELDS.every(id=>sess[id]===undefined||isStr(sess[id]))
+        ||(raw.vault!==undefined&&!(Array.isArray(raw.vault)&&raw.vault.length<=VAULT_MAX&&raw.vault.every(okVault)))
+        ||(raw.canon!==undefined&&!(Array.isArray(raw.canon)&&raw.canon.length<=CANON_MAX&&raw.canon.every(okCanon)))
+        ||(raw.slots!==undefined&&!(Array.isArray(raw.slots)&&raw.slots.length<=MAX_SLOTS&&raw.slots.every(okSlot)))
+        ||(raw.activeSlot!==undefined&&!(Number.isInteger(raw.activeSlot)&&raw.activeSlot>=0&&raw.activeSlot<MAX_SLOTS))){
+        alert('Invalid file.');return;
+      }
       const st=raw.session||raw;
       FIELDS.forEach(id=>{const el=g(id);if(el&&st[id]!==undefined)el.value=st[id];});
       if(raw.vault){svVault(raw.vault);renderVault();}
@@ -4173,7 +4197,7 @@ function renderSlotsOverlay() {
     row.className = 'slot-row' + (isActive ? ' active-slot' : '');
     const nameClass = isEmpty ? 'slot-name empty' : (isActive ? 'slot-name active-name' : 'slot-name');
     const nameText = isEmpty ? '— EMPTY —' : esc(slot.title || 'Untitled');
-    const tsText = isEmpty ? '' : `<div class="slot-ts">${slot.ts}</div>`;
+    const tsText = isEmpty ? '' : `<div class="slot-ts">${esc(String(slot.ts||''))}</div>`;
     let actions = '';
     if (!isEmpty) {
       actions += `<button class="slot-btn slot-btn-load" onclick="loadSlot(${i})">LOAD</button>`;
@@ -4267,6 +4291,9 @@ document.addEventListener('keydown', function(e) {
 });
 
 
+// v41.13 — the most vault entries logVault keeps; importState refuses a file
+// that holds more.
+const VAULT_MAX = 100;
 function ldVault(){try{return JSON.parse(localStorage.getItem('cw_vault_v5')||'[]');}catch(err){alert('Vault data could not be read — possible storage corruption. Export All immediately to protect your data.');return[];}}
 function svVault(e){try{localStorage.setItem('cw_vault_v5',JSON.stringify(e));}catch(err){alert('Storage error — your vault entry could not be saved. Export All immediately to protect your data.');}}
 function showCapModal(type){
@@ -4294,7 +4321,7 @@ function renderVault(){
     const realIdx=allEntries.indexOf(e);
     const card=document.createElement('div');
     card.className='entry-card '+(e.offline?'entry-card-ollama':'entry-card-vault');
-    card.innerHTML=`<div class="entry-meta"><div class="entry-title ${e.offline?'entry-title-ollama':'entry-title-vault'}">${esc(e.title)}${e.offline?' <span style="font-size:9px;color:#22c55e55">[OFFLINE]</span>':''}</div><div class="entry-ts">${e.ts}</div></div><div class="entry-body" id="vb-${realIdx}">${esc(e.insights)}</div><textarea class="entry-edit-area" id="ve-${realIdx}" style="display:none;">${esc(e.insights)}</textarea><div class="entry-actions"><button class="entry-btn entry-btn-copy" onclick="cpVault(${realIdx},this)">COPY</button><button class="entry-btn entry-btn-edit" onclick="edVault(${realIdx})">EDIT</button><button class="entry-btn entry-btn-delete" onclick="delVault(${realIdx})">DELETE</button></div><button class="entry-edit-save" id="vs-${realIdx}" style="display:none;" onclick="svEdVault(${realIdx})">SAVE EDIT</button>`;
+    card.innerHTML=`<div class="entry-meta"><div class="entry-title ${e.offline?'entry-title-ollama':'entry-title-vault'}">${esc(e.title)}${e.offline?' <span style="font-size:9px;color:#22c55e55">[OFFLINE]</span>':''}</div><div class="entry-ts">${esc(String(e.ts||''))}</div></div><div class="entry-body" id="vb-${realIdx}">${esc(e.insights)}</div><textarea class="entry-edit-area" id="ve-${realIdx}" style="display:none;">${esc(e.insights)}</textarea><div class="entry-actions"><button class="entry-btn entry-btn-copy" onclick="cpVault(${realIdx},this)">COPY</button><button class="entry-btn entry-btn-edit" onclick="edVault(${realIdx})">EDIT</button><button class="entry-btn entry-btn-delete" onclick="delVault(${realIdx})">DELETE</button></div><button class="entry-edit-save" id="vs-${realIdx}" style="display:none;" onclick="svEdVault(${realIdx})">SAVE EDIT</button>`;
     c.appendChild(card);
   });
 }
@@ -4302,7 +4329,7 @@ function renderVault(){
 function logVault(){
   const ins=v('insights');if(!ins){alert('Key Insights is empty.');return;}
   const e=ldVault();
-  if(e.length>=100){showCapModal('vault');return;}
+  if(e.length>=VAULT_MAX){showCapModal('vault');return;}
   e.unshift({title:v('vault-title')||'Untitled',insights:ins,ts:ts(),offline:ollamaMode});
   svVault(e);renderVault();switchTab('vault');
 }
@@ -4320,6 +4347,9 @@ function svEdVault(i){const edit=g(`ve-${i}`);if(!edit)return;const e=ldVault();
 // ─────────────────────────────────────────────
 //  CANON
 // ─────────────────────────────────────────────
+// v41.13 — the most canon pieces publishCanon keeps; importState refuses a
+// file that holds more.
+const CANON_MAX = 30;
 function ldCanon(){try{return JSON.parse(localStorage.getItem('cw_canon_v5')||'[]');}catch(err){alert('Canon data could not be read — possible storage corruption. Export All immediately to protect your data.');return[];}}
 function svCanon(e){try{localStorage.setItem('cw_canon_v5',JSON.stringify(e));}catch(err){alert('Storage error — your canon entry could not be saved. Export All immediately to protect your data.');}}
 function renderCanon(){
@@ -4332,7 +4362,7 @@ function renderCanon(){
     const card=document.createElement('div');card.className='entry-card entry-card-canon';
     const preview=e.piece.length>150?e.piece.slice(0,150)+'…':e.piece;
     const isLong=e.piece.length>150;
-    card.innerHTML=`<div class="entry-meta"><div class="entry-title entry-title-canon">${esc(e.title)}</div><div class="entry-ts">${e.ts}</div></div><div class="entry-body" id="cb-${i}"><span id="cb-preview-${i}">${esc(preview)}</span><span id="cb-full-${i}" style="display:none;">${esc(e.piece)}</span></div>${isLong?`<button class="entry-btn" id="cb-expand-${i}" onclick="toggleCanonExpand(${i})" style="margin-bottom:6px;border-color:#d4a84344;color:#d4a84399;">EXPAND</button>`:''}<textarea class="entry-edit-area" id="ce-${i}" style="display:none;">${esc(e.piece)}</textarea><div class="entry-actions"><button class="entry-btn entry-btn-copy" onclick="cpCanon(${i},this)">COPY</button><button class="entry-btn entry-btn-edit" onclick="edCanon(${i})">EDIT</button><button class="entry-btn entry-btn-delete" onclick="delCanon(${i})">DELETE</button></div><button class="entry-edit-save" id="cs-${i}" style="display:none;" onclick="svEdCanon(${i})">SAVE EDIT</button>`;
+    card.innerHTML=`<div class="entry-meta"><div class="entry-title entry-title-canon">${esc(e.title)}</div><div class="entry-ts">${esc(String(e.ts||''))}</div></div><div class="entry-body" id="cb-${i}"><span id="cb-preview-${i}">${esc(preview)}</span><span id="cb-full-${i}" style="display:none;">${esc(e.piece)}</span></div>${isLong?`<button class="entry-btn" id="cb-expand-${i}" onclick="toggleCanonExpand(${i})" style="margin-bottom:6px;border-color:#d4a84344;color:#d4a84399;">EXPAND</button>`:''}<textarea class="entry-edit-area" id="ce-${i}" style="display:none;">${esc(e.piece)}</textarea><div class="entry-actions"><button class="entry-btn entry-btn-copy" onclick="cpCanon(${i},this)">COPY</button><button class="entry-btn entry-btn-edit" onclick="edCanon(${i})">EDIT</button><button class="entry-btn entry-btn-delete" onclick="delCanon(${i})">DELETE</button></div><button class="entry-edit-save" id="cs-${i}" style="display:none;" onclick="svEdCanon(${i})">SAVE EDIT</button>`;
     c.appendChild(card);
   });
 }
@@ -4347,7 +4377,7 @@ function toggleCanonExpand(i){
 function publishCanon(){
   const piece=v('final-draft');if(!piece){alert('Final Draft is empty.');return;}
   const e=ldCanon();
-  if(e.length>=30){showCapModal('canon');return;}
+  if(e.length>=CANON_MAX){showCapModal('canon');return;}
   e.unshift({title:v('project-title-input')||'Untitled',piece,ts:ts()});svCanon(e);renderCanon();switchTab('canon');
 }
 function delCanon(i){if(!confirm('Remove from Canon?'))return;const e=ldCanon();e.splice(i,1);svCanon(e);renderCanon();}
@@ -4367,12 +4397,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download='CombatWriting_v41.12.html';
+    a.download='CombatWriting_v41.13.html';
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.12.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.13.html to your device.');
   }
 }
 
@@ -4679,7 +4709,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.12']
+    ['App','Combat Writing v41.13']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -4994,7 +5024,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.12\n`;
+  out+=`App:               Combat Writing v41.13\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
@@ -5107,7 +5137,11 @@ function downloadTxtSummary(){
     }
   }catch(_){}
 
-  checkComplete();renderVault();renderCanon();
+  checkComplete();
+  // v41.13 — one bad stored entry cannot stop the page: a render that throws
+  // here would end the script before the crew and everything after it load.
+  try{renderVault();}catch(_){}
+  try{renderCanon();}catch(_){}
   // v33.2: sn-ratio and red-flag textareas are scratchpads — start empty, no pre-population
   isRestoring=false;
   lastSavedSnapshot=getFieldsSnapshot();
@@ -5139,6 +5173,11 @@ var groqMemory = { a: [], b: [] };       // note shape: {v: 2, stage, rating, po
 var groqMemoryEnabled = true;            // synced from cw_groq_memory_enabled
 var GROQ_MEM_MAX_TURNS = 4;              // hard cap per slot (notes; the name is v34's)
 var GROQ_NOTE_MAX_WORDS = 120;           // the longest a note's points may be
+// v41.13 — the highest draft number the load rule keeps. A stored note's
+// number pads the draft list up to it (sanitizeGroqDrafts), so a number read
+// from storage or a file must be small: a note that carries a larger one, or
+// one that is not a whole number, is dropped.
+var GROQ_DRAFT_MAX = 1000;
 // v41.12 — per slot, the texts it has read, as hashes in first-read order. A
 // text's version number is its place in this list plus one. The list outlives
 // the four-note cap so that a text seen before keeps its number.
@@ -5864,12 +5903,13 @@ function sanitizeGroqNotes(list){
   list.forEach(function(n){
     if(!n || typeof n !== 'object' || n.v !== 2) return;
     if(typeof n.stage !== 'string' || typeof n.points !== 'string') return;
+    if(typeof n.draft === 'number' && n.draft > 0 && !(Number.isInteger(n.draft) && n.draft <= GROQ_DRAFT_MAX)) return;
     out.push({
       v: 2,
       stage: n.stage,
       rating: (typeof n.rating === 'string') ? n.rating : null,
       points: n.points,
-      draft: (typeof n.draft === 'number' && n.draft > 0) ? Math.floor(n.draft) : null,
+      draft: (typeof n.draft === 'number' && n.draft > 0) ? n.draft : null,
       ts: (typeof n.ts === 'number') ? n.ts : 0
     });
   });
@@ -5904,9 +5944,15 @@ function loadGroqMemoryFromState(state){
 // threw inside its try: memory never survived a reload, and the restore
 // banner below that line never showed for a saved slot. The memory of the
 // active slot is read here instead, after the declaration.
+// v41.13 — A stored slot list that cannot be read as a list (it parses to
+// null, say) gives empty memory instead of stopping start-up.
 function restoreGroqMemoryAtBoot(){
-  var slot = ldSlots()[getActiveSlot()];
-  loadGroqMemoryFromState(slot && slot.state ? slot.state : null);
+  try {
+    var slot = ldSlots()[getActiveSlot()];
+    loadGroqMemoryFromState(slot && slot.state ? slot.state : null);
+  } catch(_){
+    loadGroqMemoryFromState(null);
+  }
 }
 
 // v34 — Update the inline MEM N/4 badges on armed Sparring slot rows.
