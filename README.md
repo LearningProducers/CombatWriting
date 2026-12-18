@@ -5,7 +5,7 @@
 Combat Writing is a single HTML file that battle-tests your communications.
 You bring the draft and the context; a crew of AI models attacks it from
 several angles; the weak parts get exposed and the strong parts survive.
-This README describes v41.12.
+This README describes v41.13.
 
 ## What it does
 
@@ -53,14 +53,14 @@ seconds what the local model is reliable for and what it is not.
 Open [combatwriting.learningproducers.com](https://combatwriting.learningproducers.com).
 
 Or press DOWNLOAD in the header, save the file it offers
-(`CombatWriting_v41.12.html`), and open it from your disk: the app runs from a
+(`CombatWriting_v41.13.html`), and open it from your disk: the app runs from a
 file, works offline once you have a copy, and keeps your session in the
 browser's own storage. No build, no server, no dependencies. The page has a
 phone layout; offline AI needs a desktop with Ollama.
 
 For Claude Code there is the [Combat Writing plugin for Claude Code](https://github.com/LearningProducers/CombatWriting-Plugin); its README describes Combat Writing as "a 19-step method in four stages, Strategy, Sparring, Battle, Champion, in which a draft is attacked by several AI models, rated against written rules, and the record shows what was caught."
 
-## What changed at v41.8, v41.9, v41.10, v41.11 and v41.12
+## What changed at v41.8, v41.9, v41.10, v41.11, v41.12 and v41.13
 
 The previous README was born with the v41.7 public source and had its crew
 sentence updated at v41.8; everything else on this page is new.
@@ -102,6 +102,13 @@ sentence updated at v41.8; everything else on this page is new.
   crew memory, once; everything else in it loads as before. Fixed on the
   way: crew memory now survives a reload, and an import or a new session
   no longer carries over the memory of the session it replaces.
+- **v41.13.** Import checks the file before it writes anything. A vault,
+  canon or saved-slot list of the wrong shape reads "Invalid file." and
+  leaves the page as it was; a file made by EXPORT ALL imports unchanged.
+  The stored timestamps of vault, canon and saved-slot entries are shown as
+  text, never as markup, and one bad stored entry no longer stops the page
+  from loading. A copy of the page saved before v41.13 keeps the old
+  behavior until it is downloaded again.
 
 The repository also carries `gmail.html`, a separate one-page tool that
 opens a prefilled Gmail compose from a link. It is not part of Combat

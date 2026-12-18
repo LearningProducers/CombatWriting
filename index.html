@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.12 · Crew memory made explicit: notes, drafts, a fold (2026-11-13)      ║
+║  v41.13 · Import checked before writing; timestamps escaped (2026-12-18)     ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -1818,7 +1818,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.12</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.13</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1827,7 +1827,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.12</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.13</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -2444,7 +2444,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.12</span>
+    <span class="ovb-label">Combat Writing v41.13</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2476,7 +2476,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.12';
+const APP_VERSION='v41.13';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -3667,6 +3667,24 @@ function importState(evt){
   r.onload=(e)=>{
     try{
       const raw=JSON.parse(e.target.result);
+      // v41.13 — The file is checked before anything is written. Through
+      // v41.12 an imported vault, canon and slot list went to storage as the
+      // file held them, so a crafted timestamp reached the page as markup and
+      // a wrong type broke the render at every load. The shapes below are the
+      // ones the page itself writes (logVault, publishCanon, the slot saves),
+      // so a file made by EXPORT ALL imports unchanged.
+      const isStr=x=>typeof x==='string';
+      const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+      const okVault=x=>isObj(x)&&isStr(x.title)&&isStr(x.insights)&&isStr(x.ts)&&typeof x.offline==='boolean';
+      const okCanon=x=>isObj(x)&&isStr(x.title)&&isStr(x.piece)&&isStr(x.ts);
+      const okSlot=x=>x===null||(isObj(x)&&isObj(x.state)&&isStr(x.title)&&isStr(x.ts)&&typeof x.u==='number');
+      if(!isObj(raw)
+        ||(raw.vault!==undefined&&!(Array.isArray(raw.vault)&&raw.vault.every(okVault)))
+        ||(raw.canon!==undefined&&!(Array.isArray(raw.canon)&&raw.canon.every(okCanon)))
+        ||(raw.slots!==undefined&&!(Array.isArray(raw.slots)&&raw.slots.length<=MAX_SLOTS&&raw.slots.every(okSlot)))
+        ||(raw.activeSlot!==undefined&&!(Number.isInteger(raw.activeSlot)&&raw.activeSlot>=0&&raw.activeSlot<MAX_SLOTS))){
+        alert('Invalid file.');return;
+      }
       const st=raw.session||raw;
       FIELDS.forEach(id=>{const el=g(id);if(el&&st[id]!==undefined)el.value=st[id];});
       if(raw.vault){svVault(raw.vault);renderVault();}
@@ -4173,7 +4191,7 @@ function renderSlotsOverlay() {
     row.className = 'slot-row' + (isActive ? ' active-slot' : '');
     const nameClass = isEmpty ? 'slot-name empty' : (isActive ? 'slot-name active-name' : 'slot-name');
     const nameText = isEmpty ? '— EMPTY —' : esc(slot.title || 'Untitled');
-    const tsText = isEmpty ? '' : `<div class="slot-ts">${slot.ts}</div>`;
+    const tsText = isEmpty ? '' : `<div class="slot-ts">${esc(String(slot.ts||''))}</div>`;
     let actions = '';
     if (!isEmpty) {
       actions += `<button class="slot-btn slot-btn-load" onclick="loadSlot(${i})">LOAD</button>`;
@@ -4294,7 +4312,7 @@ function renderVault(){
     const realIdx=allEntries.indexOf(e);
     const card=document.createElement('div');
     card.className='entry-card '+(e.offline?'entry-card-ollama':'entry-card-vault');
-    card.innerHTML=`<div class="entry-meta"><div class="entry-title ${e.offline?'entry-title-ollama':'entry-title-vault'}">${esc(e.title)}${e.offline?' <span style="font-size:9px;color:#22c55e55">[OFFLINE]</span>':''}</div><div class="entry-ts">${e.ts}</div></div><div class="entry-body" id="vb-${realIdx}">${esc(e.insights)}</div><textarea class="entry-edit-area" id="ve-${realIdx}" style="display:none;">${esc(e.insights)}</textarea><div class="entry-actions"><button class="entry-btn entry-btn-copy" onclick="cpVault(${realIdx},this)">COPY</button><button class="entry-btn entry-btn-edit" onclick="edVault(${realIdx})">EDIT</button><button class="entry-btn entry-btn-delete" onclick="delVault(${realIdx})">DELETE</button></div><button class="entry-edit-save" id="vs-${realIdx}" style="display:none;" onclick="svEdVault(${realIdx})">SAVE EDIT</button>`;
+    card.innerHTML=`<div class="entry-meta"><div class="entry-title ${e.offline?'entry-title-ollama':'entry-title-vault'}">${esc(e.title)}${e.offline?' <span style="font-size:9px;color:#22c55e55">[OFFLINE]</span>':''}</div><div class="entry-ts">${esc(String(e.ts||''))}</div></div><div class="entry-body" id="vb-${realIdx}">${esc(e.insights)}</div><textarea class="entry-edit-area" id="ve-${realIdx}" style="display:none;">${esc(e.insights)}</textarea><div class="entry-actions"><button class="entry-btn entry-btn-copy" onclick="cpVault(${realIdx},this)">COPY</button><button class="entry-btn entry-btn-edit" onclick="edVault(${realIdx})">EDIT</button><button class="entry-btn entry-btn-delete" onclick="delVault(${realIdx})">DELETE</button></div><button class="entry-edit-save" id="vs-${realIdx}" style="display:none;" onclick="svEdVault(${realIdx})">SAVE EDIT</button>`;
     c.appendChild(card);
   });
 }
@@ -4332,7 +4350,7 @@ function renderCanon(){
     const card=document.createElement('div');card.className='entry-card entry-card-canon';
     const preview=e.piece.length>150?e.piece.slice(0,150)+'…':e.piece;
     const isLong=e.piece.length>150;
-    card.innerHTML=`<div class="entry-meta"><div class="entry-title entry-title-canon">${esc(e.title)}</div><div class="entry-ts">${e.ts}</div></div><div class="entry-body" id="cb-${i}"><span id="cb-preview-${i}">${esc(preview)}</span><span id="cb-full-${i}" style="display:none;">${esc(e.piece)}</span></div>${isLong?`<button class="entry-btn" id="cb-expand-${i}" onclick="toggleCanonExpand(${i})" style="margin-bottom:6px;border-color:#d4a84344;color:#d4a84399;">EXPAND</button>`:''}<textarea class="entry-edit-area" id="ce-${i}" style="display:none;">${esc(e.piece)}</textarea><div class="entry-actions"><button class="entry-btn entry-btn-copy" onclick="cpCanon(${i},this)">COPY</button><button class="entry-btn entry-btn-edit" onclick="edCanon(${i})">EDIT</button><button class="entry-btn entry-btn-delete" onclick="delCanon(${i})">DELETE</button></div><button class="entry-edit-save" id="cs-${i}" style="display:none;" onclick="svEdCanon(${i})">SAVE EDIT</button>`;
+    card.innerHTML=`<div class="entry-meta"><div class="entry-title entry-title-canon">${esc(e.title)}</div><div class="entry-ts">${esc(String(e.ts||''))}</div></div><div class="entry-body" id="cb-${i}"><span id="cb-preview-${i}">${esc(preview)}</span><span id="cb-full-${i}" style="display:none;">${esc(e.piece)}</span></div>${isLong?`<button class="entry-btn" id="cb-expand-${i}" onclick="toggleCanonExpand(${i})" style="margin-bottom:6px;border-color:#d4a84344;color:#d4a84399;">EXPAND</button>`:''}<textarea class="entry-edit-area" id="ce-${i}" style="display:none;">${esc(e.piece)}</textarea><div class="entry-actions"><button class="entry-btn entry-btn-copy" onclick="cpCanon(${i},this)">COPY</button><button class="entry-btn entry-btn-edit" onclick="edCanon(${i})">EDIT</button><button class="entry-btn entry-btn-delete" onclick="delCanon(${i})">DELETE</button></div><button class="entry-edit-save" id="cs-${i}" style="display:none;" onclick="svEdCanon(${i})">SAVE EDIT</button>`;
     c.appendChild(card);
   });
 }
@@ -4367,12 +4385,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download='CombatWriting_v41.12.html';
+    a.download='CombatWriting_v41.13.html';
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.12.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.13.html to your device.');
   }
 }
 
@@ -4679,7 +4697,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.12']
+    ['App','Combat Writing v41.13']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -4994,7 +5012,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.12\n`;
+  out+=`App:               Combat Writing v41.13\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
@@ -5107,7 +5125,11 @@ function downloadTxtSummary(){
     }
   }catch(_){}
 
-  checkComplete();renderVault();renderCanon();
+  checkComplete();
+  // v41.13 — one bad stored entry cannot stop the page: a render that throws
+  // here would end the script before the crew and everything after it load.
+  try{renderVault();}catch(_){}
+  try{renderCanon();}catch(_){}
   // v33.2: sn-ratio and red-flag textareas are scratchpads — start empty, no pre-population
   isRestoring=false;
   lastSavedSnapshot=getFieldsSnapshot();
