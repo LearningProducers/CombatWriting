@@ -111,7 +111,7 @@ function run(page,code){
 //   tab.voices       the voices the browser offers; tab.spoken what was read aloud, and by which
 //   tab.copied       the last text the page put on the clipboard
 //   tab.advance(ms)  moves the clock; a timer runs only then
-//   tab.fire(type)   runs the window and document listeners of that type
+//   tab.fire(type,more)   runs the window and document listeners of that type
 // tab.deaf=true makes fetch ignore an abort, as when the answer is already in.
 // tab.full, a function, says which keys localStorage has no room for.
 // session is the tab's own storage: pass tab.session again to reload that tab.
@@ -165,8 +165,8 @@ function whole(html,store,names,session){
     }
     now=until;
   };
-  tab.fire=function(type){
-    var event={type:type,stopped:false,preventDefault:function(){event.stopped=true;}};
+  tab.fire=function(type,more){
+    var event=Object.assign({type:type,stopped:false,preventDefault:function(){event.stopped=true;}},more);
     (listeners[type]||[]).forEach(function(fn){fn(event);});
     return event;
   };

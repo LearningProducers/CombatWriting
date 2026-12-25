@@ -120,10 +120,12 @@ function beside(tab,box){return tab.el('reply-note-'+box).textContent;}
     var tab=await open();
     tab.app.fireGroq('a'); await tab.settle(); await answer(tab,GOOD);
     tab.app.fireGroqBattle('a','sfq'); await tab.settle(); await answer(tab,GOOD);
-    tab.app.saveGroqSlotModel('a',A2.id); tab.app.disarmGroq();
+    tab.app.saveGroqSlotModel('a',A2.id);
     var up=LABEL.toUpperCase();
-    expect('1. COPY ALL in Sparring',copied(tab,tab.app.copyAllCrew),up+':\n'+GOOD);
+    // Its button is on the page only while the crew is armed.
     expect('1. COPY ALL in Battle',copied(tab,tab.app.copyAllBattle),up+':\n'+GOOD);
+    tab.app.disarmGroq();
+    expect('1. COPY ALL in Sparring',copied(tab,tab.app.copyAllCrew),up+':\n'+GOOD);
     expect('1. the copy button',copied(tab,function(b){tab.app.cpfCrewX('r-x1','label-x1',b);}),up+':\n'+GOOD);
     tab.app.openFieldOverlay('r-x1','Gemini');
     expect('1. the expanded view',tab.el('field-overlay-label').textContent,LABEL); tab.app.closeFieldOverlay();

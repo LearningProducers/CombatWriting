@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.20 · Offline stays on this computer (2026-12-25)                        ║
+║  v41.21 · COPY ALL takes what is shown; typing is left alone (2026-12-25)    ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -64,29 +64,29 @@
 ║  L 2436– 2469  Footer, offline version banner, cap modal                     ║
 ║                                                                              ║
 ║  ── JS ──────────────────────────────────────────────────────────────────    ║
-║  L 2490– 2543  APP_VERSION, FIELDS array, constants                          ║
-║  L 2544– 2882  Ollama state, open requests (v41.14), cwText, paste, mobile   ║
-║  L 2883– 2962  Field overlay open/close/copy/clear                           ║
-║  L 2963– 3111  *** Focus mode: collapseAllStages (v40.6), exitFocusMode ***  ║
-║  L 3112– 3267  Ollama drawer toggle, mode toggle, poll, capability banner    ║
-║  L 3268– 3596  buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires ║
-║  L 3597– 3789  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
-║  L 3790– 3933  exportAll, importState, clearSession                          ║
-║  L 3934– 4043  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
-║  L 4044– 4199  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
-║  L 4200– 4271  Battle prefixes, labels, counters, cpBattle                   ║
-║  L 4272– 4585  Slot manager: load/save/switch/render, newSession             ║
-║  L 4586– 4627  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
-║  L 4628– 4725  Insight Vault load/save/render/edit                           ║
-║  L 4726– 4782  Canon load/save/render/publish                                ║
-║  L 4783– 4817  downloadApp (9-site version sync gate)                        ║
-║  L 4818– 5269  *** Print Path Provenance (v36.0): printSummary ***           ║
-║  L 5270– 5560  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5561– 5972  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 5973– 6503  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6504– 6727  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6728– 7053  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 7054– 7137  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 2492– 2545  APP_VERSION, FIELDS array, constants                          ║
+║  L 2546– 2871  Ollama state, open requests (v41.14), cwText, paste, mobile   ║
+║  L 2872– 2951  Field overlay open/close/copy/clear                           ║
+║  L 2952– 3100  *** Focus mode: collapseAllStages (v40.6), exitFocusMode ***  ║
+║  L 3101– 3256  Ollama drawer toggle, mode toggle, poll, capability banner    ║
+║  L 3257– 3585  buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires ║
+║  L 3586– 3778  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
+║  L 3779– 3922  exportAll, importState, clearSession                          ║
+║  L 3923– 4056  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
+║  L 4057– 4212  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
+║  L 4213– 4284  Battle prefixes, labels, counters, cpBattle                   ║
+║  L 4285– 4598  Slot manager: load/save/switch/render, newSession             ║
+║  L 4599– 4640  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
+║  L 4641– 4738  Insight Vault load/save/render/edit                           ║
+║  L 4739– 4795  Canon load/save/render/publish                                ║
+║  L 4796– 4830  downloadApp (9-site version sync gate)                        ║
+║  L 4831– 5282  *** Print Path Provenance (v36.0): printSummary ***           ║
+║  L 5283– 5575  Plain-text summary export; INIT (session restore at boot)     ║
+║  L 5576– 5987  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
+║  L 5988– 6518  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
+║  L 6519– 6742  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
+║  L 6743– 7068  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 7069– 7152  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -1828,7 +1828,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.20</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.21</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1837,7 +1837,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.20</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.21</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -1920,6 +1920,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
         </div>
 
         <button class="btn-copy-all crew-only" id="copy-all-btn" onclick="copyAllCrew(this)">COPY ALL RESPONSES</button>
+        <div class="reply-note" id="reply-note-copy-all"></div>
 
         <!-- OFFLINE AI MODE — SPARRING -->
         <div class="ollama-sparring-panel ollama-only">
@@ -2099,6 +2100,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
             <button class="btn-icon" onclick="openFieldOverlay('battle-groq-x3',getModelLabelUpper(getSlotModel('c'))+' — BATTLE')" title="Expand">⛶</button>
           </div></div>
           <button onclick="copyAllBattle(this)" style="width:100%;font-family:var(--font);font-size:9px;font-weight:700;letter-spacing:2px;padding:6px;border-radius:3px;cursor:pointer;background:transparent;border:1px solid #cc005733;color:#cc0057;text-transform:uppercase;">COPY ALL RESPONSES</button>
+          <div class="reply-note" id="reply-note-copy-all-battle"></div>
         </div>
 
         <!-- SYNTHESIS SEPARATOR -->
@@ -2464,7 +2466,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.20</span>
+    <span class="ovb-label">Combat Writing v41.21</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2496,7 +2498,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.20';
+const APP_VERSION='v41.21';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -2627,7 +2629,7 @@ function stopGroqRuns(slot){stopModelRuns(r=>r.slot&&(!slot||r.slot===slot),'can
 // Called wherever another project takes the page, before its fields change.
 function leaveProject(){
   stopModelRuns(()=>true);
-  REPLY_BOXES.forEach(id=>showReplyNote(id,''));
+  [...REPLY_BOXES,'copy-all','copy-all-battle'].forEach(id=>showReplyNote(id,''));
 }
 
 // ─────────────────────────────────────────────
@@ -2764,14 +2766,12 @@ function cwText(text){
 //   4. Shadow recovery (deterministic): if shadow is set within TTL and
 //      decodeURIComponent(raw).toLowerCase() === __cwShadow.toLowerCase(), iOS mangled
 //      our own copy → splice __cwShadow (pristine, correct casing) at cursor. Done.
-//   5. Heuristic fallback (external-origin URL-encoded content): extract leading
-//      scheme. If no leading scheme OR scheme is a real URL (http, mailto, etc.) →
-//      default paste. Otherwise decode and splice.
+//   5. v41.21 — Anything else is left as it is, letter for letter. The rule that
+//      also decoded any text opening with a word and a colon is gone.
 // The shadow path is the primary fix — it doesn't rely on any heuristic about what
 // the content looks like. iOS can mangle the OS clipboard however it wants; we kept
 // the original in RAM. v35.4 pairs this with an `input` listener to catch the iOS
 // tap-and-hold paste context menu path, which lands content without dispatching paste.
-const __CW_REAL_SCHEMES=new Set(['http','https','ftp','ftps','mailto','tel','sms','file','data','ws','wss','javascript','about','chrome','blob']);
 let __cwRecovering=false;
 function __cwInsertAtCursor(el,text){
   const start=(typeof el.selectionStart==='number')?el.selectionStart:(el.value||'').length;
@@ -2791,41 +2791,19 @@ function __cwTryReconcile(el){
   if(__cwRecovering)return false;
   if(!el||(el.tagName!=='TEXTAREA'&&el.tagName!=='INPUT'))return false;
   const val=el.value||'';
-  if(!val)return false;
   if(!/%[0-9A-F]{2}/i.test(val))return false;
-  let decoded;
-  try{decoded=decodeURIComponent(val);}catch(_){return false;}
-  if(decoded===val)return false;
-  let replacement=null;
-  if(__cwShadow&&(Date.now()-__cwShadowTs)<__CW_SHADOW_TTL_MS){
-    const vl=val.toLowerCase(), dl=decoded.toLowerCase(), sl=__cwShadow.toLowerCase();
-    // Shadow match against decoded (exact, startsWith, endsWith) — covers both empty-field
-    // paste and paste-into-existing-content cases. toLowerCase handles iOS scheme lowercasing.
-    if(dl===sl)replacement=__cwShadow;
-    else if(dl.endsWith(sl)){
-      const head=val.slice(0,val.length-__cwShadow.length);
-      replacement=head+__cwShadow;
-    }else if(dl.startsWith(sl)){
-      // rare — shadow at start of decoded, rest untouched original suffix
-      const tailDecoded=decoded.slice(__cwShadow.length);
-      replacement=__cwShadow+tailDecoded;
-    }
-  }
-  if(replacement===null){
-    // Heuristic fallback. Require a leading WORD+colon (the iOS auto-detection signature)
-    // AND require it to NOT be a real URL scheme. This avoids false-positive decoding of
-    // content that just happens to contain %XX sequences (e.g., literal "50%20off" text).
-    const schemeMatch=val.match(/^([a-z][a-z0-9+.\-]*):/i);
-    if(!schemeMatch)return false;
-    if(__CW_REAL_SCHEMES.has(schemeMatch[1].toLowerCase()))return false;
-    replacement=decoded;
-  }
-  if(replacement===val)return false;
+  if(!__cwShadow||(Date.now()-__cwShadowTs)>=__CW_SHADOW_TTL_MS)return false;
+  // v41.21 — Only the stretch that is the app's own copied text, encoded, is put
+  // back. It ends at the caret after a paste, else at the end of the field. What
+  // was typed before and after it stays letter for letter.
+  const caret=(typeof el.selectionEnd==='number')?el.selectionEnd:val.length;
+  let end=caret,start=__cwEncodedStart(val,end);
+  if(start<0&&caret!==val.length){end=val.length;start=__cwEncodedStart(val,end);}
+  if(start<0)return false;
+  const np=start+__cwShadow.length;
   __cwRecovering=true;
   try{
-    const sel=(typeof el.selectionStart==='number')?el.selectionStart:replacement.length;
-    el.value=replacement;
-    const np=Math.min(sel,replacement.length);
+    el.value=val.slice(0,start)+__cwShadow+val.slice(end);
     try{el.setSelectionRange(np,np);}catch(_){}
     try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(_){}
   }finally{
@@ -2833,6 +2811,23 @@ function __cwTryReconcile(el){
   }
   return true;
 }
+// Where the copied text starts in val when it stands there URL-encoded and ends
+// at end, or -1. Read backwards, one character at a time: each is there as
+// itself (iOS may change its case) or as its %XX form, and one at least must be
+// encoded.
+function __cwEncodedStart(val,end){
+  let at=end,encoded=false;
+  for(const ch of Array.from(__cwShadow).reverse()){
+    let form='';
+    try{form=encodeURIComponent(ch);}catch(_){}
+    if(form.length<3)form='%'+ch.charCodeAt(0).toString(16).padStart(2,'0');
+    if(at>=form.length&&val.slice(at-form.length,at).toLowerCase()===form.toLowerCase()){at-=form.length;encoded=true;}
+    else if(at>=ch.length&&val.slice(at-ch.length,at).toLowerCase()===ch.toLowerCase())at-=ch.length;
+    else return -1;
+  }
+  return encoded?at:-1;
+}
+
 function installPasteSanitizer(){
   // Proactive path — fires on desktop browsers and on iOS when the paste event actually
   // dispatches. preventDefault + splice is preferred here because it avoids the flash of
@@ -2848,19 +2843,13 @@ function installPasteSanitizer(){
     if(!/%[0-9A-F]{2}/i.test(raw))return;
     let decoded;
     try{decoded=decodeURIComponent(raw);}catch(_){return;}
-    if(decoded===raw)return;
-    if(__cwShadow&&(Date.now()-__cwShadowTs)<__CW_SHADOW_TTL_MS){
+    if(__cwShadow&&decoded!==raw&&(Date.now()-__cwShadowTs)<__CW_SHADOW_TTL_MS){
       if(decoded.toLowerCase()===__cwShadow.toLowerCase()){
         e.preventDefault();
         __cwInsertAtCursor(t,__cwShadow);
         return;
       }
     }
-    const schemeMatch=raw.match(/^([a-z][a-z0-9+.\-]*):/i);
-    if(!schemeMatch)return;
-    if(__CW_REAL_SCHEMES.has(schemeMatch[1].toLowerCase()))return;
-    e.preventDefault();
-    __cwInsertAtCursor(t,decoded);
   },true);
   // v35.4 — Reactive fallback. iOS Safari's tap-and-hold → Paste context menu path is
   // known to insert content without firing a paste event (WebKit quirk, long-standing).
@@ -4004,11 +3993,34 @@ function clearFieldConfirm(id,label){
   onFC();
 }
 
+// v41.21 — true when the page hides this box in the present mode. Offline shows
+// the offline boxes and no crew box. The armed crew hides the boxes for replies
+// pasted by hand, and the Battle answers show only while it is armed. Slot C is
+// hidden in every mode (v32.3).
+function hiddenInMode(id){
+  if(id==='r-x3'||id==='battle-groq-x3')return true;
+  if(/^ollama-/.test(id))return !ollamaMode;
+  if(ollamaMode)return /^(r-|battle-groq-)/.test(id)||id==='human-notes'||id==='sn-ratio'||id==='red-flag';
+  if(/^battle-groq-/.test(id))return !groqArmed;
+  return groqArmed&&['r-claude','r-grok','r-perp','sn-ratio','red-flag'].includes(id);
+}
+// The print and the .txt hold every filled box; a hidden one says so.
+function hiddenMark(id){return hiddenInMode(id)?' (not shown in this mode)':'';}
+// COPY ALL takes the boxes that are shown. When it leaves out a filled one, the
+// line under the button names it. boxes: [id, name]. -> the texts by id.
+function takeShown(boxes,line){
+  const texts={},left=[];
+  boxes.forEach(([id,name])=>{const text=v(id);if(text&&hiddenInMode(id)){left.push(name);texts[id]='';}else texts[id]=text;});
+  showReplyNote(line,left.length?'Left out, because this mode does not show '+(left.length>1?'them':'it')+': '+left.join(', ')+'.':'');
+  return texts;
+}
+
 function copyAllCrew(btn){
   // v34.2 — defensive resync for armed Groq slots before reading labels
   if(typeof syncGroqLabels==='function') syncGroqLabels();
-  const c=v('r-claude'),gk=v('r-grok'),p=v('r-perp');
-  const x1=v('r-x1'),x2=v('r-x2'),x3=v('r-x3');
+  const shown=takeShown([['r-claude','Claude'],['r-grok','Grok'],['r-perp','Perplexity'],['r-x1','Slot A'],['r-x2','Slot B'],['r-x3','Slot C']],'copy-all');
+  const c=shown['r-claude'],gk=shown['r-grok'],p=shown['r-perp'];
+  const x1=shown['r-x1'],x2=shown['r-x2'],x3=shown['r-x3'];
   const l1=replyReader('r-x1')||(g('label-x1')||{}).value||'AI 4', l2=replyReader('r-x2')||(g('label-x2')||{}).value||'AI 5', l3=replyReader('r-x3')||(g('label-x3')||{}).value||'AI 6';
   if(!c&&!gk&&!p&&!x1&&!x2&&!x3)return;
   const parts=[];
@@ -4026,7 +4038,8 @@ function copyAllCrew(btn){
 }
 
 function copyAllBattle(btn){
-  var x1=v('battle-groq-x1')||'', x2=v('battle-groq-x2')||'', x3=v('battle-groq-x3')||'';
+  var shown=takeShown([['battle-groq-x1','Slot A'],['battle-groq-x2','Slot B'],['battle-groq-x3','Slot C']],'copy-all-battle');
+  var x1=shown['battle-groq-x1'], x2=shown['battle-groq-x2'], x3=shown['battle-groq-x3'];
   var l1=replyReader('battle-groq-x1').toUpperCase()||getModelLabelUpper(getSlotModel('a'));
   var l2=replyReader('battle-groq-x2').toUpperCase()||getModelLabelUpper(getSlotModel('b'));
   var l3=replyReader('battle-groq-x3').toUpperCase()||getModelLabelUpper(getSlotModel('c'));
@@ -4792,12 +4805,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download='CombatWriting_v41.20.html';
+    a.download='CombatWriting_v41.21.html';
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.20.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.21.html to your device.');
   }
 }
 
@@ -4981,7 +4994,7 @@ function renderSparring(){
   tier1.forEach(({persona,field})=>{
     const txt=v(field);
     if(txt){
-      body+=renderResponseCard(persona,'',txt);
+      body+=renderResponseCard(persona+hiddenMark(field),'',txt);
       contributors.push(persona+' (manual paste)');
     }
   });
@@ -4990,7 +5003,7 @@ function renderSparring(){
     const txt=v('r-x'+(i+1));
     if(txt){
       const{persona,model}=resolveGroqSlot(slot,'r-x'+(i+1));
-      body+=renderResponseCard(persona,model,txt);
+      body+=renderResponseCard(persona+hiddenMark('r-x'+(i+1)),model,txt);
       contributors.push(`${persona} · ${model}`);
     }
   });
@@ -4998,7 +5011,7 @@ function renderSparring(){
   const ollamaSpar=v('ollama-sparring-resp');
   if(ollamaSpar){
     const oModel=resolveOllamaModel('ollama-sparring-resp');
-    body+=renderResponseCard(oModel,'offline · Ollama',ollamaSpar);
+    body+=renderResponseCard(oModel+hiddenMark('ollama-sparring-resp'),'offline · Ollama',ollamaSpar);
     contributors.push(`${oModel} (offline)`);
   }
   // Ollama Sparring HP follow-up — operator question + Ollama response
@@ -5007,8 +5020,8 @@ function renderSparring(){
   if(hpQ||hpR){
     const oModel=resolveOllamaModel('ollama-sparring-hp-resp');
     body+=`<div class="cw-resp"><div class="cw-resp-head"><div class="cw-resp-attr"><span class="cw-persona">Sparring HP follow-up</span> <span class="cw-model-sep">·</span> <span class="cw-model">${pEsc(oModel)} (offline)</span></div></div>`;
-    if(hpQ)body+=`<div class="cw-zone-block"><span class="cw-prompt-label">Operator question</span><pre class="cw-prose-inline">${pEsc(hpQ)}</pre></div>`;
-    if(hpR)body+=`<div class="cw-zone-block"><span class="cw-prompt-label">${pEsc(oModel)} response</span><pre class="cw-prose-inline">${pEsc(hpR)}</pre></div>`;
+    if(hpQ)body+=`<div class="cw-zone-block"><span class="cw-prompt-label">Operator question${hiddenMark('ollama-sparring-hp')}</span><pre class="cw-prose-inline">${pEsc(hpQ)}</pre></div>`;
+    if(hpR)body+=`<div class="cw-zone-block"><span class="cw-prompt-label">${pEsc(oModel)} response${hiddenMark('ollama-sparring-hp-resp')}</span><pre class="cw-prose-inline">${pEsc(hpR)}</pre></div>`;
     body+=`</div>`;
     if(hpR&&!contributors.some(c=>c.indexOf(oModel)>-1))contributors.push(`${oModel} (offline HP)`);
   }
@@ -5021,7 +5034,7 @@ function renderHumanProcessing(){
   const hp=v('human-notes');
   if(!hp)return{render:false};
   return{render:true,tocTitle:'HUMAN PROCESSING',
-    html:`<div class="cw-section cw-content"><h2 class="cw-section-head">§ 5 — HUMAN PROCESSING</h2><p class="cw-section-sub">Begin dialogue with AI crew.</p><pre class="cw-prose">${pEsc(hp)}</pre></div>`};
+    html:`<div class="cw-section cw-content"><h2 class="cw-section-head">§ 5 — HUMAN PROCESSING${hiddenMark('human-notes')}</h2><p class="cw-section-sub">Begin dialogue with AI crew.</p><pre class="cw-prose">${pEsc(hp)}</pre></div>`};
 }
 
 // Battle section — six zones (FQ, SFQ, NAV, SN, S/N, Red Flag).
@@ -5045,17 +5058,18 @@ function renderBattle(){
   ];
   zones.forEach(({label,m,o})=>{
     const manual=v(m);
-    const ollamaResp=v(o);
-    if(!manual&&!ollamaResp)return;
+    const ollamaResp=v(o),x=o.replace('-resp-','-ext-'),ext=v(x);
+    if(!manual&&!ollamaResp&&!ext)return;
     body+=`<div class="cw-zone"><h3 class="cw-zone-head">${label}</h3>`;
     if(manual){
       anyManualPaste=true;
-      body+=`<div class="cw-zone-block"><span class="cw-prompt-label">Crew (manual paste)</span><pre class="cw-prose-inline">${pEsc(manual)}</pre></div>`;
+      body+=`<div class="cw-zone-block"><span class="cw-prompt-label">Crew (manual paste)${hiddenMark(m)}</span><pre class="cw-prose-inline">${pEsc(manual)}</pre></div>`;
     }
+    if(ext)body+=`<div class="cw-zone-block"><span class="cw-prompt-label">External analyses, references or criteria${hiddenMark(x)}</span><pre class="cw-prose-inline">${pEsc(ext)}</pre></div>`;
     if(ollamaResp){
       const oModel=resolveOllamaModel(o);
       if(!offline.includes(oModel))offline.push(oModel);
-      body+=`<div class="cw-zone-block"><span class="cw-prompt-label">${pEsc(oModel)} (offline)</span><pre class="cw-prose-inline">${pEsc(ollamaResp)}</pre></div>`;
+      body+=`<div class="cw-zone-block"><span class="cw-prompt-label">${pEsc(oModel)} (offline)${hiddenMark(o)}</span><pre class="cw-prose-inline">${pEsc(ollamaResp)}</pre></div>`;
     }
     body+=`</div>`;
   });
@@ -5070,7 +5084,7 @@ function renderBattle(){
     bufs.forEach(({slot,field,txt})=>{
       if(!txt)return;
       const{persona,model}=resolveGroqSlot(slot,field);
-      body+=`<div class="cw-zone-block"><span class="cw-prompt-label">${pEsc(persona)} · ${pEsc(model)}</span><pre class="cw-prose-inline">${pEsc(txt)}</pre></div>`;
+      body+=`<div class="cw-zone-block"><span class="cw-prompt-label">${pEsc(persona)} · ${pEsc(model)}${hiddenMark(field)}</span><pre class="cw-prose-inline">${pEsc(txt)}</pre></div>`;
       contributors.push(`${persona} · ${model} (latest Battle fire)`);
     });
     body+=`</div>`;
@@ -5083,7 +5097,6 @@ function renderBattle(){
 }
 
 function renderChampion(st){
-  if(!st||st.status!=='CHAMPION')return{render:false};
   const publish=v('publish'),metrics=v('metrics'),insights=v('insights'),vt=v('vault-title');
   let body='';
   if(publish)body+=`<div class="cw-row"><div class="cw-row-label">PUBLISH PLAN</div><pre class="cw-row-body">${pEsc(publish)}</pre></div>`;
@@ -5118,7 +5131,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.20']
+    ['App','Combat Writing v41.21']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5301,13 +5314,14 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   // Sparring response card — persona + optional model + optional rating
   // chip on header line. Body immediately below. v36.3 — soft divider
   // (·····) removed; persona line + body provide adequate structure.
-  const ptCard=(persona,model,body)=>{
+  const ptCard=(persona,model,body,mark)=>{
     if(!body||!body.trim())return'';
     const rating=extractRating(body);
     const cleanBody=stripRatingLine(body)||body;
     let head=persona.toUpperCase();
     if(model)head+=` · ${model}`;
     if(rating!==null)head+=`  [RATING ${rating}/10]`;
+    head+=mark||'';
     return `\n${head}\n${cleanBody}\n`;
   };
 
@@ -5320,11 +5334,11 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   const sparFired=v('r-claude')||v('r-grok')||v('r-perp')||v('r-x1')||v('r-x2')||v('r-x3')||v('ollama-sparring-resp')||v('ollama-sparring-hp')||v('ollama-sparring-hp-resp');
   if(sparFired)tocEntries.push([6,'SPARRING']);
   // Battle renders if any zone manual paste, any zone Ollama, or any Battle Groq buffer
-  const battleFired=v('fq')||v('sfq')||v('nav')||v('sn')||v('sn-ratio')||v('red-flag')||
+  const battleFired=['fq','sfq','nav','sn','snratio','redflag'].some(x=>v('ollama-ext-'+x))||v('fq')||v('sfq')||v('nav')||v('sn')||v('sn-ratio')||v('red-flag')||
     v('ollama-resp-fq')||v('ollama-resp-sfq')||v('ollama-resp-nav')||v('ollama-resp-sn')||v('ollama-resp-snratio')||v('ollama-resp-redflag')||
     v('battle-groq-x1')||v('battle-groq-x2')||v('battle-groq-x3');
   if(battleFired)tocEntries.push([7,'BATTLE']);
-  if(st.status==='CHAMPION'&&(v('publish')||v('metrics')||v('insights')||v('vault-title')))tocEntries.push([8,'CHAMPION']);
+  if(v('publish')||v('metrics')||v('insights')||v('vault-title'))tocEntries.push([8,'CHAMPION']);
   if(v('final-draft'))tocEntries.push([9,'FINAL DRAFT']);
   tocEntries.push([10,'PROVENANCE']);
 
@@ -5352,30 +5366,30 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
 
   // ── § 5 — HUMAN PROCESSING ───────────────────────────
   if(v('human-notes')){
-    out+=`§ 5 — HUMAN PROCESSING\nBegin dialogue with AI crew.\n\n${v('human-notes')}\n\n\n`;
+    out+=`§ 5 — HUMAN PROCESSING${hiddenMark('human-notes')}\nBegin dialogue with AI crew.\n\n${v('human-notes')}\n\n\n`;
   }
 
   // ── § 6 — SPARRING ───────────────────────────────────
   if(sparFired){
     out+=`§ 6 — SPARRING\nCrew responses, ratings, and discourse from the Sparring stage. Only what fired.`;
     // Crew tier 1 — manual paste, persona only
-    if(v('r-claude'))out+=ptCard('Claude','',v('r-claude'));
-    if(v('r-grok'))out+=ptCard('Grok','',v('r-grok'));
-    if(v('r-perp'))out+=ptCard('Perplexity','',v('r-perp'));
+    if(v('r-claude'))out+=ptCard('Claude','',v('r-claude'),hiddenMark('r-claude'));
+    if(v('r-grok'))out+=ptCard('Grok','',v('r-grok'),hiddenMark('r-grok'));
+    if(v('r-perp'))out+=ptCard('Perplexity','',v('r-perp'),hiddenMark('r-perp'));
     // Groq slots A/B/C
     ['a','b','c'].forEach((slot,i)=>{
       const txt=v('r-x'+(i+1));
-      if(txt){const{persona,model}=resolveGroqSlot(slot,'r-x'+(i+1));out+=ptCard(persona,model,txt);}
+      if(txt){const{persona,model}=resolveGroqSlot(slot,'r-x'+(i+1));out+=ptCard(persona,model,txt,hiddenMark('r-x'+(i+1)));}
     });
     // Ollama Sparring
-    if(v('ollama-sparring-resp')){out+=ptCard(resolveOllamaModel('ollama-sparring-resp'),'offline · Ollama',v('ollama-sparring-resp'));}
+    if(v('ollama-sparring-resp')){out+=ptCard(resolveOllamaModel('ollama-sparring-resp'),'offline · Ollama',v('ollama-sparring-resp'),hiddenMark('ollama-sparring-resp'));}
     // Ollama Sparring HP follow-up
     const hpQ=v('ollama-sparring-hp'),hpR=v('ollama-sparring-hp-resp');
     if(hpQ||hpR){
       const oModel=resolveOllamaModel('ollama-sparring-hp-resp');
       out+=`\nSPARRING HP FOLLOW-UP · ${oModel} (offline)\n`;
-      if(hpQ)out+=`\nOperator question:\n${hpQ}\n`;
-      if(hpR)out+=`\n${oModel} response:\n${hpR}\n`;
+      if(hpQ)out+=`\nOperator question${hiddenMark('ollama-sparring-hp')}:\n${hpQ}\n`;
+      if(hpR)out+=`\n${oModel} response${hiddenMark('ollama-sparring-hp-resp')}:\n${hpR}\n`;
     }
     out+=`\n\n`;
   }
@@ -5392,13 +5406,14 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
       ['RED FLAG CHECK','red-flag','ollama-resp-redflag']
     ];
     zones.forEach(([label,m,o])=>{
-      const manual=v(m),ollamaResp=v(o);
-      if(!manual&&!ollamaResp)return;
+      const manual=v(m),ollamaResp=v(o),x=o.replace('-resp-','-ext-'),ext=v(x);
+      if(!manual&&!ollamaResp&&!ext)return;
       out+=`\n\n${label}\n`;
-      if(manual)out+=`\nCrew (manual paste):\n${manual}\n`;
+      if(manual)out+=`\nCrew (manual paste)${hiddenMark(m)}:\n${manual}\n`;
+      if(ext)out+=`\nExternal analyses, references or criteria${hiddenMark(x)}:\n${ext}\n`;
       if(ollamaResp){
         const oModel=resolveOllamaModel(o);
-        out+=`\n${oModel} (offline):\n${ollamaResp}\n`;
+        out+=`\n${oModel} (offline)${hiddenMark(o)}:\n${ollamaResp}\n`;
       }
     });
     // Battle Groq buffer
@@ -5408,14 +5423,14 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
       bufs.forEach(({slot,f,txt})=>{
         if(!txt)return;
         const{persona,model}=resolveGroqSlot(slot,f);
-        out+=`\n${persona} · ${model}:\n${txt}\n`;
+        out+=`\n${persona} · ${model}${hiddenMark(f)}:\n${txt}\n`;
       });
     }
     out+=`\n\n`;
   }
 
   // ── § 8 — CHAMPION ───────────────────────────────────
-  if(st.status==='CHAMPION'&&(v('publish')||v('metrics')||v('insights')||v('vault-title'))){
+  if(v('publish')||v('metrics')||v('insights')||v('vault-title')){
     out+=`§ 8 — CHAMPION\nPublication plan, metrics, vault entry, and key insights.\n`;
     if(v('publish'))out+=`\nPUBLISH PLAN\n${v('publish')}\n`;
     if(v('metrics'))out+=`\nMETRICS\n${v('metrics')}\n`;
@@ -5433,7 +5448,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.20\n`;
+  out+=`App:               Combat Writing v41.21\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
