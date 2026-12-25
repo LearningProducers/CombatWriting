@@ -331,6 +331,7 @@ var win={
   location:{protocol:'https:',href:'https://fixture.invalid/'},
   innerWidth:1280,
   scrollTo:function(){},
+  addEventListener:function(type,fn){(listeners[type]=listeners[type]||[]).push(fn);},
   alert:function(m){alerts.push(String(m));},
   fetch:fakeFetch,
   AbortController:AbortController,

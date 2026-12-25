@@ -131,18 +131,19 @@ var page={
   detectMobile:function(){return true;}, updateOllamaBtn:function(){}, pollOllama:function(){},
   switchTab:function(){}, showCapModal:function(){}
 };
-var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX'];
+var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_FULL'];
 var VARS=['GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','modelRuns'];
 var FNS=['sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot','esc','ldVault','svVault','ldCanon','svCanon','ldSlots','svSlots','getActiveSlot','setActiveSlot',
   'renderVault','renderCanon','renderSlotsOverlay','logVault','publishCanon','saveCurrentToSlot','captureCurrentState',
-  'exportAll','importState','settledText','stopModelRuns','leaveProject'];
+  'exportAll','importState','settledText','stopModelRuns','leaveProject',
+  'putStored','putAllStored','firstEmptySlot','saveFailed','showSaveState','savePending','nothingPending','pageHasText'];
 // The start-up block: the page's one immediately run function that restores
 // the session and renders the vault and the canon.
 var bootAt=html.indexOf('(function(){\n  isRestoring=true;');
 var boot=bootAt<0?'':html.slice(bootAt,lift.braceEnd(html,html.indexOf('{',bootAt))+1)+')()';
 var source=CONSTS.map(from.constant).concat(VARS.map(from.variable)).concat(FNS.map(from.fn)).filter(Boolean).join('\n');
 var app=lift.run(page,
-  'var isRestoring=false, isMobile=false, pollTimer=null, lastSavedSnapshot="";'+
+  'var isRestoring=false, isMobile=false, pollTimer=null, lastSavedSnapshot="", saveTimer=null, saveStateTimer=null;'+
   'var groqMemory={a:[],b:[]}, groqDrafts={a:[],b:[]};\n'+source+
   '\nvar out={};'+lift.exportsOf(FNS)+
   '\nout.boot=function(){'+(boot?boot+';':'throw new Error("the page has no start-up block");')+'};'+

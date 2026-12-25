@@ -7,7 +7,8 @@
 // it prints nothing.
 //
 // Used by tests/crew_memory_check.js, tests/build_requests.js,
-// tests/build_requests_check.js and tests/replies_stay_check.js:
+// tests/build_requests_check.js, tests/replies_stay_check.js and
+// tests/saved_means_saved_check.js:
 //
 //   var lift=require('./page_lift');
 //   var from=lift.from(html);                 // html: the text of index.html
@@ -110,17 +111,22 @@ function run(page,code){
 //   tab.advance(ms)  moves the clock; a timer runs only then
 //   tab.fire(type)   runs the window and document listeners of that type
 // tab.deaf=true makes fetch ignore an abort, as when the answer is already in.
+// tab.full, a function, says which keys localStorage has no room for.
+// session is the tab's own storage: pass tab.session again to reload that tab.
 // tab.confirms holds the answers the next confirm boxes get; none left is yes.
-function whole(html,store,names){
-  var tab={requests:[],alerts:[],asked:[],confirms:[],blobs:[],deaf:false,store:store};
+function whole(html,store,names,session){
+  var tab={session:session||{},full:null,requests:[],alerts:[],asked:[],confirms:[],blobs:[],deaf:false,store:store};
   var now=0,timers=[],seq=0,listeners={};
-  var texts={};
+  var texts={}, written={};
   html.replace(/<button\b[^>]*\bid="([^"]+)"[^>]*>([^<]*)</g,function(m,id,text){texts[id]=text;return m;});
   function dress(e,id){
     e.kids=[]; e.open=false;
     if(texts[id])e.textContent=texts[id];
     var inner='';
-    Object.defineProperty(e,'innerHTML',{get:function(){return inner;},set:function(x){inner=String(x);e.kids.length=0;}});
+    Object.defineProperty(e,'innerHTML',{get:function(){return inner;},set:function(x){
+      inner=String(x);e.kids.length=0;
+      inner.replace(/\bid="([^"]+)"/g,function(m,made){written[made]=true;return m;});
+    }});
     Object.defineProperty(e,'firstChild',{get:function(){return e.kids[0]||null;}});
     e.appendChild=function(k){k.parent=e;e.kids.push(k);return k;};
     e.removeChild=function(k){var i=e.kids.indexOf(k);if(i>=0)e.kids.splice(i,1);return k;};
@@ -130,7 +136,7 @@ function whole(html,store,names){
     e.dispatchEvent=function(){return true;}; e.setAttribute=function(){}; e.click=function(){}; e.focus=function(){};
   }
   var el=tab.el=elements(dress), made=0;
-  function has(id){return html.indexOf(' id="'+id+'"')>=0;}
+  function has(id){return written[id]||html.indexOf(' id="'+id+'"')>=0;}
   function listen(type,fn){(listeners[type]=listeners[type]||[]).push(fn);}
   function timer(fn,ms,every){timers.push({id:++seq,at:now+(Number(ms)||0),fn:fn,every:every?Math.max(1,Number(ms)||0):0});return seq;}
   function drop(id){timers=timers.filter(function(t){return t.id!==id;});}
@@ -143,7 +149,11 @@ function whole(html,store,names){
     }
     now=until;
   };
-  tab.fire=function(type,event){(listeners[type]||[]).forEach(function(fn){fn(Object.assign({type:type,preventDefault:function(){}},event||{}));});};
+  tab.fire=function(type){
+    var event={type:type,stopped:false,preventDefault:function(){event.stopped=true;}};
+    (listeners[type]||[]).forEach(function(fn){fn(event);});
+    return event;
+  };
   // The page's awaits finish; the clock does not move.
   tab.settle=async function(){for(var i=0;i<5;i++)await new Promise(function(done){setImmediate(done);});};
   function FakeReader(){}
@@ -155,10 +165,15 @@ function whole(html,store,names){
     createElement:function(){return el('fixture made '+(++made));},
     addEventListener:listen,removeEventListener:function(){}
   };
+  var held=storage(store), put=held.setItem;
+  held.setItem=function(k,x){
+    if(tab.full&&tab.full(k))throw new Error('fixture: storage is full');
+    put(k,x);
+  };
   var page={
     document:document,
-    localStorage:storage(store),
-    sessionStorage:storage(tab.session={}),
+    localStorage:held,
+    sessionStorage:storage(tab.session),
     navigator:{userAgent:'fixture (desktop)'},
     fetch:function(url,opts){
       return new Promise(function(done,fail){

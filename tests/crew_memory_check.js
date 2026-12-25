@@ -42,7 +42,7 @@
 //   7. The panel. Every sentence of the memory text in the AI crew setup is
 //      on a list here, and each one is tied to checks above or run beside it.
 //      A sentence added to the panel without a check fails.
-//   8. The version. APP_VERSION is v41.14.
+//   8. The version. APP_VERSION is v41.15.
 //
 // What it does not pin: what a real model does with the block (the gauntlet,
 // a ship gate run outside this page's tests), how the folds look (measured in
@@ -114,13 +114,12 @@ var page={
   checkComplete:function(){}, syncGroqLabels:function(){}, closeSlotsOverlay:function(){}, renderSlotsOverlay:function(){},
   toggleOllamaMode:function(){}, exitOllamaMode:function(){}, resetBattleCounters:function(){},
   renderVault:function(){}, renderCanon:function(){}, getFieldsSnapshot:function(){return '';},
-  svVault:function(x){store.fixture_vault=JSON.stringify(x);}, svCanon:function(x){store.fixture_canon=JSON.stringify(x);},
   healGroqSlot:function(){return Promise.resolve(false);}, groqDeadSlotMessage:function(){return '';}
 };
 var VARS=['VENDOR_BUDGET','GROQ_NO_VOICE','GROQ_FAMILY_A','GROQ_FAMILY_B','GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP',
   'groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','groqDrafts','GROQ_NOTE_MAX_WORDS',
   'GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS','modelRuns'];
-var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX'];
+var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_FULL'];
 var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','readStoredSlotModel','getSlotModel',
   'getSlotConfig','getModelLabel','getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens',
   'truncateSparringContext','getMaxTokens','groqBudgetError',
@@ -130,10 +129,11 @@ var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','r
   'saveGroqMemoryToggle','sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot',
   'ldSlots','svSlots','getActiveSlot','setActiveSlot','captureCurrentState','saveCurrentToSlot','loadSlot',
   'deleteSlot','newSession','clearSession','importState','fireGroq','fireGroqCustom','fireGroqBattle','groqMemoryNow',
-  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText','leaveProject'];
+  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText','leaveProject',
+  'putStored','putAllStored','firstEmptySlot','saveFailed','showSaveState','savePending','nothingPending','pageHasText'];
 var source=CONSTS.map(extractConst).concat(VARS.map(extractVar)).concat(FNS.map(extractFn)).filter(Boolean).join('\n');
 var app=lift.run(page,
-  'var MODEL_CONFIG={}; var synthFdEnabled=false; var lastSavedSnapshot="";\n'+source+
+  'var MODEL_CONFIG={}; var synthFdEnabled=false; var lastSavedSnapshot="", saveTimer=null, saveStateTimer=null, isRestoring=false;\n'+source+
   '\nif(typeof makeModelConfig==="function")MODEL_CONFIG["fixture-one/alpha-1b"]=makeModelConfig("fixture-one/alpha-1b","fixture");'+
   '\nvar out={};'+
   lift.exportsOf(FNS)+
@@ -608,15 +608,15 @@ var PANEL=[
     expect('6. the import raised no alert',alerts,[]);
     expect('6. the session comes back',[el('sm').value,el('context').value,el('final-draft').value,el('fq').value],
       ['Imported fixture draft.','Imported fixture brief.','Imported fixture final draft.','Imported fixture question?']);
-    expect('6. the vault comes back',JSON.parse(store.fixture_vault||'null'),bundle.vault);
-    expect('6. the canon comes back',JSON.parse(store.fixture_canon||'null'),bundle.canon);
+    expect('6. the vault comes back',JSON.parse(store.cw_vault_v5||'null'),bundle.vault);
+    expect('6. the canon comes back',JSON.parse(store.cw_canon_v5||'null'),bundle.canon);
     expect('6. the saved slots come back, as exported',JSON.parse(store.cw_slots_v1||'null'),bundle.slots);
     expect('6. the active slot comes back',store.cw_active_slot_v1,'1');
     expect('6. the memory is empty, over a page that held notes',[app.memory().a,app.memory().b],[[],[]]);
     expect('6. the badges read empty',[el('mem-badge-a').textContent,el('mem-badge-b').textContent],['MEM 0/4','MEM 0/4']);
     expect('6. a round read after the import is version 1',app.groqDraftVersion('a','Imported fixture final draft.'),1);
     hold('whole',el('sm').value==='Imported fixture draft.'&&JSON.stringify(JSON.parse(store.cw_slots_v1))===JSON.stringify(bundle.slots)&&
-      JSON.stringify(JSON.parse(store.fixture_vault||'null'))===JSON.stringify(bundle.vault)&&JSON.stringify(JSON.parse(store.fixture_canon||'null'))===JSON.stringify(bundle.canon));
+      JSON.stringify(JSON.parse(store.cw_vault_v5||'null'))===JSON.stringify(bundle.vault)&&JSON.stringify(JSON.parse(store.cw_canon_v5||'null'))===JSON.stringify(bundle.canon));
     app.loadSlot(2);
     expect('6. loading the second imported slot: still empty',[app.memory().a,app.memory().b],[[],[]]);
     discard=discard&&app.memory().a.length===0&&app.memory().b.length===0; discardDone++;
@@ -644,8 +644,8 @@ var PANEL=[
     expect('6. the notes come back on import',app.memory().a.map(function(x){return [x.stage,x.rating,x.draft];}),[['sparring-sm','4/10',1],['battle-snratio','62%',2]]);
     expect('6. and the draft numbers go on from where they were',[app.groqDraftVersion('a',DRAFT_TWO),app.groqDraftVersion('a',DRAFT_THREE)],[2,3]);
     var exportSrc=extractFn('exportAll');
-    expect('6. EXPORT ALL writes the saved slots, which hold the notes',/slots:\s*ldSlots\(\)/.test(exportSrc),true);
-    hold('roundtrip',app.memory().a.length===2&&app.groqDraftVersion('a',DRAFT_THREE)===3&&/slots:\s*ldSlots\(\)/.test(exportSrc));
+    expect('6. EXPORT ALL writes the saved slots, which hold the notes',/\bslots=ldSlots\(\)/.test(exportSrc),true);
+    hold('roundtrip',app.memory().a.length===2&&app.groqDraftVersion('a',DRAFT_THREE)===3&&/\bslots=ldSlots\(\)/.test(exportSrc));
   });
   await group('6. what erases the notes',async function(){
     reset(); seed('a'); seed('b');
@@ -670,8 +670,8 @@ var PANEL=[
 
   // 8. The version (read before the panel, which names it).
   var version=(/\nconst APP_VERSION='([^']*)'/.exec(html)||[])[1];
-  expect('8. APP_VERSION',version,'v41.14');
-  hold('version',version==='v41.14');
+  expect('8. APP_VERSION',version,'v41.15');
+  hold('version',version==='v41.15');
 
   // 7. The panel: every sentence, each held to the checks named beside it.
   await group('7. the panel',async function(){

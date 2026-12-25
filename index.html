@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.14 · A reply stays with the project that asked for it (2026-12-25)      ║
+║  v41.15 · SAVED means saved; a save stays with its project (2026-12-25)      ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -70,23 +70,23 @@
 ║  L 2859– 3007  *** Focus mode: collapseAllStages (v40.6), exitFocusMode ***  ║
 ║  L 3008– 3149  Ollama drawer toggle, mode toggle, poll, capability banner    ║
 ║  L 3150– 3503  buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires ║
-║  L 3504– 3682  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
-║  L 3683– 3777  exportAll, importState, clearSession                          ║
-║  L 3778– 3883  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
-║  L 3884– 4024  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
-║  L 4025– 4096  Battle prefixes, labels, counters, cpBattle                   ║
-║  L 4097– 4298  Slot manager: load/save/switch/render, newSession             ║
-║  L 4299– 4334  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
-║  L 4335– 4387  Insight Vault load/save/render/edit                           ║
-║  L 4388– 4428  Canon load/save/render/publish                                ║
-║  L 4429– 4463  downloadApp (9-site version sync gate)                        ║
-║  L 4464– 4901  *** Print Path Provenance (v36.0): printSummary ***           ║
-║  L 4902– 5190  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5191– 5591  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 5592– 6080  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6081– 6304  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6305– 6619  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 6620– 6703  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 3504– 3684  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
+║  L 3685– 3812  exportAll, importState, clearSession                          ║
+║  L 3813– 3920  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
+║  L 3921– 4061  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
+║  L 4062– 4133  Battle prefixes, labels, counters, cpBattle                   ║
+║  L 4134– 4356  Slot manager: load/save/switch/render, newSession             ║
+║  L 4357– 4398  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
+║  L 4399– 4452  Insight Vault load/save/render/edit                           ║
+║  L 4453– 4495  Canon load/save/render/publish                                ║
+║  L 4496– 4530  downloadApp (9-site version sync gate)                        ║
+║  L 4531– 4968  *** Print Path Provenance (v36.0): printSummary ***           ║
+║  L 4969– 5257  Plain-text summary export; INIT (session restore at boot)     ║
+║  L 5258– 5658  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
+║  L 5659– 6147  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
+║  L 6148– 6371  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
+║  L 6372– 6686  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 6687– 6770  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -1818,7 +1818,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.14</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.15</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1827,7 +1827,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.14</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.15</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -2444,7 +2444,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.14</span>
+    <span class="ovb-label">Combat Writing v41.15</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2476,7 +2476,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.14';
+const APP_VERSION='v41.15';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -3628,6 +3628,7 @@ function showStageTab(stage){
 function switchTab(name){ showTab(name); }
 
 let saveTimer=null;
+function pageHasText(){return FIELDS.some(id=>settledText(g(id)).trim());}
 let lastSavedSnapshot='';
 let isRestoring=false;
 function getFieldsSnapshot(){
@@ -3638,56 +3639,65 @@ function onFC(){
   checkComplete();
   const currentSnapshot=getFieldsSnapshot();
   if(currentSnapshot===lastSavedSnapshot)return;
-  const dot=g('save-dot'),lbl=g('save-lbl');
-  dot.className='save-dot saving';
-  const currentLbl=ollamaMode?'OFFLINE':'AUTO';
+  g('save-dot').className='save-dot saving';
   if(saveTimer)clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{
-    const st={};FIELDS.forEach(id=>{const el=g(id);if(el)st[id]=settledText(el);});
-    st.__ollamaMode=ollamaMode;
-    st.__sfqCount=battleCounters.sfq;
-    st.__snCount=battleCounters.sn;
-    st.__sfqLastCopied=battleLastCopied.sfq;
-    st.__snLastCopied=battleLastCopied.sn;
-    // v34 — per-slot Groq crew memory
-    st.__groqMemoryA = (typeof groqMemory!=='undefined' && groqMemory.a) ? groqMemory.a : [];
-    st.__groqMemoryB = (typeof groqMemory!=='undefined' && groqMemory.b) ? groqMemory.b : [];
-    // v41.12 — and the texts each slot has read, so a draft keeps its number
-    st.__groqDraftsA = (typeof groqDrafts!=='undefined' && groqDrafts.a) ? groqDrafts.a : [];
-    st.__groqDraftsB = (typeof groqDrafts!=='undefined' && groqDrafts.b) ? groqDrafts.b : [];
-    try{
-      localStorage.setItem('cw_session_v6',JSON.stringify(st));
-      const hasContent=FIELDS.some(id=>{
-        const el=g(id);
-        return el&&el.value&&el.value.trim().length>0;
-      });
-      if(hasContent){
-        let activeIdx=getActiveSlot();
-        const slots=ldSlots();
-        const hasAnySlot=slots.some(s=>s);
-        if(!hasAnySlot){activeIdx=0;setActiveSlot(0);}
-        while(slots.length<=activeIdx)slots.push(null);
-        const rawTitle=v('project-title-input')||'';
-        const slotTitle=rawTitle.trim()||'(untitled)';
-        slots[activeIdx]={state:st,title:slotTitle,ts:ts(),u:Date.now()};
-        svSlots(slots);
-      }
-      lastSavedSnapshot=currentSnapshot;
-      dot.className='save-dot saved';lbl.textContent='SAVED';
-      setTimeout(()=>{dot.className='save-dot';lbl.textContent=currentLbl;},2500);
-    }
-    catch(e){dot.className='save-dot';lbl.style.color='var(--red)';lbl.textContent='⚠ SAVE FAILED — STORAGE FULL';setTimeout(()=>{lbl.style.color='';lbl.textContent=currentLbl;},6000);}
-  },500);
+  saveTimer=setTimeout(autosave,500);
 }
 
+// v41.15 — Saves the open project now. -> true when all of it is in storage;
+// only then does SAVED show.
+function autosave(){
+  saveTimer=null;
+  const snapshot=getFieldsSnapshot(), slots=ldSlots();
+  const idx=slots.some(s=>s)?getActiveSlot():0;
+  // An empty page takes no slot of its own; a project emptied by hand is saved empty.
+  const ok=(pageHasText()||slots[idx])
+    ?saveCurrentToSlot(idx,'(untitled)')
+    :(putStored('cw_session_v6',JSON.stringify(captureCurrentState()))||saveFailed());
+  if(!ok)return false;
+  lastSavedSnapshot=snapshot;
+  showSaveState('SAVED','saved',2500);
+  return true;
+}
+// Saves what is typed and not saved yet. -> false when that fails: the caller
+// then leaves the project open.
+function savePending(){
+  if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
+  const saved=getFieldsSnapshot()===lastSavedSnapshot&&(!!ldSlots()[getActiveSlot()]||!pageHasText());
+  return isRestoring||saved||autosave();
+}
+// Another project is on the page and in storage: nothing is waiting to be saved.
+function nothingPending(){
+  if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
+  lastSavedSnapshot=getFieldsSnapshot();
+}
+let saveStateTimer=null;
+function showSaveState(text,dotClass,ms){
+  const dot=g('save-dot'),lbl=g('save-lbl');
+  if(saveStateTimer)clearTimeout(saveStateTimer);
+  dot.className=dotClass?'save-dot '+dotClass:'save-dot';
+  lbl.style.color=dotClass?'':'var(--red)';lbl.textContent=text;
+  saveStateTimer=setTimeout(()=>{dot.className='save-dot';lbl.style.color='';lbl.textContent=ollamaMode?'OFFLINE':'AUTO';},ms);
+}
+const STORAGE_FULL='Storage is full. This project is not saved and stays open.';
+function saveFailed(){showSaveState('⚠ SAVE FAILED — STORAGE FULL','',6000);return false;}
+
 function exportAll(){
-  const session={};FIELDS.forEach(id=>{const el=g(id);if(el)session[id]=settledText(el);});
+  // v41.15 — One snapshot: the session in the file and the open project's slot
+  // are the same text, saved a moment ago or not.
+  const saved=savePending(),slots=ldSlots(),activeSlot=getActiveSlot();
+  if(!saved||(!slots[activeSlot]&&pageHasText())){
+    while(slots.length<=activeSlot)slots.push(null);
+    slots[activeSlot]={state:captureCurrentState(),title:v('project-title-input')||'Untitled',ts:ts(),u:Date.now()};
+  }
+  const state=slots[activeSlot]?slots[activeSlot].state:captureCurrentState(),session={};
+  FIELDS.forEach(id=>{if(state[id]!==undefined)session[id]=state[id];});
   const bundle={
     session,
     vault:ldVault(),
     canon:ldCanon(),
-    slots:ldSlots(),
-    activeSlot:getActiveSlot(),
+    slots,
+    activeSlot,
     exportedAt:ts()
   };
   const title=(v('project-title-input')||'cw').replace(/[^a-z0-9]/gi,'_').toLowerCase();
@@ -3728,25 +3738,50 @@ function importState(evt){
         alert('Invalid file.');return;
       }
       const st=raw.session||raw;
-      leaveProject();
-      FIELDS.forEach(id=>{const el=g(id);if(el&&st[id]!==undefined)el.value=st[id];});
-      if(raw.vault){svVault(raw.vault);renderVault();}
-      if(raw.canon){svCanon(raw.canon);renderCanon();}
-      if(raw.slots){svSlots(raw.slots);renderSlotsOverlay();}
-      if(raw.activeSlot!==undefined){setActiveSlot(raw.activeSlot);}
-      // v41.12 — The crew memory comes from the file, never from the page it
-      // lands on: the notes of the imported active slot, through the load
-      // rule. A file from v41.11 or earlier holds no v: 2 note, so its memory
-      // is empty. (Through v41.11 an import left the memory of the session it
-      // replaced in place, and the next save wrote it into the imported slot.)
-      var memSlot=raw.slots?raw.slots[raw.activeSlot!==undefined?raw.activeSlot:getActiveSlot()]:null;
-      loadGroqMemoryFromState(memSlot&&memSlot.state?memSlot.state:st);
-      updateMemoryBadges();
-      lastSavedSnapshot=getFieldsSnapshot();
+      // v41.15 — The file goes to storage first, all of it or nothing, and
+      // then to the page. The open project's slot takes the session's text, so
+      // both say the same. A session with no slot list takes an empty slot.
+      const hasText=FIELDS.some(id=>st[id]&&st[id].trim());
+      const slots=raw.slots||ldSlots();
+      let idx=raw.slots&&raw.activeSlot!==undefined?raw.activeSlot:getActiveSlot();
+      if(!raw.slots&&hasText&&slots[idx]){
+        const active=idx;
+        idx=firstEmptySlot(slots);
+        if(idx<0){
+          idx=(active+1)%MAX_SLOTS;
+          if(!confirm('All slots full. Overwrite slot '+(idx+1)+'?'))return;
+        }
+      }
+      const opens=!!raw.slots||hasText, held=raw.slots?slots[idx]:null;
+      const state=Object.assign({},held?held.state:st.__groqMemoryA||st.__groqMemoryB
+        ?{__groqMemoryA:st.__groqMemoryA,__groqMemoryB:st.__groqMemoryB,__groqDraftsA:st.__groqDraftsA,__groqDraftsB:st.__groqDraftsB}:null);
+      FIELDS.forEach(id=>{if(st[id]!==undefined)state[id]=st[id];});
+      const writes=[];
+      if(raw.vault)writes.push(['cw_vault_v5',JSON.stringify(raw.vault)]);
+      if(raw.canon)writes.push(['cw_canon_v5',JSON.stringify(raw.canon)]);
+      if(opens){
+        while(slots.length<=idx)slots.push(null);
+        if(held||hasText)slots[idx]=held?Object.assign({},held,{state}):{state,title:st['project-title-input']||'Untitled',ts:ts(),u:Date.now()};
+        writes.push([SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(idx)],['cw_session_v6',JSON.stringify(state)]);
+      }
+      if(!putAllStored(writes)){saveFailed();alert('Storage is full. Nothing was imported.');return;}
+      if(raw.vault)renderVault();
+      if(raw.canon)renderCanon();
+      if(opens){
+        leaveProject();
+        FIELDS.forEach(id=>{const el=g(id);if(el)el.value=state[id]!==undefined?state[id]:'';});
+        // v41.12 — The crew memory comes from the file, never from the page it
+        // lands on: the notes of the imported active slot, through the load
+        // rule. A file from v41.11 or earlier holds no v: 2 note, so its memory
+        // is empty. (Through v41.11 an import left the memory of the session it
+        // replaced in place, and the next save wrote it into the imported slot.)
+        loadGroqMemoryFromState(state);
+        updateMemoryBadges();
+        nothingPending();
+        renderSlotsOverlay();
+      }
       checkComplete();
-      try{localStorage.setItem('cw_session_v6',JSON.stringify(st));}catch(_){}
-      g('save-dot').className='save-dot saved';g('save-lbl').textContent='IMPORTED';
-      setTimeout(()=>{g('save-dot').className='save-dot';g('save-lbl').textContent='AUTO';},3000);
+      showSaveState('IMPORTED','saved',3000);
     }catch(err){alert('Invalid file.');}
   };
   r.readAsText(file);evt.target.value='';
@@ -3754,22 +3789,22 @@ function importState(evt){
 
 function clearSession(){
   if(!confirm('Clear all fields? Cannot be undone.'))return;
+  // delete the active slot entirely — matches the "cannot be undone" promise
+  // v41.15 — from storage first: when that fails the page keeps its text. The
+  // slot just emptied is always free, so the page never stands on another project.
+  const slots=ldSlots();
+  slots[getActiveSlot()]=null;
+  if(!putAllStored([[SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(firstEmptySlot(slots))]])){saveFailed();alert(STORAGE_FULL);return;}
   leaveProject();
   FIELDS.forEach(id=>{const el=g(id);if(el)el.value='';});
   // v34 — wipe per-slot Groq crew memory
   // v41.12 — the notes, the draft numbers and the MEMORY SENT folds
   loadGroqMemoryFromState(null);
   if(typeof updateMemoryBadges==='function') updateMemoryBadges();
-  // delete the active slot entirely — matches the "cannot be undone" promise
-  const activeIdx=getActiveSlot();
-  const slots=ldSlots();
-  slots[activeIdx]=null;
-  svSlots(slots);
   try{localStorage.removeItem('cw_session_v6');}catch(_){}
   if(ollamaMode)exitOllamaMode();
   resetBattleCounters();
-  let nextEmpty=0;for(let i=0;i<slots.length;i++){if(!slots[i]||!slots[i].state){nextEmpty=i;break;}}
-  setActiveSlot(nextEmpty);
+  nothingPending();
   checkComplete();
   g('save-dot').className='save-dot';g('save-lbl').textContent='CLEARED';
   setTimeout(()=>g('save-lbl').textContent='READY',2000);
@@ -3829,8 +3864,9 @@ function cpfCrewX(id,labelId,btn){
 
 function clearField(id){
   const el=g(id);if(!el)return;
+  const was=el.value;
   el.value='';
-  saveCurrentToSlot(getActiveSlot());
+  if(!saveCurrentToSlot(getActiveSlot())){el.value=was;return;}
   el.dispatchEvent(new Event('input',{bubbles:true}));
   onFC();
 }
@@ -3838,8 +3874,9 @@ function clearField(id){
 function clearFieldConfirm(id,label){
   if(!confirm('Clear '+label+'? This cannot be undone.'))return;
   const el=g(id);if(!el)return;
+  const was=el.value;
   el.value='';
-  saveCurrentToSlot(getActiveSlot());
+  if(!saveCurrentToSlot(getActiveSlot())){el.value=was;return;}
   el.dispatchEvent(new Event('input',{bubbles:true}));
   onFC();
 }
@@ -4104,16 +4141,36 @@ const ACTIVE_SLOT_KEY = 'cw_active_slot_v1';
 function ldSlots() {
   try { return JSON.parse(localStorage.getItem(SLOTS_KEY) || '[]'); } catch(_) { return []; }
 }
-function svSlots(slots) {
-  try { localStorage.setItem(SLOTS_KEY, JSON.stringify(slots)); } catch(_) {
-    const lbl=g('save-lbl');if(lbl){const prev=lbl.textContent;lbl.style.color='var(--red)';lbl.textContent='ERR: STORAGE FULL';setTimeout(()=>{lbl.style.color='';lbl.textContent=prev;},4000);}
+// v41.15 — Every write to storage says whether it worked: true or false.
+function putStored(key, value) {
+  try { localStorage.setItem(key, value); return true; } catch(_) { return false; }
+}
+// Writes every [key, value] or none: when one fails, the ones before it get
+// their old values back, last first.
+function putAllStored(writes) {
+  const done = [];
+  for (const [key, value] of writes) {
+    const old = localStorage.getItem(key);
+    if (!putStored(key, value)) {
+      done.reverse().forEach(([k, x]) => { if (x === null) localStorage.removeItem(k); else putStored(k, x); });
+      return false;
+    }
+    done.push([key, old]);
   }
+  return true;
+}
+function svSlots(slots) {
+  return putStored(SLOTS_KEY, JSON.stringify(slots)) || saveFailed();
+}
+function firstEmptySlot(slots) {
+  for (let i = 0; i < MAX_SLOTS; i++) if (!slots[i] || !slots[i].state) return i;
+  return -1;
 }
 function getActiveSlot() {
   try { return parseInt(localStorage.getItem(ACTIVE_SLOT_KEY) || '0'); } catch(_) { return 0; }
 }
 function setActiveSlot(idx) {
-  try { localStorage.setItem(ACTIVE_SLOT_KEY, String(idx)); } catch(_) {}
+  return putStored(ACTIVE_SLOT_KEY, String(idx)) || saveFailed();
 }
 
 function captureCurrentState() {
@@ -4133,26 +4190,30 @@ function captureCurrentState() {
   return st;
 }
 
-function saveCurrentToSlot(idx) {
-  const slots = ldSlots();
+// v41.15 — -> true when the slot, the active slot and the session are all in
+// storage. When the slot is not, the tab stays on the project it was on.
+function saveCurrentToSlot(idx, noTitle) {
+  const slots = ldSlots(), was = getActiveSlot();
   while (slots.length <= idx) slots.push(null);
-  const title = v('project-title-input') || 'Untitled';
-  slots[idx] = { state: captureCurrentState(), title, ts: ts(), u: Date.now() };
-  svSlots(slots);
-  setActiveSlot(idx);
+  slots[idx] = { state: captureCurrentState(), title: v('project-title-input') || noTitle || 'Untitled', ts: ts(), u: Date.now() };
+  if (!setActiveSlot(idx)) return false;
   // also keep legacy key in sync
-  try { localStorage.setItem('cw_session_v6', JSON.stringify(slots[idx].state)); } catch(_) {}
+  if (svSlots(slots) && (putStored('cw_session_v6', JSON.stringify(slots[idx].state)) || saveFailed())) return true;
+  setActiveSlot(was);
+  return false;
 }
 
 function loadSlot(idx) {
-  const slots = ldSlots();
-  const slot = slots[idx];
+  // v41.15 — what is typed is saved first; when that fails, or the switch
+  // cannot be stored, the project stays open.
+  if (!savePending()) { alert(STORAGE_FULL); return; }
+  const slot = ldSlots()[idx];
   if (!slot) return;
+  if (!putAllStored([['cw_session_v6', JSON.stringify(slot.state)], [ACTIVE_SLOT_KEY, String(idx)]])) { saveFailed(); alert(STORAGE_FULL); return; }
   leaveProject();
   FIELDS.forEach(id => { const el = g(id); if (el) el.value = slot.state[id] !== undefined ? slot.state[id] : ''; });
   if (slot.state.__ollamaMode && !ollamaMode) toggleOllamaMode();
   else if (!slot.state.__ollamaMode && ollamaMode) exitOllamaMode();
-  setActiveSlot(idx);
   // restore counters scoped to this slot
   battleCounters.sfq    = slot.state.__sfqCount      || 0;
   battleCounters.sn     = slot.state.__snCount       || 0;
@@ -4165,7 +4226,7 @@ function loadSlot(idx) {
   // v34.2 — if Groq is armed, overwrite any stale label-x1/x2/x3 values from slot state with the current model names
   if(typeof syncGroqLabels==='function') syncGroqLabels();
   checkComplete();
-  try { localStorage.setItem('cw_session_v6', JSON.stringify(slot.state)); } catch(_) {}
+  nothingPending();
   closeSlotsOverlay();
   const banner = g('restore-banner');
   if (banner) { banner.textContent = '⚡ SLOT ' + (idx + 1) + ' LOADED — ' + (slot.title || 'Untitled'); banner.classList.add('show'); setTimeout(() => banner.classList.remove('show'), 3000); }
@@ -4175,8 +4236,8 @@ function deleteSlot(idx) {
   if (!confirm('Delete this slot? Cannot be undone.')) return;
   const slots = ldSlots();
   slots[idx] = null;
-  svSlots(slots);
-  // if we deleted the active slot, clear everything and reset
+  if (!svSlots(slots)) { alert(STORAGE_FULL); return; }
+  // if we deleted the active slot, clear everything and stay on it: it is empty now
   if (idx === getActiveSlot()) {
     leaveProject();
     FIELDS.forEach(id => { const el = g(id); if (el) el.value = ''; });
@@ -4184,9 +4245,9 @@ function deleteSlot(idx) {
     // v41.12 — the notes, the draft numbers and the MEMORY SENT folds
     loadGroqMemoryFromState(null);
     if(typeof updateMemoryBadges==='function') updateMemoryBadges();
-    setActiveSlot(0);
     try { localStorage.removeItem('cw_session_v6'); } catch(_) {}
     resetBattleCounters();
+    nothingPending();
     checkComplete();
     g('save-dot').className = 'save-dot';
     g('save-lbl').textContent = 'READY';
@@ -4254,32 +4315,28 @@ function renderSlotsOverlay() {
 function saveToSlotConfirm(idx) {
   const slots = ldSlots();
   const existing = slots[idx];
-  if (existing && existing.title) {
-    if (!confirm('Overwrite slot ' + (idx + 1) + ' — "' + existing.title + '"?')) return;
+  if (existing) {
+    if (!confirm('Overwrite slot ' + (idx + 1) + ' — "' + (existing.title || 'Untitled') + '"?')) return;
   }
-  saveCurrentToSlot(idx);
+  const ok = saveCurrentToSlot(idx);
   renderSlotsOverlay();
-  const lbl = g('save-lbl');
-  if (lbl) { lbl.textContent = 'SAVED ✓'; setTimeout(() => lbl.textContent = ollamaMode ? 'OFFLINE' : 'AUTO', 2000); }
+  if (!ok) { alert(STORAGE_FULL); return; }
+  nothingPending();
+  showSaveState('SAVED ✓', 'saved', 2000);
 }
 
 function newSession() {
   if (!confirm('Save current session to active slot and start a new session?')) return;
+  if (!saveCurrentToSlot(getActiveSlot())) { alert(STORAGE_FULL); return; }
   const activeIdx = getActiveSlot();
-  saveCurrentToSlot(activeIdx);
-  const slots = ldSlots();
-  // find first empty slot using loop (findIndex fails on sparse arrays)
-  let newIdx = -1;
-  for (let i = 0; i < MAX_SLOTS; i++) {
-    if (!slots[i]) { newIdx = i; break; }
-  }
+  let newIdx = firstEmptySlot(ldSlots());
   if (newIdx === -1) {
     // all full — use next slot after active
     newIdx = (activeIdx + 1) % MAX_SLOTS;
     if (!confirm('All slots full. Overwrite slot ' + (newIdx + 1) + '?')) { closeSlotsOverlay(); return; }
   }
+  if (!setActiveSlot(newIdx)) { alert(STORAGE_FULL); return; }
   leaveProject();
-  setActiveSlot(newIdx);
   FIELDS.forEach(id => { const el = g(id); if (el) el.value = ''; });
   // v41.12 — a new session starts with empty crew memory. The session it
   // leaves was saved to its slot above, notes included. (Through v41.11 the
@@ -4289,6 +4346,7 @@ function newSession() {
   if (ollamaMode) exitOllamaMode();
   resetBattleCounters();
   try { localStorage.removeItem('cw_session_v6'); } catch(_) {}
+  nothingPending();
   checkComplete();
   closeSlotsOverlay();
   g('save-dot').className = 'save-dot';
@@ -4326,6 +4384,12 @@ function clearBattleStage(){
   onFC();
 }
 
+// v41.15 — typing is saved when the page is hidden or left. When that fails
+// the browser asks before it closes the page.
+document.addEventListener('visibilitychange', () => { if (document.hidden) savePending(); });
+window.addEventListener('pagehide', savePending);
+window.addEventListener('beforeunload', e => { if (!savePending()) { e.preventDefault(); e.returnValue = ''; } });
+
 // close slots overlay on Escape
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape' && g('slots-overlay').classList.contains('open')) closeSlotsOverlay();
@@ -4336,7 +4400,7 @@ document.addEventListener('keydown', function(e) {
 // that holds more.
 const VAULT_MAX = 100;
 function ldVault(){try{return JSON.parse(localStorage.getItem('cw_vault_v5')||'[]');}catch(err){alert('Vault data could not be read — possible storage corruption. Export All immediately to protect your data.');return[];}}
-function svVault(e){try{localStorage.setItem('cw_vault_v5',JSON.stringify(e));}catch(err){alert('Storage error — your vault entry could not be saved. Export All immediately to protect your data.');}}
+function svVault(e){if(putStored('cw_vault_v5',JSON.stringify(e)))return true;alert('Storage error — your vault entry could not be saved. Export All immediately to protect your data.');return false;}
 function showCapModal(type){
   const modal=g('cap-modal'),typeEl=g('cap-modal-type'),bodyEl=g('cap-modal-body-noun');
   if(!modal||!typeEl){alert('Campaign capacity reached. Export All to preserve your work before continuing.');return;}
@@ -4372,7 +4436,8 @@ function logVault(){
   const e=ldVault();
   if(e.length>=VAULT_MAX){showCapModal('vault');return;}
   e.unshift({title:v('vault-title')||'Untitled',insights:ins,ts:ts(),offline:ollamaMode});
-  svVault(e);renderVault();switchTab('vault');
+  if(!svVault(e))return;
+  renderVault();switchTab('vault');
 }
 
 function clearVaultFields(){
@@ -4380,10 +4445,10 @@ function clearVaultFields(){
   const t=g('vault-title'),i=g('insights');if(t)t.value='';if(i)i.value='';onFC();
 }
 
-function delVault(i){if(!confirm('Delete this vault entry?'))return;const e=ldVault();e.splice(i,1);svVault(e);renderVault();}
+function delVault(i){if(!confirm('Delete this vault entry?'))return;const e=ldVault();e.splice(i,1);if(svVault(e))renderVault();}
 function cpVault(i,btn){const e=ldVault();if(!e[i])return;const text=`VAULT: ${e[i].title}\n${e[i].ts}\n\n${e[i].insights}`;cwText(text).then(()=>{const o=btn.textContent;btn.textContent='✓ COPIED';setTimeout(()=>btn.textContent=o,1800);});}
 function edVault(i){const body=g(`vb-${i}`),edit=g(`ve-${i}`),save=g(`vs-${i}`);const ed=edit.style.display!=='none';body.style.display=ed?'block':'none';edit.style.display=ed?'none':'block';save.style.display=ed?'none':'inline-block';}
-function svEdVault(i){const edit=g(`ve-${i}`);if(!edit)return;const e=ldVault();e[i].insights=edit.value;svVault(e);renderVault();}
+function svEdVault(i){const edit=g(`ve-${i}`);if(!edit)return;const e=ldVault();e[i].insights=edit.value;if(svVault(e))renderVault();}
 
 // ─────────────────────────────────────────────
 //  CANON
@@ -4392,7 +4457,7 @@ function svEdVault(i){const edit=g(`ve-${i}`);if(!edit)return;const e=ldVault();
 // file that holds more.
 const CANON_MAX = 30;
 function ldCanon(){try{return JSON.parse(localStorage.getItem('cw_canon_v5')||'[]');}catch(err){alert('Canon data could not be read — possible storage corruption. Export All immediately to protect your data.');return[];}}
-function svCanon(e){try{localStorage.setItem('cw_canon_v5',JSON.stringify(e));}catch(err){alert('Storage error — your canon entry could not be saved. Export All immediately to protect your data.');}}
+function svCanon(e){if(putStored('cw_canon_v5',JSON.stringify(e)))return true;alert('Storage error — your canon entry could not be saved. Export All immediately to protect your data.');return false;}
 function renderCanon(){
   const entries=ldCanon(),c=g('canon-entries'),empty=g('canon-empty'),count=g('canon-count');
   count.textContent=entries.length+(entries.length===1?' PIECE':' PIECES');
@@ -4419,12 +4484,14 @@ function publishCanon(){
   const piece=v('final-draft');if(!piece){alert('Final Draft is empty.');return;}
   const e=ldCanon();
   if(e.length>=CANON_MAX){showCapModal('canon');return;}
-  e.unshift({title:v('project-title-input')||'Untitled',piece,ts:ts()});svCanon(e);renderCanon();switchTab('canon');
+  e.unshift({title:v('project-title-input')||'Untitled',piece,ts:ts()});
+  if(!svCanon(e))return;
+  renderCanon();switchTab('canon');
 }
-function delCanon(i){if(!confirm('Remove from Canon?'))return;const e=ldCanon();e.splice(i,1);svCanon(e);renderCanon();}
+function delCanon(i){if(!confirm('Remove from Canon?'))return;const e=ldCanon();e.splice(i,1);if(svCanon(e))renderCanon();}
 function cpCanon(i,btn){const e=ldCanon();if(!e[i])return;cwText(e[i].piece).then(()=>{const o=btn.textContent;btn.textContent='✓ COPIED';setTimeout(()=>btn.textContent=o,1800);});}
 function edCanon(i){const body=g(`cb-${i}`),edit=g(`ce-${i}`),save=g(`cs-${i}`);const ed=edit.style.display!=='none';body.style.display=ed?'block':'none';edit.style.display=ed?'none':'block';save.style.display=ed?'none':'inline-block';}
-function svEdCanon(i){const edit=g(`ce-${i}`);if(!edit)return;const e=ldCanon();e[i].piece=edit.value;svCanon(e);renderCanon();}
+function svEdCanon(i){const edit=g(`ce-${i}`);if(!edit)return;const e=ldCanon();e[i].piece=edit.value;if(svCanon(e))renderCanon();}
 
 // ─────────────────────────────────────────────
 //  PRINT
@@ -4438,12 +4505,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download='CombatWriting_v41.14.html';
+    a.download='CombatWriting_v41.15.html';
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.14.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.15.html to your device.');
   }
 }
 
@@ -4750,7 +4817,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.14']
+    ['App','Combat Writing v41.15']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5065,7 +5132,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.14\n`;
+  out+=`App:               Combat Writing v41.15\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
