@@ -8,6 +8,8 @@
 // What it pins:
 //   1. An answer with no verdict in the form the prompt asks for reads
 //      VERDICT UNAVAILABLE. READ THE ANSWER. with the whole answer below it.
+//      A clean verdict under another line is none: that line may be the
+//      objection.
 //   2. A clean verdict and a count in that form show as they are.
 //   3. The S/N round shows its answer as the model gave it.
 //
@@ -56,6 +58,17 @@ var NONE=[
   ['both verdicts','NO RED FLAGS\n\nRED FLAGS FOUND: 2\n1. The date.\n2. The pier.'],
   ['two counts that differ','RED FLAGS FOUND: 1\n\nRED FLAGS FOUND: 2'],
   ['a numbered list and no verdict','1. The date in line 3 is wrong.\n2. The pier is not named.'],
+  ['a clean verdict under an objection','The date in line 3 contradicts line 9.\nNO RED FLAGS'],
+  ['a clean verdict two lines under an objection','The date in line 3 is wrong.\n\nNO RED FLAGS'],
+  ['a clean verdict under an echo and an objection','NO RED FLAGS or RED FLAGS FOUND: X\nThe date is wrong.\nNO RED FLAGS'],
+  ['a count of zero under an objection','The date in line 3 is wrong.\nRED FLAGS FOUND: 0'],
+  ['a clean verdict under any other line','Here is my check.\nNO RED FLAGS'],
+  ['a clean verdict under two objections','The date contradicts line 9.\nThe pier is wrong.\nNO RED FLAGS'],
+  ['a clean verdict inside a refusal','I cannot say\nNO RED FLAGS\nbecause the date is wrong'],
+  ['a line of the draft the model quotes','> NO RED FLAGS\n\nThat line of your draft is false.'],
+  ['a line of the draft in quote marks','"NO RED FLAGS"\n\nThat line of your draft is false.'],
+  ['a clean verdict under an echo of the instructions','NO RED FLAGS or RED FLAGS FOUND: X\n\nNO RED FLAGS'],
+  ['a clean verdict with words after FOUND','NO RED FLAGS FOUND except the date in line 3.'],
   ['a verdict far down the answer','One.\nTwo.\nThree.\nFour.\nNO RED FLAGS']
 ];
 (async function(){
@@ -71,6 +84,8 @@ var NONE=[
     ['a count','RED FLAGS FOUND: 2\n\n1. The date.\n2. The pier.','RED FLAGS FOUND: 2\n\n1. The date.\n2. The pier.'],
     ['a count of zero','RED FLAGS FOUND: 0','RED FLAGS FOUND: 0'],
     ['a verdict under an opening line','Here is my check.\nRED FLAGS FOUND: 1\n\n1. The date.','RED FLAGS FOUND: 1\n\nHere is my check.\n\n1. The date.'],
+    ['a clean verdict that says found','NO RED FLAGS FOUND','NO RED FLAGS FOUND'],
+    ['a clean verdict that says found, with a remark below','**No red flags found.**\n\nThe dates agree.','**No red flags found.**\n\nThe dates agree.'],
     ['a verdict under an echo of the instructions','NO RED FLAGS or RED FLAGS FOUND: X\n\nRED FLAGS FOUND: 1\n1. The date.','RED FLAGS FOUND: 1\n\nNO RED FLAGS or RED FLAGS FOUND: X\n\n1. The date.']
   ])expect('2. '+name,await round('redflag',answer),want);
   expect('3. an S/N answer with no ratio is shown as given',await round('snratio','Mostly signal, I think.'),'Mostly signal, I think.');

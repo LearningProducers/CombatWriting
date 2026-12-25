@@ -69,24 +69,24 @@
 ║  L 2781– 2858  Field overlay open/close/copy/clear                           ║
 ║  L 2859– 3007  *** Focus mode: collapseAllStages (v40.6), exitFocusMode ***  ║
 ║  L 3008– 3149  Ollama drawer toggle, mode toggle, poll, capability banner    ║
-║  L 3150– 3482  buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires ║
-║  L 3483– 3674  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
-║  L 3675– 3817  exportAll, importState, clearSession                          ║
-║  L 3818– 3925  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
-║  L 3926– 4066  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
-║  L 4067– 4138  Battle prefixes, labels, counters, cpBattle                   ║
-║  L 4139– 4450  Slot manager: load/save/switch/render, newSession             ║
-║  L 4451– 4492  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
-║  L 4493– 4590  Insight Vault load/save/render/edit                           ║
-║  L 4591– 4647  Canon load/save/render/publish                                ║
-║  L 4648– 4682  downloadApp (9-site version sync gate)                        ║
-║  L 4683– 5120  *** Print Path Provenance (v36.0): printSummary ***           ║
-║  L 5121– 5411  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5412– 5816  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 5817– 6337  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6338– 6561  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6562– 6876  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 6877– 6960  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 3150– 3483  buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires ║
+║  L 3484– 3675  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
+║  L 3676– 3818  exportAll, importState, clearSession                          ║
+║  L 3819– 3926  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
+║  L 3927– 4067  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
+║  L 4068– 4139  Battle prefixes, labels, counters, cpBattle                   ║
+║  L 4140– 4451  Slot manager: load/save/switch/render, newSession             ║
+║  L 4452– 4493  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
+║  L 4494– 4591  Insight Vault load/save/render/edit                           ║
+║  L 4592– 4648  Canon load/save/render/publish                                ║
+║  L 4649– 4683  downloadApp (9-site version sync gate)                        ║
+║  L 4684– 5121  *** Print Path Provenance (v36.0): printSummary ***           ║
+║  L 5122– 5412  Plain-text summary export; INIT (session restore at boot)     ║
+║  L 5413– 5817  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
+║  L 5818– 6338  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
+║  L 6339– 6562  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
+║  L 6563– 6877  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 6878– 6961  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -3151,21 +3151,22 @@ function exitOllamaMode(){
 //  OLLAMA API CALLS
 // ─────────────────────────────────────────────
 // v41.17 — A verdict shows only when the model gave it in the form the prompt
-// asks for: NO RED FLAGS or RED FLAGS FOUND: a number, alone on one of the
-// first three lines (marks around it, like **, do not count). Two verdicts that
-// differ, a count with no number, or none at all is no verdict: the page says
-// so and the whole answer stands below. An echo of the prompt's own line is none.
+// asks for, alone on its line (marks around it, like **, do not count): NO RED
+// FLAGS on the first line, or RED FLAGS FOUND: a number on one of the first
+// three. A clean one further down may stand under the model's own objection, so
+// it is none. Nor are two verdicts that differ or a count with no number. The
+// page then says so and the whole answer stands below.
 const NO_VERDICT='VERDICT UNAVAILABLE. READ THE ANSWER.';
 function cleanRedFlagOutput(raw){
   const clean=raw.trim(),lines=clean.split('\n');
   const verdictOf=line=>{
-    const text=line.replace(/^[\s*_#>`"']+|[\s*_`"'.!]+$/g,'');
-    if(/^no\s+red\s+flags$/i.test(text))return 'NO RED FLAGS';
+    const text=line.replace(/^[\s*_#`]+|[\s*_`.!]+$/g,'');
+    if(/^no\s+red\s+flags(\s+found)?$/i.test(text))return 'NO RED FLAGS';
     const count=/^red\s+flags\s+found\b\s*:?\s*(.*)$/i.exec(text);
     return count?(/^\d+$/.test(count[1])?`RED FLAGS FOUND: ${count[1]}`:NO_VERDICT):'';
   };
   const said=lines.map(verdictOf),at=said.findIndex(x=>x);
-  if(at<0||at>2||said[at]===NO_VERDICT||said.some(x=>x&&x!==said[at]))return NO_VERDICT+(clean?'\n\n'+clean:'');
+  if(at<0||at>2||(at>0&&/^NO|: 0+$/.test(said[at]))||said[at]===NO_VERDICT||said.some(x=>x&&x!==said[at]))return NO_VERDICT+(clean?'\n\n'+clean:'');
   if(at===0)return clean;
   return [said[at],lines.slice(0,at).join('\n').trim(),lines.slice(at+1).join('\n').trim()].filter(x=>x).join('\n\n');
 }
