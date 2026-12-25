@@ -108,6 +108,7 @@ function run(page,code){
 //   tab.read(code)   the value of an expression inside the page's script
 //   tab.el(id)       an element; an id the markup does not have gives null to the page
 //   tab.requests     each fetch, held open: {url,opts,open,answer(status,data),garble(status),fail(error)}
+//   tab.voices       the voices the browser offers; tab.spoken what was read aloud, and by which
 //   tab.copied       the last text the page put on the clipboard
 //   tab.advance(ms)  moves the clock; a timer runs only then
 //   tab.fire(type)   runs the window and document listeners of that type
@@ -117,7 +118,7 @@ function run(page,code){
 // The session 'blocked' stands for a browser that refuses tab storage.
 // tab.confirms holds the answers the next confirm boxes get; none left is yes.
 function whole(html,store,names,session){
-  var tab={session:session||{},full:null,requests:[],alerts:[],asked:[],confirms:[],blobs:[],deaf:false,store:store};
+  var tab={session:session||{},full:null,requests:[],alerts:[],asked:[],confirms:[],voices:[],spoken:[],blobs:[],deaf:false,store:store};
   var now=0,timers=[],seq=0,listeners={};
   var texts={}, values={}, written={};
   html.replace(/<button\b[^>]*\bid="([^"]+)"[^>]*>([^<]*)</g,function(m,id,text){texts[id]=text;return m;});
@@ -225,7 +226,8 @@ function whole(html,store,names,session){
     Blob:function(parts){this.text=parts.join('');tab.blobs.push(this.text);},
     URL:{createObjectURL:function(){return 'blob:fixture';},revokeObjectURL:function(){}}
   };
-  var speech={cancel:function(){},getVoices:function(){return [];},addEventListener:function(){}};
+  var speech={cancel:function(){},pause:function(){},resume:function(){},getVoices:function(){return tab.voices;},speak:function(u){tab.spoken.push({text:u.text,voice:u.voice?u.voice.name:null});},addEventListener:function(){}};
+  page.SpeechSynthesisUtterance=function(text){this.text=text;};
   page.speechSynthesis=speech;
   page.window={document:document,speechSynthesis:speech,innerWidth:1280,location:{protocol:'https:'},addEventListener:listen,removeEventListener:function(){},scrollTo:function(){},
     localStorage:page.localStorage,sessionStorage:page.sessionStorage};
