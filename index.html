@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.24 · A quoted note cannot hold the quote's own marks (2026-12-25)       ║
+║  v41.25 · A save warning stays while the text is not saved (2026-12-25)      ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -70,23 +70,23 @@
 ║  L 2957– 3105  *** Focus mode: collapseAllStages (v40.6), exitFocusMode ***  ║
 ║  L 3106– 3261  Ollama drawer toggle, mode toggle, poll, capability banner    ║
 ║  L 3262– 3590  buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires ║
-║  L 3591– 3783  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
-║  L 3784– 3938  exportAll, importState, clearSession                          ║
-║  L 3939– 4072  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
-║  L 4073– 4228  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
-║  L 4229– 4300  Battle prefixes, labels, counters, cpBattle                   ║
-║  L 4301– 4641  Slot manager: load/save/switch/render, newSession             ║
-║  L 4642– 4688  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
-║  L 4689– 4801  Insight Vault load/save/render/edit                           ║
-║  L 4802– 4860  Canon load/save/render/publish                                ║
-║  L 4861– 4898  downloadApp (9-site version sync gate)                        ║
-║  L 4899– 5353  *** Print Path Provenance (v36.0): printSummary ***           ║
-║  L 5354– 5646  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5647– 6091  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 6092– 6624  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6625– 6853  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6854– 7185  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 7186– 7269  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 3591– 3806  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
+║  L 3807– 3961  exportAll, importState, clearSession                          ║
+║  L 3962– 4095  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
+║  L 4096– 4251  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
+║  L 4252– 4323  Battle prefixes, labels, counters, cpBattle                   ║
+║  L 4324– 4664  Slot manager: load/save/switch/render, newSession             ║
+║  L 4665– 4711  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
+║  L 4712– 4824  Insight Vault load/save/render/edit                           ║
+║  L 4825– 4883  Canon load/save/render/publish                                ║
+║  L 4884– 4921  downloadApp (9-site version sync gate)                        ║
+║  L 4922– 5376  *** Print Path Provenance (v36.0): printSummary ***           ║
+║  L 5377– 5669  Plain-text summary export; INIT (session restore at boot)     ║
+║  L 5670– 6114  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
+║  L 6115– 6647  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
+║  L 6648– 6876  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
+║  L 6877– 7208  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 7209– 7292  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -1831,7 +1831,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.24</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.25</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1840,7 +1840,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.24</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.25</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -2471,7 +2471,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.24</span>
+    <span class="ovb-label">Combat Writing v41.25</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2503,7 +2503,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.24';
+const APP_VERSION='v41.25';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -3244,10 +3244,10 @@ function toggleOllamaMode(){
       capDisclosure.classList.add('show');
       setTimeout(()=>capDisclosure.classList.remove('show'),12000);
     }
-    g('save-lbl').textContent='OFFLINE';
+    restSaveLabel('OFFLINE');
   } else {
     if(banner)banner.classList.remove('show');
-    g('save-lbl').textContent='AUTO';
+    restSaveLabel('AUTO');
   }
 }
 
@@ -3728,7 +3728,7 @@ function onFC(){
   REPLY_BOXES.forEach(replyRecord);
   checkComplete();
   const currentSnapshot=getFieldsSnapshot();
-  if(currentSnapshot===lastSavedSnapshot)return;
+  if(currentSnapshot===lastSavedSnapshot){if(saveWarning&&pageIsSaved())endSaveWarning();return;}
   g('save-dot').className='save-dot saving';
   if(saveTimer)clearTimeout(saveTimer);
   saveTimer=setTimeout(timedSave,500);
@@ -3747,6 +3747,7 @@ function autosave(){
   if(!ok)return false;
   lastSavedSnapshot=snapshot;
   problemTold='';
+  endSaveWarning();
   showSaveState('SAVED','saved',2500);
   return true;
 }
@@ -3767,14 +3768,36 @@ function savePending(){
 function nothingPending(){
   if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
   lastSavedSnapshot=getFieldsSnapshot();
+  endSaveWarning();
 }
 let saveStateTimer=null;
+// v41.25 — The warning that stays: the last save failed and the text on the page
+// is in no saved project. '' when there is none. Any other label shows for its
+// time and then gives way to it. It ends with a save that worked, a clear or
+// another project, never by a timer.
+let saveWarning='';
 function showSaveState(text,dotClass,ms){
   const dot=g('save-dot'),lbl=g('save-lbl');
   if(saveStateTimer)clearTimeout(saveStateTimer);
+  if(!dotClass&&!pageIsSaved())saveWarning=text;
   dot.className=dotClass?'save-dot '+dotClass:'save-dot';
   lbl.style.color=dotClass?'':'var(--red)';lbl.textContent=text;
-  saveStateTimer=setTimeout(()=>{dot.className='save-dot';lbl.style.color='';lbl.textContent=ollamaMode?'OFFLINE':'AUTO';},ms);
+  saveStateTimer=setTimeout(()=>{dot.className='save-dot';restSaveLabel(ollamaMode?'OFFLINE':'AUTO');},ms);
+}
+// The label at rest: text, or the warning while there is one.
+function restSaveLabel(text){
+  const lbl=g('save-lbl');
+  lbl.style.color=saveWarning?'var(--red)':'';lbl.textContent=saveWarning||text;
+}
+function endSaveWarning(){
+  if(!saveWarning)return;
+  saveWarning='';restSaveLabel(ollamaMode?'OFFLINE':'AUTO');
+}
+// true when the open project's slot holds the page's text, or there is none to lose.
+function pageIsSaved(){
+  const slot=ldSlots()[getActiveSlot()];
+  if(slot==null)return !pageHasText();
+  return !isDamagedSlot(slot)&&TEXT_FIELDS.every(id=>(slot.state[id]||'')===settledText(g(id)));
 }
 const STORAGE_FULL='Storage is full. This project is not saved and stays open.';
 let saveProblem='';   // why the last save failed, in one line for the person
@@ -3932,7 +3955,7 @@ function clearSession(){
   nothingPending();
   checkComplete();
   g('save-dot').className='save-dot';g('save-lbl').textContent='CLEARED';
-  setTimeout(()=>g('save-lbl').textContent='READY',2000);
+  setTimeout(()=>restSaveLabel('READY'),2000);
   if(changed)alert('Another tab changed slot '+(was+1)+'. Its version is kept.');
 }
 
@@ -4636,7 +4659,7 @@ function newSession() {
   closeSlotsOverlay();
   g('save-dot').className = 'save-dot';
   g('save-lbl').textContent = 'NEW SESSION';
-  setTimeout(() => g('save-lbl').textContent = 'READY', 2500);
+  setTimeout(() => restSaveLabel('READY'), 2500);
 }
 
 function clearSynthesisRounds(){
@@ -4873,12 +4896,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download=got[1]===APP_VERSION?'CombatWriting_v41.24.html':`CombatWriting_${got[1]}.html`;
+    a.download=got[1]===APP_VERSION?'CombatWriting_v41.25.html':`CombatWriting_${got[1]}.html`;
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.24.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.25.html to your device.');
   }
 }
 
@@ -5202,7 +5225,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.24']
+    ['App','Combat Writing v41.25']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5519,7 +5542,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.24\n`;
+  out+=`App:               Combat Writing v41.25\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;

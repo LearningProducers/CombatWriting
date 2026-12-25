@@ -10,7 +10,8 @@
 //   1. The ordinary save: SAVED shows, the text is stored, a reload has it.
 //   2. No room in storage, for each key in turn: nothing says it was saved,
 //      no field is cleared, no project is switched, and an import leaves
-//      everything as it was.
+//      everything as it was. The warning stays until the text is saved, the
+//      page is cleared or another project is open.
 //   3. EXPORT ALL within the half second after typing: the session and the
 //      open project's slot hold the same text, and it comes back after an
 //      import and two reloads. The same holds for a file an older version
@@ -201,6 +202,47 @@ group('2. a session file after a failed save',function(){
     tab.app.openSlotsOverlay(); tab.app.newSession();
     expect('2. a slot list damaged into '+d[0]+': the text is not left behind',sm(tab),'Typed text');
   });
+});
+
+// 2. The warning stays while the text is in no saved project.
+var WARNS=/NOT SAVED|SAVE FAILED/;
+function red(tab){return tab.el('save-lbl').style.color==='var(--red)';}
+function unsaved(kind){
+  var store, tab;
+  if(kind==='a full storage'){store=storeOf(['One',null,'Three']);tab=open(store);tab.full=function(k){return k===SLOTS;};type(tab,'One, edited');tab.advance(500);}
+  else {store=storeOf(FIVE);var a=open(store);tab=open(store);type(a,'One, by A');a.advance(3000);type(tab,'One, by B');tab.advance(500);}
+  return tab;
+}
+['a full storage','two tabs with every slot full'].forEach(function(kind){
+  group('2. the warning, '+kind,function(){
+    var tab=unsaved(kind), first=label(tab), seen=[WARNS.test(first)];
+    [6100,4000,60000,3600000].forEach(function(ms){tab.advance(ms);seen.push(label(tab)===first&&red(tab));});
+    expect('2. the warning, '+kind+': it stays, past ten seconds and past an hour',seen,[true,true,true,true,true]);
+    tab.read('ollamaAvailable=true'); tab.read('toggleOllamaMode()'); var on=label(tab); tab.read('toggleOllamaMode()'); tab.advance(10000);
+    expect('2. the warning, '+kind+': the offline switch does not take it away',[WARNS.test(on),WARNS.test(label(tab)),saysSaved(tab)],[true,true,false]);
+    imported(tab,{vault:[]}); var during=label(tab); tab.advance(10000);
+    expect('2. the warning, '+kind+': a file that leaves the project shows its own label, then the warning is back',[during,label(tab)===first,red(tab)],['IMPORTED',true,true]);
+    type(tab,'Edited once more'); tab.advance(20000);
+    expect('2. the warning, '+kind+': the next save that fails keeps it',WARNS.test(label(tab)),true);
+  });
+  group('2. the warning goes, '+kind,function(){
+    var tab=unsaved(kind); tab.advance(20000); tab.full=null; if(kind!=='a full storage')tab.app.deleteSlot(4);
+    type(tab,'Saved now'); tab.advance(500); var now=label(tab); tab.advance(10000);
+    expect('2. '+kind+': the next save that works takes it away',[now,label(tab),red(tab)],['SAVED','AUTO',false]);
+    tab=unsaved(kind); tab.advance(20000); tab.full=null; tab.app.clearSession(); var cleared=label(tab); tab.advance(10000);
+    expect('2. '+kind+': so does a clear',[cleared,label(tab),red(tab)],['CLEARED','READY',false]);
+    tab=unsaved(kind); tab.advance(20000); tab.full=null; imported(tab,{session:{sm:'x'},slots:[slotOf('x')],activeSlot:0}); tab.advance(10000);
+    expect('2. '+kind+': so does another project',[label(tab),red(tab)],['AUTO',false]);
+  });
+});
+group('2. the warning and the saved text',function(){
+  var tab=unsaved('a full storage'); tab.advance(20000); type(tab,'One'); 
+  tab.full=null; tab.advance(20000);
+  expect('2. typed back to what is saved, there is nothing to warn of',[WARNS.test(label(tab)),red(tab)],[false,false]);
+  tab=open(storeOf(['One'])); tab.full=function(k){return k===SLOTS;}; imported(tab,{session:{sm:'x'},slots:[slotOf('x')],activeSlot:0}); var said=label(tab); tab.advance(10000);
+  expect('2. a failed import of a file leaves saved text saved, so its label goes with its timer',[WARNS.test(said),label(tab)],[true,'AUTO']);
+  tab=open(storeOf(['One'])); tab.app.newSession(); tab.advance(1500); tab.full=function(k){return k===SLOTS;}; type(tab,'New text'); tab.advance(10000);
+  expect('2. a label that was still on its way does not cover the warning',[WARNS.test(label(tab)),red(tab)],[true,true]);
 });
 
 // 3. The export.
