@@ -235,6 +235,15 @@ function unsaved(kind){
     expect('2. '+kind+': so does another project',[label(tab),red(tab)],['AUTO',false]);
   });
 });
+group('2. the warning and a refused copy',function(){
+  var store=storeOf(['One']), tab=open(store); tab.full=function(k){return k===SLOTS;};
+  tab.app.saveToSlotConfirm(2); var said=label(tab); tab.advance(60000); var later=label(tab);
+  expect('2. a copy into another slot that is refused leaves the saved project open, and its label goes with its timer',[WARNS.test(said),tab.app.getActiveSlot(),later,red(tab)],[true,0,'AUTO',false]);
+  tab.full=null; tab.advance(60000); tab.app.onFC(); tab.advance(3000);
+  expect('2. nor is there a warning once there is room again',[label(tab),red(tab)],['AUTO',false]);
+  tab.full=function(k){return k===SLOTS;}; type(tab,'One, edited'); tab.advance(500); tab.app.saveToSlotConfirm(2); tab.advance(60000);
+  expect('2. a refused copy of text that is not saved keeps the warning',[WARNS.test(label(tab)),red(tab)],[true,true]);
+});
 group('2. the warning and the saved text',function(){
   var tab=unsaved('a full storage'); tab.advance(20000); type(tab,'One'); 
   tab.full=null; tab.advance(20000);

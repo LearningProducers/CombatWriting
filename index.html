@@ -70,23 +70,23 @@
 ║  L 2957– 3105  *** Focus mode: collapseAllStages (v40.6), exitFocusMode ***  ║
 ║  L 3106– 3261  Ollama drawer toggle, mode toggle, poll, capability banner    ║
 ║  L 3262– 3590  buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires ║
-║  L 3591– 3806  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
-║  L 3807– 3961  exportAll, importState, clearSession                          ║
-║  L 3962– 4095  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
-║  L 4096– 4251  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
-║  L 4252– 4323  Battle prefixes, labels, counters, cpBattle                   ║
-║  L 4324– 4664  Slot manager: load/save/switch/render, newSession             ║
-║  L 4665– 4711  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
-║  L 4712– 4824  Insight Vault load/save/render/edit                           ║
-║  L 4825– 4883  Canon load/save/render/publish                                ║
-║  L 4884– 4921  downloadApp (9-site version sync gate)                        ║
-║  L 4922– 5376  *** Print Path Provenance (v36.0): printSummary ***           ║
-║  L 5377– 5669  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5670– 6114  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 6115– 6647  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6648– 6876  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6877– 7208  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 7209– 7292  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 3591– 3808  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
+║  L 3809– 3963  exportAll, importState, clearSession                          ║
+║  L 3964– 4097  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
+║  L 4098– 4253  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
+║  L 4254– 4325  Battle prefixes, labels, counters, cpBattle                   ║
+║  L 4326– 4666  Slot manager: load/save/switch/render, newSession             ║
+║  L 4667– 4713  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
+║  L 4714– 4826  Insight Vault load/save/render/edit                           ║
+║  L 4827– 4885  Canon load/save/render/publish                                ║
+║  L 4886– 4923  downloadApp (9-site version sync gate)                        ║
+║  L 4924– 5378  *** Print Path Provenance (v36.0): printSummary ***           ║
+║  L 5379– 5671  Plain-text summary export; INIT (session restore at boot)     ║
+║  L 5672– 6116  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
+║  L 6117– 6649  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
+║  L 6650– 6878  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
+║  L 6879– 7210  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 7211– 7294  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -3784,8 +3784,10 @@ function showSaveState(text,dotClass,ms){
   lbl.style.color=dotClass?'':'var(--red)';lbl.textContent=text;
   saveStateTimer=setTimeout(()=>{dot.className='save-dot';restSaveLabel(ollamaMode?'OFFLINE':'AUTO');},ms);
 }
-// The label at rest: text, or the warning while there is one.
+// The label at rest: text, or the warning while there is one. A save into
+// another slot may have failed with the open project saved: then there is none.
 function restSaveLabel(text){
+  if(saveWarning&&pageIsSaved())saveWarning='';
   const lbl=g('save-lbl');
   lbl.style.color=saveWarning?'var(--red)':'';lbl.textContent=saveWarning||text;
 }
