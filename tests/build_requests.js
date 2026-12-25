@@ -164,7 +164,7 @@ var VARS=['groqArmed','groqKeyCheck','modelRuns','replyRecords','replyTexts','gr
   'groqCatalog','groqCatalogNoticeText','MODEL_CONFIG','synthFdEnabled','GROQ_FAMILY_A','GROQ_FAMILY_B',
   'GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP'];
 var FNS=['g','v','groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFromRecords','makeModelConfig',
-  'buildModelRegistry','loadGroqCatalog','getModelConfig','readStoredSlotModel','getSlotModel','resolveAllSlots',
+  'buildModelRegistry','loadGroqCatalog','getModelConfig','readStoredSlotModel','getSlotModel','resolveAllSlots','switchGroqSlotByPage','showGroqVoices',
   'groqRequestBody','readGroqCatalog','applyGroqCatalog','populateGroqDropdowns','healGroqSlot','groqDeadSlotMessage',
   'groqNoVoiceMessage','getSlotConfig','getModelLabel','getFDBudget','getMaxTokens','groqBudgetError',
   'truncateSparringContext','estimateTokens','isGroqFollowUp','groqNoteOpening','groqNoteRating','readRating','statedOnLine','extractRating','groqDraftHash',
