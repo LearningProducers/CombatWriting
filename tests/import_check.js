@@ -131,11 +131,11 @@ var page={
   detectMobile:function(){return true;}, updateOllamaBtn:function(){}, pollOllama:function(){},
   switchTab:function(){}, showCapModal:function(){}
 };
-var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_FULL','TEXT_FIELDS'];
-var VARS=['GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','modelRuns'];
+var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_FULL','TEXT_FIELDS','REPLY_BOXES'];
+var VARS=['GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','modelRuns','replyRecords','replyTexts'];
 var FNS=['sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot','esc','ldVault','svVault','ldCanon','svCanon','ldSlots','svSlots','getActiveSlot','setActiveSlot',
   'renderVault','renderCanon','renderSlotsOverlay','logVault','publishCanon','saveCurrentToSlot','captureCurrentState',
-  'exportAll','importState','settledText','stopModelRuns','leaveProject',
+  'exportAll','importState','settledText','stopModelRuns','leaveProject','failModelRun','endModelRun','isModelRunOpen','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqDraftHash',
   'putStored','putAllStored','firstEmptySlot','saveFailed','showSaveState','savePending','nothingPending','pageHasText',
   'slotsDamaged','keepTabSlot','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','shownById','groqDraftHash','openProject',
   'markImportedNotes'];

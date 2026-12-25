@@ -230,8 +230,8 @@ function good(r){r.answer(200,{choices:[{message:{content:REPLY}}],message:{cont
     var tab=await open();
     await dead(tab,fire);
     catalogs(tab).forEach(function(c){if(c.open)c.answer(200,{data:[ONE_B]});}); await tab.settle();
-    expect('5. '+name+', no model left for the slot: the field says so and the button is back',
-      [/no second voice remains/.test(tab.el(field).value),busy(tab,btn),chats(tab).length],[true,false,1]);
+    expect('5. '+name+', no model left for the slot: the line beside the field says so and the button is back',
+      [/no second voice remains/.test(tab.el('reply-note-'+field).textContent),busy(tab,btn),chats(tab).length],[true,false,1]);
   });
   // Both slots lose their model and the new catalog has one for only one of them.
   var NEW_B=model('qwen/fixture-10b','Qwen',4);
@@ -247,7 +247,7 @@ function good(r){r.answer(200,{choices:[{message:{content:REPLY}}],message:{cont
     var reads=catalogs(tab);
     for(const i of order){reads[i].answer(200,{data:[fresh]});await tab.settle();}
     expect('5. '+name+', a model for slot '+stays+' only, order '+order+': that slot goes out again, the other says no voice remains',
-      [chats(tab).slice(2).map(function(r){return sent(r).model;}),/no second voice remains/.test(tab.el(field[goes]).value),busy(tab,btn(goes)),WAITING.test(tab.el(field[stays]).value)],[[fresh.id],true,false,true]);
+      [chats(tab).slice(2).map(function(r){return sent(r).model;}),/no second voice remains/.test(tab.el('reply-note-'+field[goes]).textContent),busy(tab,btn(goes)),WAITING.test(tab.el(field[stays]).value)],[[fresh.id],true,false,true]);
   });
   await group('5. a long draft on the retry',async function(){
     var tab=await open(), long=new Array(9000).join('word ')+'end';

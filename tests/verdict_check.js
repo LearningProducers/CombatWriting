@@ -37,7 +37,7 @@ async function round(field,answer){
   tab.el('final-draft').value='Invented final draft.';
   tab.app.fireBattle(field); await tab.settle();
   tab.requests[0].answer(200,{message:{content:answer}}); await tab.settle();
-  return tab.el('ollama-resp-'+field).value;
+  return tab.el('ollama-resp-'+field).value||'BESIDE THE BOX: '+tab.el('reply-note-ollama-resp-'+field).textContent;
 }
 var UNAVAILABLE='VERDICT UNAVAILABLE. READ THE ANSWER.';
 var NONE=[
@@ -74,8 +74,8 @@ var NONE=[
 (async function(){
   for(const [name,answer] of NONE)expect('1. '+name,await round('redflag',answer),UNAVAILABLE+'\n\n'+answer);
   var empty=await round('redflag','');
-  expect('1. an empty answer',[empty.indexOf(UNAVAILABLE+'\n\n'),/NO RED FLAGS/.test(empty)],[0,false]);
-  expect('1. an answer of blanks',await round('redflag','  \n '),UNAVAILABLE);
+  expect('1. an empty answer is no reply: the page says so beside the box',[/^BESIDE THE BOX: .*No response received/.test(empty),/NO RED FLAGS/.test(empty)],[true,false]);
+  expect('1. so is an answer of blanks',await round('redflag','  \n '),empty);
   for(const [name,answer,want] of [
     ['a clean verdict','NO RED FLAGS','NO RED FLAGS'],
     ['a clean verdict with a remark below','NO RED FLAGS\n\nThe dates agree.','NO RED FLAGS\n\nThe dates agree.'],

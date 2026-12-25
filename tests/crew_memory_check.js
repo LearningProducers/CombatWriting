@@ -42,7 +42,7 @@
 //   7. The panel. Every sentence of the memory text in the AI crew setup is
 //      on a list here, and each one is tied to checks above or run beside it.
 //      A sentence added to the panel without a check fails.
-//   8. The version. APP_VERSION is v41.17.
+//   8. The version. APP_VERSION is v41.18.
 //
 // What it does not pin: what a real model does with the block (the gauntlet,
 // a ship gate run outside this page's tests), how the folds look (measured in
@@ -118,8 +118,8 @@ var page={
 };
 var VARS=['VENDOR_BUDGET','GROQ_NO_VOICE','GROQ_FAMILY_A','GROQ_FAMILY_B','GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP',
   'groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','groqDrafts','GROQ_NOTE_MAX_WORDS',
-  'GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS','modelRuns'];
-var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_FULL','TEXT_FIELDS'];
+  'GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS','modelRuns','replyRecords','replyTexts'];
+var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_FULL','TEXT_FIELDS','REPLY_BOXES'];
 var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','readStoredSlotModel','getSlotModel',
   'getSlotConfig','getModelLabel','getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens',
   'truncateSparringContext','getMaxTokens','groqBudgetError',
@@ -129,7 +129,8 @@ var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','r
   'saveGroqMemoryToggle','sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot',
   'ldSlots','svSlots','getActiveSlot','setActiveSlot','captureCurrentState','saveCurrentToSlot','loadSlot',
   'deleteSlot','newSession','clearSession','importState','fireGroq','fireGroqCustom','fireGroqBattle','groqMemoryNow',
-  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText','leaveProject',
+  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText',
+  'failModelRun','landModelRun','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqAnswer','leaveProject',
   'putStored','putAllStored','firstEmptySlot','saveFailed','showSaveState','savePending','nothingPending','pageHasText',
   'slotsDamaged','keepTabSlot','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','shownById','openProject','ldVault','ldCanon',
   'markImportedNotes','groqQuotedNotes'];
@@ -259,6 +260,7 @@ var PANEL=[
   ['Slot A and Slot B keep separate notes.',['separate']],
   ['Sparring and Battle share them within the same slot letter.',['shared']],
   ['Each completed round stores one short note: its stage, the rating the reply states if the round asks for one, the opening of the reply (120 words at most, cut at a sentence end) and the version number of the draft it read.',['shape','rating','cut']],
+  ['A note read by another model is named as that model\'s.',['named']],
   ['A slot keeps its last 4 notes.',['cap']],
   ['The first text a slot reads is version 1, a different text is the next number, and a text it has read before keeps its number.',['drafts']],
   ['Notes are sent only on a follow-up round: SFQ, N, SN or a Human Processing prompt.',['followup']],
@@ -638,6 +640,15 @@ var PANEL=[
   });
   // A group that stopped early holds nothing: all five must have run to their end.
   hold('discard',discard&&discardDone===5);
+  await group('6. a note from another model',async function(){
+    reset();
+    app.appendGroqMemory('a','Invented reply.','battle-fq','',null,'fixture-one/alpha-1b');
+    app.appendGroqMemory('a','Invented other reply.','battle-fq','',null,'fixture-two/beta-2b');
+    var block=app.planGroqMemory('a','','','battle-sfq',null).added, lines=block.split('\n');
+    var named=/not by you\] Invented other reply\.$/.test(lines[3]), own=lines[2].indexOf('read by')<0;
+    expect('6. the note of another model names it, the slot\'s own model\'s does not',[named,own,/this slot's earlier rounds/.test(block)],[true,true,true]);
+    hold('named',named&&own);
+  });
   await group('6. a note from an imported file',async function(){
     reset(); seed('a');
     var theirs=app.markImportedNotes({__groqMemoryA:[note('battle-fq',1,'Invented imported note.')]}).__groqMemoryA[0];
@@ -685,8 +696,8 @@ var PANEL=[
 
   // 8. The version (read before the panel, which names it).
   var version=(/\nconst APP_VERSION='([^']*)'/.exec(html)||[])[1];
-  expect('8. APP_VERSION',version,'v41.17');
-  hold('version',version==='v41.17');
+  expect('8. APP_VERSION',version,'v41.18');
+  hold('version',version==='v41.18');
 
   // 7. The panel: every sentence, each held to the checks named beside it.
   await group('7. the panel',async function(){

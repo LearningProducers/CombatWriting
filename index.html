@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.17 · The offline Red Flag verdict is the model's own (2026-12-25)       ║
+║  v41.18 · A reply keeps the name of the model that gave it (2026-12-25)      ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -64,29 +64,29 @@
 ║  L 2436– 2469  Footer, offline version banner, cap modal                     ║
 ║                                                                              ║
 ║  ── JS ──────────────────────────────────────────────────────────────────    ║
-║  L 2470– 2523  APP_VERSION, FIELDS array, constants                          ║
-║  L 2524– 2780  Ollama state, open requests (v41.14), cwText, paste, mobile   ║
-║  L 2781– 2858  Field overlay open/close/copy/clear                           ║
-║  L 2859– 3007  *** Focus mode: collapseAllStages (v40.6), exitFocusMode ***  ║
-║  L 3008– 3149  Ollama drawer toggle, mode toggle, poll, capability banner    ║
-║  L 3150– 3483  buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires ║
-║  L 3484– 3675  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
-║  L 3676– 3818  exportAll, importState, clearSession                          ║
-║  L 3819– 3926  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
-║  L 3927– 4067  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
-║  L 4068– 4139  Battle prefixes, labels, counters, cpBattle                   ║
-║  L 4140– 4451  Slot manager: load/save/switch/render, newSession             ║
-║  L 4452– 4493  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
-║  L 4494– 4591  Insight Vault load/save/render/edit                           ║
-║  L 4592– 4648  Canon load/save/render/publish                                ║
-║  L 4649– 4683  downloadApp (9-site version sync gate)                        ║
-║  L 4684– 5121  *** Print Path Provenance (v36.0): printSummary ***           ║
-║  L 5122– 5412  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5413– 5817  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 5818– 6338  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6339– 6562  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6563– 6877  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 6878– 6961  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 2490– 2543  APP_VERSION, FIELDS array, constants                          ║
+║  L 2544– 2882  Ollama state, open requests (v41.14), cwText, paste, mobile   ║
+║  L 2883– 2962  Field overlay open/close/copy/clear                           ║
+║  L 2963– 3111  *** Focus mode: collapseAllStages (v40.6), exitFocusMode ***  ║
+║  L 3112– 3253  Ollama drawer toggle, mode toggle, poll, capability banner    ║
+║  L 3254– 3575  buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires ║
+║  L 3576– 3768  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
+║  L 3769– 3912  exportAll, importState, clearSession                          ║
+║  L 3913– 4022  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
+║  L 4023– 4163  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
+║  L 4164– 4235  Battle prefixes, labels, counters, cpBattle                   ║
+║  L 4236– 4549  Slot manager: load/save/switch/render, newSession             ║
+║  L 4550– 4591  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
+║  L 4592– 4689  Insight Vault load/save/render/edit                           ║
+║  L 4690– 4746  Canon load/save/render/publish                                ║
+║  L 4747– 4781  downloadApp (9-site version sync gate)                        ║
+║  L 4782– 5225  *** Print Path Provenance (v36.0): printSummary ***           ║
+║  L 5226– 5516  Plain-text summary export; INIT (session restore at boot)     ║
+║  L 5517– 5928  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
+║  L 5929– 6458  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
+║  L 6459– 6682  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
+║  L 6683– 7008  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 7009– 7092  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -1598,7 +1598,17 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 #grid.focus-mode #card-SPARRING.focused.groq-armed .extra-crew-body.open .crew-row { flex-wrap:nowrap; }
 #grid.focus-mode #card-SPARRING.focused.groq-armed .extra-crew-body.open .crew-row > .mem-fold { flex:0 0 auto; align-self:stretch; margin:0 14px 12px; }
 #grid.focus-mode #card-BATTLE.focused.groq-armed #battle-groq-block > .battle-slot-wrap > .mem-fold { flex:0 0 auto; margin-top:0; }
+/* v41.18 — the line beside an answer box: what became of the last round when
+   it brought no reply. Hidden while empty. */
+.reply-note { display:none; margin-top:4px; min-width:0; max-width:100%; box-sizing:border-box; padding:6px 9px; border:1px solid #d4a84355; border-left-width:3px; border-radius:3px; background:#d4a8430d; color:var(--text); font-size:calc(11px * var(--text-scale, 1)); line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; max-height:30vh; overflow-y:auto; }
+.reply-note.show { display:block; }
+#groq-slot-row-c { flex-wrap:wrap; }
+#groq-slot-row-c > .crew-row-top { flex:1; min-width:0; }
+.crew-row > .reply-note { flex:0 0 100%; margin-top:0; }
+#grid.focus-mode #card-SPARRING.focused.groq-armed .extra-crew-body.open .crew-row > .reply-note { flex:0 0 auto; align-self:stretch; margin:0 14px 12px; }
+#grid.focus-mode #card-BATTLE.focused.groq-armed #battle-groq-block > .battle-slot-wrap > .reply-note { flex:0 0 auto; margin-top:0; }
 @media(max-width:800px){
+  .reply-note { font-size:13px; }
   /* Phone: text scale is locked at 1x, so the fold's sizes are set outright.
      The summary is a touch target; the body may take more of the screen. */
   .mem-fold > summary { padding:10px 10px; font-size:11px; }
@@ -1811,14 +1821,14 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
           <div class="groq-slot-info"><strong>SESSION MEMORY</strong> &nbsp;·&nbsp; <span class="slot-model">Up to 4 notes per slot · sent on follow-up rounds only</span></div>
           <label class="groq-toggle"><input type="checkbox" id="groq-memory-toggle" checked onchange="saveGroqMemoryToggle(this.checked)"><span class="groq-toggle-track"></span></label>
         </div>
-        <div class="groq-mem-note"><strong>Per-slot memory.</strong> Slot A and Slot B keep separate notes. Sparring and Battle share them within the same slot letter. Each completed round stores one short note: its stage, the rating the reply states if the round asks for one, the opening of the reply (120 words at most, cut at a sentence end) and the version number of the draft it read. A slot keeps its last 4 notes. The first text a slot reads is version 1, a different text is the next number, and a text it has read before keeps its number. Notes are sent only on a follow-up round: SFQ, N, SN or a Human Processing prompt. A fresh read sends none: the Sparring rating round, the context acknowledgment, the S/N Ratio check, the Red Flag check and FQ. After a round, MEMORY SENT beside the slot's answer holds the exact text that went out, or says that no memory was sent. Memory starts fresh at v41.12: exchanges stored by an earlier version are discarded when a session loads, and the rest of the session loads whole. The MEM badge counts stored notes, not sent ones. A long round can send fewer notes than are stored: the model is told, and MEMORY SENT shows it. Switching SESSION MEMORY off stops sending and recording and does not erase what is stored. Clearing the session or deleting the active slot erases the notes, and CLEAR ALL on a stage does not. Notes travel with EXPORT ALL and come back on import. Notes from an imported file go out as quoted text, marked as imported, never as the model's own earlier reads.<ul style="margin:6px 0 0 0;padding-left:18px;"><li><strong>Slot A:</strong> the workhorse family (OpenAI's open-weight line). Fire it first on anything substantial.</li><li><strong>Slot B:</strong> a different model family (Alibaba's Qwen line, whichever is newest on Groq): a genuinely second perspective, not a smaller copy of Slot A. Fire after A, or alone on short docs.</li><li><strong>The roster is read live.</strong> Both slots pick their model from Groq's own catalog when you save a key and again whenever a model disappears, and the slot label always names what is running. If no second family is left, Slot B says NO SECOND VOICE instead of copying Slot A.</li><li><strong><code style="background:#1a1a1a;padding:1px 4px;border-radius:2px;color:#e06060;">413</code>:</strong> per-request cap OR TPM rolling window hit. Trim FD/SM/C if it's a size cap; wait 60s if it's the window. Error body tells you which.</li></ul></div>
+        <div class="groq-mem-note"><strong>Per-slot memory.</strong> Slot A and Slot B keep separate notes. Sparring and Battle share them within the same slot letter. Each completed round stores one short note: its stage, the rating the reply states if the round asks for one, the opening of the reply (120 words at most, cut at a sentence end) and the version number of the draft it read. A note read by another model is named as that model's. A slot keeps its last 4 notes. The first text a slot reads is version 1, a different text is the next number, and a text it has read before keeps its number. Notes are sent only on a follow-up round: SFQ, N, SN or a Human Processing prompt. A fresh read sends none: the Sparring rating round, the context acknowledgment, the S/N Ratio check, the Red Flag check and FQ. After a round, MEMORY SENT beside the slot's answer holds the exact text that went out, or says that no memory was sent. Memory starts fresh at v41.12: exchanges stored by an earlier version are discarded when a session loads, and the rest of the session loads whole. The MEM badge counts stored notes, not sent ones. A long round can send fewer notes than are stored: the model is told, and MEMORY SENT shows it. Switching SESSION MEMORY off stops sending and recording and does not erase what is stored. Clearing the session or deleting the active slot erases the notes, and CLEAR ALL on a stage does not. Notes travel with EXPORT ALL and come back on import. Notes from an imported file go out as quoted text, marked as imported, never as the model's own earlier reads.<ul style="margin:6px 0 0 0;padding-left:18px;"><li><strong>Slot A:</strong> the workhorse family (OpenAI's open-weight line). Fire it first on anything substantial.</li><li><strong>Slot B:</strong> a different model family (Alibaba's Qwen line, whichever is newest on Groq): a genuinely second perspective, not a smaller copy of Slot A. Fire after A, or alone on short docs.</li><li><strong>The roster is read live.</strong> Both slots pick their model from Groq's own catalog when you save a key and again whenever a model disappears, and the slot label always names what is running. If no second family is left, Slot B says NO SECOND VOICE instead of copying Slot A.</li><li><strong><code style="background:#1a1a1a;padding:1px 4px;border-radius:2px;color:#e06060;">413</code>:</strong> per-request cap OR TPM rolling window hit. Trim FD/SM/C if it's a size cap; wait 60s if it's the window. Error body tells you which.</li></ul></div>
       </div>
     </details>
   </div>
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.17</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.18</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1827,7 +1837,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.17</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.18</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -1903,9 +1913,9 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
             <span>+ ADDITIONAL CREW SLOTS</span>
           </div>
           <div class="extra-crew-body" id="extra-crew-body">
-            <div class="crew-row" id="groq-slot-row-a"><div class="crew-tag" style="padding-top:0"><input class="crew-label-input" id="label-x1" placeholder="AI 4" value="Gemini" oninput="onFC()"><select class="groq-model-label" id="groq-model-a" onchange="saveGroqSlotModel('a',this.value)"></select><span class="mem-badge mem-on" id="mem-badge-a" title="Crew memory: the notes stored for Slot A, out of 4 at most. The badge counts stored notes, not sent ones: only a follow-up round sends them. Clearing the session or deleting the active slot erases them.">MEM 0/4</span></div><div class="crew-row-top"><textarea id="r-x1" rows="3" placeholder="Response..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearField('r-x1')" title="Clear">✕</button><button class="btn-icon" onclick="cpfCrewX('r-x1','label-x1',this)">📋</button><button class="btn-icon" onclick="tts('r-x1',this)">🔊</button><button class="btn-icon" onclick="openFieldOverlay('r-x1', getGroqLabel('a'))" title="Expand">⛶</button><button class="groq-fire-inline" id="groq-fire-a" onclick="fireGroq('a')" title="Fire Groq-A">▶ A</button><button class="groq-abort-inline" id="groq-abort-a" onclick="abortGroq('a')" title="Cancel">■</button></div><details class="mem-fold" id="mem-fold-a"><summary id="mem-fold-sum-a">MEMORY SENT</summary><div class="mem-fold-body" id="mem-sent-a">No round has gone out from this slot here since this session was opened.</div></details></div>
-            <div class="crew-row groq-slot-disabled" id="groq-slot-row-b"><div class="crew-tag" style="padding-top:0"><input class="crew-label-input" id="label-x2" placeholder="AI 5" value="ChatGPT" oninput="onFC()"><select class="groq-model-label" id="groq-model-b" onchange="saveGroqSlotModel('b',this.value)"></select><span class="mem-badge mem-on" id="mem-badge-b" title="Crew memory: the notes stored for Slot B, out of 4 at most. The badge counts stored notes, not sent ones: only a follow-up round sends them. Clearing the session or deleting the active slot erases them.">MEM 0/4</span></div><div class="crew-row-top"><textarea id="r-x2" rows="3" placeholder="Response..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearField('r-x2')" title="Clear">✕</button><button class="btn-icon" onclick="cpfCrewX('r-x2','label-x2',this)">📋</button><button class="btn-icon" onclick="tts('r-x2',this)">🔊</button><button class="btn-icon" onclick="openFieldOverlay('r-x2', getGroqLabel('b'))" title="Expand">⛶</button><button class="groq-fire-inline" id="groq-fire-b" onclick="fireGroq('b')" title="Fire Groq-B">▶ B</button><button class="groq-abort-inline" id="groq-abort-b" onclick="abortGroq('b')" title="Cancel">■</button></div><details class="mem-fold" id="mem-fold-b"><summary id="mem-fold-sum-b">MEMORY SENT</summary><div class="mem-fold-body" id="mem-sent-b">No round has gone out from this slot here since this session was opened.</div></details></div>
-            <div class="crew-row groq-slot-disabled" id="groq-slot-row-c" style="margin-bottom:4px"><div class="crew-tag" style="padding-top:0"><input class="crew-label-input" id="label-x3" placeholder="AI 6" value="Dolphin3" oninput="onFC()"><select class="groq-model-label" id="groq-model-c" onchange="saveGroqSlotModel('c',this.value)"></select></div><div class="crew-row-top"><textarea id="r-x3" rows="3" placeholder="Offline AI response..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearField('r-x3')" title="Clear">✕</button><button class="btn-icon" onclick="cpfCrewX('r-x3','label-x3',this)">📋</button><button class="btn-icon" onclick="tts('r-x3',this)">🔊</button><button class="btn-icon" onclick="openFieldOverlay('r-x3', getGroqLabel('c'))" title="Expand">⛶</button><button class="groq-fire-inline" id="groq-fire-c" onclick="fireGroq('c')" title="Fire Groq-C">▶ C</button><button class="groq-abort-inline" id="groq-abort-c" onclick="abortGroq('c')" title="Cancel">■</button></div></div>
+            <div class="crew-row" id="groq-slot-row-a"><div class="crew-tag" style="padding-top:0"><input class="crew-label-input" id="label-x1" placeholder="AI 4" value="Gemini" oninput="onFC()"><select class="groq-model-label" id="groq-model-a" onchange="saveGroqSlotModel('a',this.value)"></select><span class="mem-badge mem-on" id="mem-badge-a" title="Crew memory: the notes stored for Slot A, out of 4 at most. The badge counts stored notes, not sent ones: only a follow-up round sends them. Clearing the session or deleting the active slot erases them.">MEM 0/4</span></div><div class="crew-row-top"><textarea id="r-x1" rows="3" placeholder="Response..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearField('r-x1')" title="Clear">✕</button><button class="btn-icon" onclick="cpfCrewX('r-x1','label-x1',this)">📋</button><button class="btn-icon" onclick="tts('r-x1',this)">🔊</button><button class="btn-icon" onclick="openFieldOverlay('r-x1', getGroqLabel('a'))" title="Expand">⛶</button><button class="groq-fire-inline" id="groq-fire-a" onclick="fireGroq('a')" title="Fire Groq-A">▶ A</button><button class="groq-abort-inline" id="groq-abort-a" onclick="abortGroq('a')" title="Cancel">■</button></div><div class="reply-note" id="reply-note-r-x1"></div><details class="mem-fold" id="mem-fold-a"><summary id="mem-fold-sum-a">MEMORY SENT</summary><div class="mem-fold-body" id="mem-sent-a">No round has gone out from this slot here since this session was opened.</div></details></div>
+            <div class="crew-row groq-slot-disabled" id="groq-slot-row-b"><div class="crew-tag" style="padding-top:0"><input class="crew-label-input" id="label-x2" placeholder="AI 5" value="ChatGPT" oninput="onFC()"><select class="groq-model-label" id="groq-model-b" onchange="saveGroqSlotModel('b',this.value)"></select><span class="mem-badge mem-on" id="mem-badge-b" title="Crew memory: the notes stored for Slot B, out of 4 at most. The badge counts stored notes, not sent ones: only a follow-up round sends them. Clearing the session or deleting the active slot erases them.">MEM 0/4</span></div><div class="crew-row-top"><textarea id="r-x2" rows="3" placeholder="Response..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearField('r-x2')" title="Clear">✕</button><button class="btn-icon" onclick="cpfCrewX('r-x2','label-x2',this)">📋</button><button class="btn-icon" onclick="tts('r-x2',this)">🔊</button><button class="btn-icon" onclick="openFieldOverlay('r-x2', getGroqLabel('b'))" title="Expand">⛶</button><button class="groq-fire-inline" id="groq-fire-b" onclick="fireGroq('b')" title="Fire Groq-B">▶ B</button><button class="groq-abort-inline" id="groq-abort-b" onclick="abortGroq('b')" title="Cancel">■</button></div><div class="reply-note" id="reply-note-r-x2"></div><details class="mem-fold" id="mem-fold-b"><summary id="mem-fold-sum-b">MEMORY SENT</summary><div class="mem-fold-body" id="mem-sent-b">No round has gone out from this slot here since this session was opened.</div></details></div>
+            <div class="crew-row groq-slot-disabled" id="groq-slot-row-c" style="margin-bottom:4px"><div class="crew-tag" style="padding-top:0"><input class="crew-label-input" id="label-x3" placeholder="AI 6" value="Dolphin3" oninput="onFC()"><select class="groq-model-label" id="groq-model-c" onchange="saveGroqSlotModel('c',this.value)"></select></div><div class="crew-row-top"><textarea id="r-x3" rows="3" placeholder="Offline AI response..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearField('r-x3')" title="Clear">✕</button><button class="btn-icon" onclick="cpfCrewX('r-x3','label-x3',this)">📋</button><button class="btn-icon" onclick="tts('r-x3',this)">🔊</button><button class="btn-icon" onclick="openFieldOverlay('r-x3', getGroqLabel('c'))" title="Expand">⛶</button><button class="groq-fire-inline" id="groq-fire-c" onclick="fireGroq('c')" title="Fire Groq-C">▶ C</button><button class="groq-abort-inline" id="groq-abort-c" onclick="abortGroq('c')" title="Cancel">■</button></div><div class="reply-note" id="reply-note-r-x3"></div></div>
           </div>
         </div>
 
@@ -1917,6 +1927,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
           <button id="ollama-sparring-btn" class="ollama-fire-btn" onclick="fireSparring()">▶ ANALYZE SOURCE MATERIAL</button>
           <div class="field-header" style="margin-bottom:4px"><div class="field-label" style="color:#22c55e88;font-size:10px">OFFLINE AI RESPONSE</div></div>
           <textarea id="ollama-sparring-resp" class="ollama-resp-area" rows="7" placeholder="Offline AI analysis will appear here. Source Material auto-sent on fire." oninput="onFC()"></textarea>
+          <div class="reply-note" id="reply-note-ollama-sparring-resp"></div>
           <div style="display:flex;gap:5px;margin-top:4px;justify-content:flex-end">
             <button class="btn-icon clr" onclick="clearField('ollama-sparring-resp')" title="Clear">✕</button>
             <button class="btn-icon" onclick="cpf('ollama-sparring-resp',this)">📋</button>
@@ -1931,6 +1942,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
             <textarea id="ollama-sparring-hp" class="ollama-ext-area" rows="3" placeholder="What patterns emerged? Where do you agree or disagree? Pose a follow-up question for the offline AI." oninput="onFC()"></textarea>
             <button id="ollama-sparring-hp-btn" class="ollama-fire-btn" onclick="fireSparringHP()">▶ SEND TO OFFLINE AI</button>
             <textarea id="ollama-sparring-hp-resp" class="ollama-resp-area" rows="5" placeholder="Offline AI response..." oninput="onFC()"></textarea>
+            <div class="reply-note" id="reply-note-ollama-sparring-hp-resp"></div>
             <div style="display:flex;gap:5px;margin-top:4px;justify-content:flex-end">
               <button class="btn-icon clr" onclick="clearField('ollama-sparring-hp-resp')" title="Clear">✕</button>
               <button class="btn-icon" onclick="cpf('ollama-sparring-hp-resp',this)">📋</button>
@@ -1995,6 +2007,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
               <textarea id="ollama-ext-snratio" class="ollama-ext-area" rows="2" placeholder="Include external AI analyses, references, or criteria (optional)" oninput="onFC()"></textarea>
               <button id="ollama-fire-snratio" class="ollama-fire-btn" onclick="fireBattle('snratio')">▶ SEND FINAL DRAFT TO OFFLINE AI — S/N CHECK</button>
               <textarea id="ollama-resp-snratio" class="ollama-resp-area" rows="4" placeholder="Offline AI S/N response..." oninput="onFC()"></textarea>
+              <div class="reply-note" id="reply-note-ollama-resp-snratio"></div>
               <div style="display:flex;gap:5px;margin-top:4px;justify-content:flex-end">
                 <button class="btn-icon" onclick="cpf('ollama-resp-snratio',this)">📋</button>
                 <button class="btn-icon" onclick="tts('ollama-resp-snratio',this)">🔊</button>
@@ -2028,6 +2041,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
               <textarea id="ollama-ext-redflag" class="ollama-ext-area" rows="2" placeholder="Include external AI analyses, references, or criteria (optional)" oninput="onFC()"></textarea>
               <button id="ollama-fire-redflag" class="ollama-fire-btn" onclick="fireBattle('redflag')">▶ SEND FINAL DRAFT TO OFFLINE AI — RED FLAG CHECK</button>
               <textarea id="ollama-resp-redflag" class="ollama-resp-area" rows="4" placeholder="Offline AI red flag response..." oninput="onFC()"></textarea>
+              <div class="reply-note" id="reply-note-ollama-resp-redflag"></div>
               <div style="display:flex;gap:5px;margin-top:4px;justify-content:flex-end">
                 <button class="btn-icon" onclick="cpf('ollama-resp-redflag',this)">📋</button>
                 <button class="btn-icon" onclick="tts('ollama-resp-redflag',this)">🔊</button>
@@ -2059,6 +2073,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
               <button class="btn-icon" onclick="tts('battle-groq-x1',this)">🔊</button>
               <button class="btn-icon" onclick="openFieldOverlay('battle-groq-x1',getModelLabelUpper(getSlotModel('a'))+' — BATTLE')" title="Expand">⛶</button>
             </div>
+            <div class="reply-note" id="reply-note-battle-groq-x1"></div>
             <details class="mem-fold" id="mem-fold-battle-a"><summary id="mem-fold-sum-battle-a">MEMORY SENT</summary><div class="mem-fold-body" id="mem-sent-battle-a">No round has gone out from this slot here since this session was opened.</div></details>
           </div>
           <div class="battle-slot-wrap" style="margin-bottom:5px;">
@@ -2073,9 +2088,10 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
               <button class="btn-icon" onclick="tts('battle-groq-x2',this)">🔊</button>
               <button class="btn-icon" onclick="openFieldOverlay('battle-groq-x2',getModelLabelUpper(getSlotModel('b'))+' — BATTLE')" title="Expand">⛶</button>
             </div>
+            <div class="reply-note" id="reply-note-battle-groq-x2"></div>
             <details class="mem-fold" id="mem-fold-battle-b"><summary id="mem-fold-sum-battle-b">MEMORY SENT</summary><div class="mem-fold-body" id="mem-sent-battle-b">No round has gone out from this slot here since this session was opened.</div></details>
           </div>
-          <div id="battle-groq-x3-wrap" style="display:none;margin-bottom:8px;"><textarea id="battle-groq-x3" rows="3" placeholder="Slot C response..." oninput="onFC()" style="width:100%;background:#130508;border:1px solid #cc005722;border-radius:3px;color:#f4a27a;font-family:var(--font);font-size:11px;padding:8px 10px;resize:vertical;outline:none;line-height:1.65;box-sizing:border-box;"></textarea>
+          <div id="battle-groq-x3-wrap" style="display:none;margin-bottom:8px;"><textarea id="battle-groq-x3" rows="3" placeholder="Slot C response..." oninput="onFC()" style="width:100%;background:#130508;border:1px solid #cc005722;border-radius:3px;color:#f4a27a;font-family:var(--font);font-size:11px;padding:8px 10px;resize:vertical;outline:none;line-height:1.65;box-sizing:border-box;"></textarea><div class="reply-note" id="reply-note-battle-groq-x3"></div>
           <div style="display:flex;gap:4px;justify-content:flex-end;margin-top:3px;">
             <button class="btn-icon clr" onclick="clearField('battle-groq-x3')" title="Clear">✕</button>
             <button class="btn-icon" onclick="cpf('battle-groq-x3',this)">📋</button>
@@ -2111,6 +2127,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
               <textarea id="ollama-ext-fq" class="ollama-ext-area" rows="2" placeholder="Include external AI analyses, references, or criteria (optional)" oninput="onFC()"></textarea>
               <button id="ollama-fire-fq" class="ollama-fire-btn" onclick="fireBattle('fq')">▶ SEND TO OFFLINE AI</button>
               <textarea id="ollama-resp-fq" class="ollama-resp-area" rows="4" placeholder="Offline AI response..." oninput="onFC()"></textarea>
+              <div class="reply-note" id="reply-note-ollama-resp-fq"></div>
               <div style="display:flex;gap:5px;margin-top:4px;justify-content:flex-end">
                 <button class="btn-icon clr" onclick="clearField('ollama-resp-fq')" title="Clear">✕</button>
                 <button class="btn-icon" onclick="cpf('ollama-resp-fq',this)">📋</button>
@@ -2138,6 +2155,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
               <textarea id="ollama-ext-sfq" class="ollama-ext-area" rows="2" placeholder="Include external AI analyses, references, or criteria (optional)" oninput="onFC()"></textarea>
               <button id="ollama-fire-sfq" class="ollama-fire-btn" onclick="fireBattle('sfq')">▶ SEND TO OFFLINE AI</button>
               <textarea id="ollama-resp-sfq" class="ollama-resp-area" rows="4" placeholder="Offline AI response..." oninput="onFC()"></textarea>
+              <div class="reply-note" id="reply-note-ollama-resp-sfq"></div>
               <div style="display:flex;gap:5px;margin-top:4px;justify-content:flex-end">
                 <button class="btn-icon clr" onclick="clearField('ollama-resp-sfq')" title="Clear">✕</button>
                 <button class="btn-icon" onclick="cpf('ollama-resp-sfq',this)">📋</button>
@@ -2165,6 +2183,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
               <textarea id="ollama-ext-nav" class="ollama-ext-area" rows="2" placeholder="Include external AI analyses, references, or criteria (optional)" oninput="onFC()"></textarea>
               <button id="ollama-fire-nav" class="ollama-fire-btn" onclick="fireBattle('nav')">▶ SEND TO OFFLINE AI</button>
               <textarea id="ollama-resp-nav" class="ollama-resp-area" rows="4" placeholder="Offline AI response..." oninput="onFC()"></textarea>
+              <div class="reply-note" id="reply-note-ollama-resp-nav"></div>
               <div style="display:flex;gap:5px;margin-top:4px;justify-content:flex-end">
                 <button class="btn-icon clr" onclick="clearField('ollama-resp-nav')" title="Clear">✕</button>
                 <button class="btn-icon" onclick="cpf('ollama-resp-nav',this)">📋</button>
@@ -2192,6 +2211,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
               <textarea id="ollama-ext-sn" class="ollama-ext-area" rows="2" placeholder="Include external AI analyses, references, or criteria (optional)" oninput="onFC()"></textarea>
               <button id="ollama-fire-sn" class="ollama-fire-btn" onclick="fireBattle('sn')">▶ SEND TO OFFLINE AI</button>
               <textarea id="ollama-resp-sn" class="ollama-resp-area" rows="4" placeholder="Offline AI response..." oninput="onFC()"></textarea>
+              <div class="reply-note" id="reply-note-ollama-resp-sn"></div>
               <div style="display:flex;gap:5px;margin-top:4px;justify-content:flex-end">
                 <button class="btn-icon clr" onclick="clearField('ollama-resp-sn')" title="Clear">✕</button>
                 <button class="btn-icon" onclick="cpf('ollama-resp-sn',this)">📋</button>
@@ -2444,7 +2464,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.17</span>
+    <span class="ovb-label">Combat Writing v41.18</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2476,7 +2496,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.17';
+const APP_VERSION='v41.18';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -2566,7 +2586,7 @@ function openModelRun(slot,outEl,btn,abortBtn){
   return run;
 }
 function isModelRunOpen(run){return modelRuns.includes(run);}
-function showModelWaiting(run,line){run.waiting=line;if(run.outEl)run.outEl.value=line;}
+function showModelWaiting(run,line){if(run.outEl)showReplyNote(run.outEl.id,'');run.waiting=line;if(run.outEl)run.outEl.value=line;}
 // Ends a request: its field gets text (left alone when text is undefined) and
 // its buttons come back, unless another open request is on the same button.
 // false when the request had already ended; then nothing changes.
@@ -2582,18 +2602,100 @@ function endModelRun(run,text){
   if(run.outEl&&text!==undefined)run.outEl.value=text;
   return true;
 }
-// Stops the open requests that which(run) picks. A field still on its waiting
-// line gets text, or what it held before the request when text is undefined.
-function stopModelRuns(which,text){
-  modelRuns.filter(which).forEach(run=>{
-    const waits=run.outEl&&run.outEl.value===run.waiting;
-    endModelRun(run,waits?(text===undefined?run.before:text):undefined);
-    run.stop.abort();
+// v41.18 — Ends a request that brought no reply: a field still on its waiting
+// line gets back what it held before, and message stands beside it.
+function failModelRun(run,message){
+  if(!isModelRunOpen(run))return false;
+  const waits=run.outEl&&run.outEl.value===run.waiting;
+  endModelRun(run,waits?run.before:undefined);
+  if(message&&run.outEl)showReplyNote(run.outEl.id,(run.reader?run.reader+', ':'')+(GROQ_STAGE_LABELS[run.stage]||'round')+': '+message,run.key);
+  return true;
+}
+// Ends a request with its reply: the field gets text, and the record says who
+// gave it. draft is the version of the draft it read, or null.
+function landModelRun(run,text,draft){
+  if(!endModelRun(run,text))return false;
+  replyRecords[run.outEl.id]={model:run.model,label:run.reader,stage:run.stage,draft:draft||null,reply:true,given:groqDraftHash(text)};
+  replyTexts[run.outEl.id]=run.outEl.value;   // as the box keeps it
+  return true;
+}
+// Stops the open requests that which(run) picks.
+function stopModelRuns(which,message){
+  modelRuns.filter(which).forEach(run=>{failModelRun(run,message);run.stop.abort();});
+}
+function stopGroqRuns(slot){stopModelRuns(r=>r.slot&&(!slot||r.slot===slot),'cancelled.');}
+// Called wherever another project takes the page, before its fields change.
+function leaveProject(){
+  stopModelRuns(()=>true);
+  REPLY_BOXES.forEach(id=>showReplyNote(id,''));
+}
+
+// ─────────────────────────────────────────────
+//  WHO GAVE A REPLY (v41.18)
+// ─────────────────────────────────────────────
+// Beside each answer box the page keeps a record of the reply in it:
+//   {model, label, stage, draft, reply: true, given}
+//   model, label   the model that gave it: its id and its name then
+//   stage          the round's tag (GROQ_STAGE_LABELS names them)
+//   draft          the version of the draft it read, or null
+//   given          a hash of the reply as it was given
+// Every later use of the text takes the name from here. A text that was typed
+// or pasted, and a project from before v41.18, has no record. The records are
+// saved in the project's state (__replies), each with now, a hash of the text
+// it was saved with: a record whose text is another one is dropped at load.
+const REPLY_BOXES=['r-x1','r-x2','r-x3','battle-groq-x1','battle-groq-x2','battle-groq-x3','ollama-sparring-resp','ollama-sparring-hp-resp','ollama-resp-fq','ollama-resp-sfq','ollama-resp-nav','ollama-resp-sn','ollama-resp-snratio','ollama-resp-redflag'];
+var replyRecords = {};
+var replyTexts = {};   // each recorded box's text as last seen, to tell an edit from another text
+// The record of the text now in a box, or null. An edit that leaves most of
+// the text in place keeps the record; an emptied box or another text ends it.
+function replyRecord(id){
+  const rec=replyRecords[id];
+  if(!rec)return null;
+  const old=replyTexts[id],now=settledText(g(id));
+  if(now!==old){
+    let head=0,tail=0;
+    const most=Math.min(old.length,now.length);
+    while(head<most&&old[head]===now[head])head++;
+    while(tail<most-head&&old[old.length-1-tail]===now[now.length-1-tail])tail++;
+    if((head+tail)*2<old.length||!now.trim()){delete replyRecords[id];return null;}
+    replyTexts[id]=now;
+  }
+  return rec;
+}
+// The name of whoever gave the reply in a box, or '' when there is no record.
+function replyReader(id){
+  const rec=replyRecord(id);
+  return rec?rec.label+(groqDraftHash(replyTexts[id])===rec.given?'':' (edited)'):'';
+}
+function captureReplyRecords(){
+  const out={};
+  REPLY_BOXES.forEach(id=>{const rec=replyRecord(id);if(rec)out[id]=Object.assign({},rec,{now:groqDraftHash(replyTexts[id])});});
+  return out;
+}
+// Takes the records of a stored state, after its fields are on the page.
+function loadReplyRecords(state){
+  const stored=state&&state.__replies,text=(x,n)=>typeof x==='string'&&x.length<=n;
+  replyRecords={};replyTexts={};
+  if(!stored||typeof stored!=='object')return;
+  REPLY_BOXES.forEach(id=>{
+    const r=Object.prototype.hasOwnProperty.call(stored,id)?stored[id]:null,now=settledText(g(id));
+    if(!r||r.reply!==true||!text(r.model,200)||!text(r.label,200)||!r.label||!text(r.stage,40)||!text(r.given,40)||!now||r.now!==groqDraftHash(now))return;
+    replyRecords[id]={model:r.model,label:r.label,stage:r.stage,draft:Number.isInteger(r.draft)&&r.draft>0?r.draft:null,reply:true,given:r.given};
+    replyTexts[id]=now;
   });
 }
-function stopGroqRuns(slot){stopModelRuns(r=>r.slot&&(!slot||r.slot===slot),'');}
-// Called wherever another project takes the page, before its fields change.
-function leaveProject(){stopModelRuns(()=>true);}
+// The line beside an answer box. It is never saved. No key is ever in it: the
+// stored one, the one the request used, and anything shaped like one.
+function showReplyNote(id,text,key){
+  const line=g('reply-note-'+id);
+  if(!line)return;
+  let stored='';
+  if(text)try{stored=localStorage.getItem('cw_groq_key')||'';}catch(_){}
+  [stored,key].forEach(k=>{if(k)text=text.split(k).join('[key removed]');});
+  line.textContent=text.replace(/\bgsk_[A-Za-z0-9_-]{8,}/g,'[key removed]');
+  line.classList.toggle('show',!!text);
+}
+
 // A field's text as it is saved: never a waiting line.
 function settledText(el){
   if(!el)return '';
@@ -2790,7 +2892,9 @@ function openFieldOverlay(fieldId, label){
   overlaySourceId=fieldId;
   const overlay=g('field-overlay');
   const ota=g('field-overlay-textarea');
-  g('field-overlay-label').textContent=label;
+  // v41.18 — a crew reply is shown under the name of the model that gave it
+  const reader=/^(r|battle-groq)-x/.test(fieldId)?replyReader(fieldId):'';
+  g('field-overlay-label').textContent=!reader?label:/^battle-/.test(fieldId)?reader.toUpperCase()+' — BATTLE':reader;
   ota.value=source.value;
   overlayOpenedText=ota.value;
   ota.placeholder=source.placeholder||'';
@@ -3250,11 +3354,14 @@ Then explain your reasoning with specific evidence from the Source Material text
 // showing a clear waiting message in the textarea immediately on fire —
 // the user knows Dolphin3 is working and how long to expect.
 // v41.14 — respEl and btn are the call's field and button. The call is an open
-// model request: once it is stopped, onDone and onError are not called.
-async function fireOllamaCall(systemPrompt,userPrompt,respEl,btn,onStart,onDone,onError){
+// model request: a stopped one writes nothing.
+// v41.18 — stage is the round's tag. finish(text) makes the answer's final
+// text, failed(message) the error's; both may be left out.
+async function fireOllamaCall(systemPrompt,userPrompt,respEl,btn,stage,onStart,finish,failed){
   const fireStart=Date.now();
   console.log('%c[Dolphin3] fire start','color:#22c55e;font-weight:700',{model:ollamaModel,sysLen:systemPrompt.length,userLen:userPrompt.length});
   const run=openModelRun('',respEl,btn);
+  run.stage=stage;run.model=ollamaModel;run.reader=resolveOllamaModel();
   onStart();
   // v38 — Honest-time UI text. April 28 stress test against Cruis'n World
   // brief (~3000-token SM) showed v37.4.1's "1-3 minutes" estimate was wrong:
@@ -3293,12 +3400,15 @@ async function fireOllamaCall(systemPrompt,userPrompt,respEl,btn,onStart,onDone,
     const content=data.message?.content||data.response||'';
     const elapsed=Math.round((Date.now()-fireStart)/1000);
     console.log('%c[Dolphin3] fire done','color:#22c55e;font-weight:700',{elapsedSec:elapsed,outputLen:content.length});
-    if(endModelRun(run))onDone(content||'No response received. Check Terminal for Ollama errors.');
+    if(!content.trim())throw new Error('No response received. Check Terminal for Ollama errors.');
+    if(landModelRun(run,finish?finish(content):content))onFC();
   }catch(e){
-    if(!endModelRun(run))return;
+    if(!isModelRunOpen(run))return;
     // Decode error type so the user gets actionable triage, not a generic message.
     let userMsg;
-    if(e.name==='TypeError'){
+    if(e.name==='SyntaxError'){
+      userMsg='The answer could not be read.';
+    } else if(e.name==='TypeError'){
       userMsg='Cannot reach Ollama.\n\nMost likely fix:\n1. Quit Ollama from the menu bar (top-right of screen)\n2. Open Terminal\n3. Paste and run: OLLAMA_ORIGINS=* ollama serve\n4. Leave Terminal open and try again';
     } else if(e.message && e.message.startsWith('HTTP 404')){
       userMsg='Dolphin3 model not found.\n\nFix: open Terminal and run: ollama pull dolphin3\nThen try again.';
@@ -3308,7 +3418,7 @@ async function fireOllamaCall(systemPrompt,userPrompt,respEl,btn,onStart,onDone,
       userMsg=e.message||'Connection failed';
     }
     console.error('[Dolphin3] fire error',{name:e.name,message:e.message});
-    onError(userMsg);
+    failModelRun(run,failed?failed(userMsg):userMsg);
   }
 }
 
@@ -3326,17 +3436,13 @@ function fireSparring(){
   const respEl=g('ollama-sparring-resp');
   const btn=g('ollama-sparring-btn');
   fireOllamaCall(
-    systemPrompt,userPrompt,respEl,btn,
+    systemPrompt,userPrompt,respEl,btn,'sparring-sm',
     ()=>{
       btn.disabled=true;
       btn.innerHTML='<span class="spin">⟳</span>&nbsp;ANALYZING...';
     },
-    (text)=>{
-      if(respEl){respEl.value=text;onFC();}
-    },
-    (err)=>{
-      if(respEl)respEl.value=`ERROR: ${err}\n\nTroubleshoot:\n1. Is Ollama running? Run: ollama serve\n2. Is OLLAMA_ORIGINS set? Run: OLLAMA_ORIGINS=* ollama serve\n3. Is a model loaded? Run: ollama pull dolphin3`;
-    }
+    null,
+    err=>`${err}\n\nTroubleshoot:\n1. Is Ollama running? Run: ollama serve\n2. Is OLLAMA_ORIGINS set? Run: OLLAMA_ORIGINS=* ollama serve\n3. Is a model loaded? Run: ollama pull dolphin3`
   );
 }
 
@@ -3413,15 +3519,9 @@ function fireSparringHP(){
   const respEl=g('ollama-sparring-hp-resp');
   const btn=g('ollama-sparring-hp-btn');
   fireOllamaCall(
-    systemPrompt,userPrompt,respEl,btn,
+    systemPrompt,userPrompt,respEl,btn,'sparring-hp',
     ()=>{
       if(btn){btn.disabled=true;btn.innerHTML='<span class="spin">⟳</span>&nbsp;PROCESSING...';}
-    },
-    (text)=>{
-      if(respEl){respEl.value=text;onFC();}
-    },
-    (err)=>{
-      if(respEl)respEl.value=`ERROR: ${err}`;
     }
   );
 }
@@ -3465,19 +3565,11 @@ function fireBattle(fieldId){
   const respEl=g(`ollama-resp-${fieldId}`);
   const btn=g(`ollama-fire-${fieldId}`);
   fireOllamaCall(
-    systemPrompt,userMsg,respEl,btn,
+    systemPrompt,userMsg,respEl,btn,'battle-'+fieldId,
     ()=>{
       if(btn){btn.disabled=true;btn.innerHTML='<span class="spin">⟳</span>&nbsp;PROCESSING...';}
     },
-    (text)=>{
-      if(respEl){
-        const cleaned=fieldId==='redflag'?cleanRedFlagOutput(text):text;
-        respEl.value=cleaned;onFC();
-      }
-    },
-    (err)=>{
-      if(respEl)respEl.value=`ERROR: ${err}`;
-    }
+    fieldId==='redflag'?cleanRedFlagOutput:null
   );
 }
 
@@ -3618,6 +3710,7 @@ function getFieldsSnapshot(){
 }
 function onFC(){
   if(isRestoring)return;
+  REPLY_BOXES.forEach(replyRecord);
   checkComplete();
   const currentSnapshot=getFieldsSnapshot();
   if(currentSnapshot===lastSavedSnapshot)return;
@@ -3760,6 +3853,7 @@ function importState(evt){
       const opens=!!raw.slots||hasText, held=raw.slots?slots[idx]:null;
       const state=Object.assign({},held?held.state:markImportedNotes(st.__groqMemoryA||st.__groqMemoryB
         ?{__groqMemoryA:st.__groqMemoryA,__groqMemoryB:st.__groqMemoryB,__groqDraftsA:st.__groqDraftsA,__groqDraftsB:st.__groqDraftsB}:{}));
+      if(!held&&st.__replies)state.__replies=st.__replies;
       FIELDS.forEach(id=>{if(st[id]!==undefined)state[id]=st[id];});
       const writes=[];
       if(raw.vault)writes.push(['cw_vault_v5',JSON.stringify(raw.vault)]);
@@ -3860,7 +3954,7 @@ function cpfCrewX(id,labelId,btn){
   // v34.2 — defensive resync for armed Groq slots before reading label
   if(typeof syncGroqLabels==='function') syncGroqLabels();
   const el=g(id);if(!el||!el.value.trim())return;
-  const lbl=((g(labelId)||{}).value||labelId).trim().toUpperCase();
+  const lbl=(replyReader(id)||(g(labelId)||{}).value||labelId).trim().toUpperCase();
   const text=lbl+':\n'+el.value.trim();
   cwText(text).then(()=>{
     const o=btn.textContent;btn.textContent='✓';btn.classList.add('copied');
@@ -3873,6 +3967,7 @@ function clearField(id){
   const was=el.value;
   el.value='';
   if(!saveCurrentToSlot(getActiveSlot())){el.value=was;return;}
+  showReplyNote(id,'');
   el.dispatchEvent(new Event('input',{bubbles:true}));
   onFC();
 }
@@ -3883,6 +3978,7 @@ function clearFieldConfirm(id,label){
   const was=el.value;
   el.value='';
   if(!saveCurrentToSlot(getActiveSlot())){el.value=was;return;}
+  showReplyNote(id,'');
   el.dispatchEvent(new Event('input',{bubbles:true}));
   onFC();
 }
@@ -3892,7 +3988,7 @@ function copyAllCrew(btn){
   if(typeof syncGroqLabels==='function') syncGroqLabels();
   const c=v('r-claude'),gk=v('r-grok'),p=v('r-perp');
   const x1=v('r-x1'),x2=v('r-x2'),x3=v('r-x3');
-  const l1=(g('label-x1')||{}).value||'AI 4', l2=(g('label-x2')||{}).value||'AI 5', l3=(g('label-x3')||{}).value||'AI 6';
+  const l1=replyReader('r-x1')||(g('label-x1')||{}).value||'AI 4', l2=replyReader('r-x2')||(g('label-x2')||{}).value||'AI 5', l3=replyReader('r-x3')||(g('label-x3')||{}).value||'AI 6';
   if(!c&&!gk&&!p&&!x1&&!x2&&!x3)return;
   const parts=[];
   if(c.trim())parts.push(`C (CLAUDE):\n${c}`);
@@ -3910,9 +4006,9 @@ function copyAllCrew(btn){
 
 function copyAllBattle(btn){
   var x1=v('battle-groq-x1')||'', x2=v('battle-groq-x2')||'', x3=v('battle-groq-x3')||'';
-  var l1=getModelLabelUpper(getSlotModel('a'));
-  var l2=getModelLabelUpper(getSlotModel('b'));
-  var l3=getModelLabelUpper(getSlotModel('c'));
+  var l1=replyReader('battle-groq-x1').toUpperCase()||getModelLabelUpper(getSlotModel('a'));
+  var l2=replyReader('battle-groq-x2').toUpperCase()||getModelLabelUpper(getSlotModel('b'));
+  var l3=replyReader('battle-groq-x3').toUpperCase()||getModelLabelUpper(getSlotModel('c'));
   var parts=[];
   if(x1.trim())parts.push(l1+':\n'+x1);
   if(x2.trim())parts.push(l2+':\n'+x2);
@@ -4232,6 +4328,8 @@ function captureCurrentState() {
   // v41.12 — and the texts each slot has read, so a draft keeps its number
   st.__groqDraftsA = (groqDrafts && groqDrafts.a) ? groqDrafts.a : [];
   st.__groqDraftsB = (groqDrafts && groqDrafts.b) ? groqDrafts.b : [];
+  // v41.18 — and who gave each reply
+  st.__replies = captureReplyRecords();
   return st;
 }
 
@@ -4462,7 +4560,7 @@ function clearSynthesisRounds(){
 function clearSparringStage(){
   if(!confirm('Clear all Sparring fields? Cannot be undone.'))return;
   ['r-claude','r-grok','r-perp','r-x1','r-x2','r-x3','human-notes',
-   'ollama-sparring-resp','ollama-sparring-hp','ollama-sparring-hp-resp'].forEach(id=>{const el=g(id);if(el){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));}});
+   'ollama-sparring-resp','ollama-sparring-hp','ollama-sparring-hp-resp'].forEach(id=>{const el=g(id);if(el){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));}showReplyNote(id,'');});
   onFC();
 }
 
@@ -4473,7 +4571,7 @@ function clearBattleStage(){
    'ollama-ext-nav','ollama-resp-nav','ollama-ext-sn','ollama-resp-sn',
    'ollama-ext-snratio','ollama-resp-snratio','ollama-ext-redflag','ollama-resp-redflag',
    'battle-groq-x1','battle-groq-x2','battle-groq-x3'
-  ].forEach(id=>{const el=g(id);if(el){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));}});
+  ].forEach(id=>{const el=g(id);if(el){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));}showReplyNote(id,'');});
   resetBattleCounters();
   
   onFC();
@@ -4658,12 +4756,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download='CombatWriting_v41.17.html';
+    a.download='CombatWriting_v41.18.html';
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.17.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.18.html to your device.');
   }
 }
 
@@ -4764,7 +4862,10 @@ function stripRatingLine(text){
 // Resolve a Groq slot's persona label + display model name pair.
 // Slot codes: 'a','b','c' map to label-x1/2/3 and cw_groq_slot_*_model.
 // Falls back gracefully if any field is missing.
-function resolveGroqSlot(slot){
+// v41.18 — box is the answer box: a reply names its own model.
+function resolveGroqSlot(slot,box){
+  const reader=replyReader(box);
+  if(reader)return{persona:reader,model:replyRecords[box].model};
   const slotIdx=slot==='a'?1:slot==='b'?2:3;
   const labelEl=g('label-x'+slotIdx);
   const persona=(labelEl&&labelEl.value&&labelEl.value.trim())||('Slot '+slot.toUpperCase());
@@ -4774,7 +4875,9 @@ function resolveGroqSlot(slot){
 
 // Resolve Ollama runtime model name. ollamaModel is set by initOllama on
 // connection. Doctrine default is Dolphin3.
-function resolveOllamaModel(){
+function resolveOllamaModel(box){
+  const reader=box?replyReader(box):'';
+  if(reader)return reader;
   if(typeof ollamaModel==='string'&&ollamaModel&&ollamaModel!=='(no model loaded)')return ollamaModel;
   return'Dolphin3';
 }
@@ -4842,7 +4945,7 @@ function renderSparring(){
   ['a','b','c'].forEach((slot,i)=>{
     const txt=v('r-x'+(i+1));
     if(txt){
-      const{persona,model}=resolveGroqSlot(slot);
+      const{persona,model}=resolveGroqSlot(slot,'r-x'+(i+1));
       body+=renderResponseCard(persona,model,txt);
       contributors.push(`${persona} · ${model}`);
     }
@@ -4850,7 +4953,7 @@ function renderSparring(){
   // Ollama Sparring rating fire
   const ollamaSpar=v('ollama-sparring-resp');
   if(ollamaSpar){
-    const oModel=resolveOllamaModel();
+    const oModel=resolveOllamaModel('ollama-sparring-resp');
     body+=renderResponseCard(oModel,'offline · Ollama',ollamaSpar);
     contributors.push(`${oModel} (offline)`);
   }
@@ -4858,7 +4961,7 @@ function renderSparring(){
   const hpQ=v('ollama-sparring-hp');
   const hpR=v('ollama-sparring-hp-resp');
   if(hpQ||hpR){
-    const oModel=resolveOllamaModel();
+    const oModel=resolveOllamaModel('ollama-sparring-hp-resp');
     body+=`<div class="cw-resp"><div class="cw-resp-head"><div class="cw-resp-attr"><span class="cw-persona">Sparring HP follow-up</span> <span class="cw-model-sep">·</span> <span class="cw-model">${pEsc(oModel)} (offline)</span></div></div>`;
     if(hpQ)body+=`<div class="cw-zone-block"><span class="cw-prompt-label">Operator question</span><pre class="cw-prose-inline">${pEsc(hpQ)}</pre></div>`;
     if(hpR)body+=`<div class="cw-zone-block"><span class="cw-prompt-label">${pEsc(oModel)} response</span><pre class="cw-prose-inline">${pEsc(hpR)}</pre></div>`;
@@ -4886,7 +4989,8 @@ function renderHumanProcessing(){
 // Returns battleContributors array for Provenance lineup.
 function renderBattle(){
   const contributors=[];
-  let body='',anyManualPaste=false,anyOllamaFired=false;
+  let body='',anyManualPaste=false;
+  const offline=[];
   const zones=[
     {label:'FOCUS QUESTION (FQ)',m:'fq',o:'ollama-resp-fq'},
     {label:'SYNTHESIS FOCUS QUESTION (SFQ)',m:'sfq',o:'ollama-resp-sfq'},
@@ -4905,8 +5009,8 @@ function renderBattle(){
       body+=`<div class="cw-zone-block"><span class="cw-prompt-label">Crew (manual paste)</span><pre class="cw-prose-inline">${pEsc(manual)}</pre></div>`;
     }
     if(ollamaResp){
-      anyOllamaFired=true;
-      const oModel=resolveOllamaModel();
+      const oModel=resolveOllamaModel(o);
+      if(!offline.includes(oModel))offline.push(oModel);
       body+=`<div class="cw-zone-block"><span class="cw-prompt-label">${pEsc(oModel)} (offline)</span><pre class="cw-prose-inline">${pEsc(ollamaResp)}</pre></div>`;
     }
     body+=`</div>`;
@@ -4919,16 +5023,16 @@ function renderBattle(){
   ].map(b=>({...b,txt:v(b.field)}));
   if(bufs.some(b=>b.txt)){
     body+=`<div class="cw-zone"><h3 class="cw-zone-head">GROQ CREW — LATEST BATTLE FIRE</h3><p class="cw-section-sub cw-warn">Buffer holds the most recent Battle fire only — not tied to a specific zone above.</p>`;
-    bufs.forEach(({slot,txt})=>{
+    bufs.forEach(({slot,field,txt})=>{
       if(!txt)return;
-      const{persona,model}=resolveGroqSlot(slot);
+      const{persona,model}=resolveGroqSlot(slot,field);
       body+=`<div class="cw-zone-block"><span class="cw-prompt-label">${pEsc(persona)} · ${pEsc(model)}</span><pre class="cw-prose-inline">${pEsc(txt)}</pre></div>`;
       contributors.push(`${persona} · ${model} (latest Battle fire)`);
     });
     body+=`</div>`;
   }
   if(anyManualPaste)contributors.unshift('Crew (manual paste — external)');
-  if(anyOllamaFired)contributors.push(`${resolveOllamaModel()} (offline)`);
+  offline.forEach(name=>contributors.push(`${name} (offline)`));
   if(!body)return{render:false};
   return{render:true,tocTitle:'BATTLE',battleContributors:contributors,
     html:`<div class="cw-section cw-content"><h2 class="cw-section-head">§ 7 — BATTLE</h2><p class="cw-section-sub">Battle stage prompts and responses. Only zones with content shown.</p>${body}</div>`};
@@ -4970,7 +5074,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.17']
+    ['App','Combat Writing v41.18']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5217,14 +5321,14 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
     // Groq slots A/B/C
     ['a','b','c'].forEach((slot,i)=>{
       const txt=v('r-x'+(i+1));
-      if(txt){const{persona,model}=resolveGroqSlot(slot);out+=ptCard(persona,model,txt);}
+      if(txt){const{persona,model}=resolveGroqSlot(slot,'r-x'+(i+1));out+=ptCard(persona,model,txt);}
     });
     // Ollama Sparring
-    if(v('ollama-sparring-resp')){out+=ptCard(resolveOllamaModel(),'offline · Ollama',v('ollama-sparring-resp'));}
+    if(v('ollama-sparring-resp')){out+=ptCard(resolveOllamaModel('ollama-sparring-resp'),'offline · Ollama',v('ollama-sparring-resp'));}
     // Ollama Sparring HP follow-up
     const hpQ=v('ollama-sparring-hp'),hpR=v('ollama-sparring-hp-resp');
     if(hpQ||hpR){
-      const oModel=resolveOllamaModel();
+      const oModel=resolveOllamaModel('ollama-sparring-hp-resp');
       out+=`\nSPARRING HP FOLLOW-UP · ${oModel} (offline)\n`;
       if(hpQ)out+=`\nOperator question:\n${hpQ}\n`;
       if(hpR)out+=`\n${oModel} response:\n${hpR}\n`;
@@ -5249,7 +5353,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
       out+=`\n\n${label}\n`;
       if(manual)out+=`\nCrew (manual paste):\n${manual}\n`;
       if(ollamaResp){
-        const oModel=resolveOllamaModel();
+        const oModel=resolveOllamaModel(o);
         out+=`\n${oModel} (offline):\n${ollamaResp}\n`;
       }
     });
@@ -5257,9 +5361,9 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
     const bufs=[['a','battle-groq-x1'],['b','battle-groq-x2'],['c','battle-groq-x3']].map(([slot,f])=>({slot,f,txt:v(f)}));
     if(bufs.some(b=>b.txt)){
       out+=`\n\nGROQ CREW — LATEST BATTLE FIRE\nBuffer holds the most recent Battle fire only — not tied to a specific zone above.\n`;
-      bufs.forEach(({slot,txt})=>{
+      bufs.forEach(({slot,f,txt})=>{
         if(!txt)return;
-        const{persona,model}=resolveGroqSlot(slot);
+        const{persona,model}=resolveGroqSlot(slot,f);
         out+=`\n${persona} · ${model}:\n${txt}\n`;
       });
     }
@@ -5285,7 +5389,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.17\n`;
+  out+=`App:               Combat Writing v41.18\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
@@ -5680,6 +5784,13 @@ function resolveAllSlots(){
   return out;
 }
 
+// v41.18: the body of an answer, or null when it is not JSON. A connection cut
+// while it comes in is an error like any other.
+async function groqAnswer(resp){
+  try { return await resp.json(); }
+  catch(e){ if(e && e.name==='SyntaxError') return null; throw e; }
+}
+
 // The chat-completion payload from one registry row. A null reasoning field
 // is omitted, never sent as null.
 function groqRequestBody(model, mc, messages, maxTokens, temperature){
@@ -5771,9 +5882,9 @@ async function groqRunMoved(run, model, mc){
     return !ended;
   };
   var healed=wanted() ? await healGroqSlot(run.slot, run.key, model, wanted) : '';
-  if(ended || (healed && !wanted())){ endModelRun(run,''); return false; }
+  if(ended || (healed && !wanted())){ failModelRun(run,'cancelled.'); return false; }
   run.notice=groqDeadSlotMessage(run.slot, mc, healed);
-  if(!healed) endModelRun(run,run.notice);
+  if(!healed) failModelRun(run,run.notice);
   return !!healed;
 }
 
@@ -6042,20 +6153,23 @@ function makeGroqNote(stage, reply, draft){
 }
 
 // One note as one line of the block.
-function groqNoteLine(note){
+// model is the one the round goes to: a note of another model says whose it is.
+function groqNoteLine(note, model){
   return '- [' + (GROQ_STAGE_LABELS[note.stage] || note.stage) + ' | ' +
          (note.draft ? 'read draft version ' + note.draft : 'read no draft') +
-         (note.rating ? ' | rating ' + note.rating : '') + '] ' + note.points;
+         (note.rating ? ' | rating ' + note.rating : '') +
+         (note.model && model && note.model !== model ? ' | read by ' + getModelLabel(note.model) + ', not by you' : '') + '] ' + note.points;
 }
 
 // The labeled block: a plain label, then one line per note, oldest first.
 // draft is the version this round reads, or null when it is sent no draft.
-function groqMemoryBlock(notes, draft){
+function groqMemoryBlock(notes, draft, model){
+  var mixed = notes.some(function(n){ return n.model && model && n.model !== model; });
   return 'CREW MEMORY: THIS SLOT\'S EARLIER READS\n' +
-         'The lines below are the app\'s notes on your own earlier rounds in this session, oldest first. Each line names the draft version that round read, then gives the opening of your reply to it, not the whole reply. ' +
+         'The lines below are the app\'s notes on ' + (mixed ? 'this slot\'s' : 'your own') + ' earlier rounds in this session, oldest first. Each line names the draft version that round read, then gives the opening of ' + (mixed ? 'the' : 'your') + ' reply to it, not the whole reply. ' +
          (draft ? 'This round reads draft version ' + draft + '.' : 'This round is sent no draft.') +
          ' A note is about the version its line names, which may not be the text in front of you now.\n' +
-         notes.map(groqNoteLine).join('\n');
+         notes.map(function(n){ return groqNoteLine(n, model); }).join('\n');
 }
 
 // v41.16 — Marks every note in a state that came from a file. -> the state.
@@ -6122,7 +6236,7 @@ function planGroqMemory(slot, systemPrompt, userMsg, stage, draft, notes){
   var ownSent = 0;
   for(var k = notes.length; k >= 1 && availableTokens > 0; k--){
     var run = notes.slice(notes.length - k), mine = own(run), theirs = run.filter(function(n){ return n.imported; });
-    var block = mine.length ? groqMemoryBlock(mine, draft) : '', quoted = theirs.length ? groqQuotedNotes(theirs) : '';
+    var block = mine.length ? groqMemoryBlock(mine, draft, getSlotModel(slot)) : '', quoted = theirs.length ? groqQuotedNotes(theirs) : '';
     if(estimateTokens(block) + estimateTokens(quoted) <= availableTokens){
       plan.added = block; plan.quoted = quoted; plan.sent = k; ownSent = mine.length; break;
     }
@@ -6160,7 +6274,7 @@ function groqMemoryNow(slot, draftText){
 // The text of a MEMORY SENT fold for one plan: its summary line and its body.
 // When notes went out the body is plan.added and plan.quoted, character for
 // character.
-function groqMemorySentText(plan){
+function groqMemorySentText(plan, landed){
   var went = [plan.added, plan.quoted].filter(Boolean).join('\n\n');
   var label = GROQ_STAGE_LABELS[plan.stage] || plan.stage || 'This round';
   if(plan.kind === 'sent') return { summary:'MEMORY SENT: ' + plan.sent + (plan.sent === 1 ? ' NOTE' : ' NOTES'), body:went };
@@ -6172,18 +6286,19 @@ function groqMemorySentText(plan){
   if(plan.kind === 'empty') return { summary:'MEMORY SENT: NONE',
     body:'No memory was sent: this slot had no stored notes when this round (' + label + ') went out.' };
   return { summary:'MEMORY SENT: NONE',
-    body:'No memory was sent. ' + label + ' is a fresh read: it carries no notes from earlier rounds. Its own note was stored.' };
+    body:'No memory was sent. ' + label + ' is a fresh read: it carries no notes from earlier rounds.' + (landed ? ' Its own note was stored.' : '') };
 }
 
+// v41.18: filled when the round goes out, and again when its reply lands.
 // Fill the fold beside the slot's answer, in the stage the round came from,
 // and leave it closed. plan is what that round carried (the .memory of the
 // messages it sent). Slot C has no fold (benched and hidden since v32.3).
-function showGroqMemorySent(slot, plan){
+function showGroqMemorySent(slot, plan, landed){
   if(!plan) return;
   var where = /^battle-/.test(plan.stage || '') ? 'battle-' : '';
   var fold = g('mem-fold-' + where + slot), sum = g('mem-fold-sum-' + where + slot), box = g('mem-sent-' + where + slot);
   if(!fold || !sum || !box) return;
-  var text = groqMemorySentText(plan);
+  var text = groqMemorySentText(plan, landed);
   sum.textContent = text.summary;
   box.textContent = text.body;
   fold.open = false;
@@ -6212,14 +6327,17 @@ function resetGroqMemoryFolds(){
 // of its messages). The fold is filled first, so it reports a round fired
 // with SESSION MEMORY off too. With memory off nothing is recorded and no
 // draft number is taken.
-function appendGroqMemory(slot, reply, stage, draftText, sent){
-  showGroqMemorySent(slot, sent);
+// v41.18 — model is the id of the model that gave the reply; the note keeps it.
+function appendGroqMemory(slot, reply, stage, draftText, sent, model){
+  showGroqMemorySent(slot, sent, true);
   if(!groqMemoryEnabled) return;
   if(!groqMemory[slot]) groqMemory[slot] = [];
   if(!groqDrafts[slot]) groqDrafts[slot] = [];
   var draft = groqDraftVersion(slot, draftText);
   if(draft && draft > groqDrafts[slot].length) groqDrafts[slot].push(groqDraftHash(draftText));
-  groqMemory[slot].push(makeGroqNote(stage, reply, draft));
+  var note = makeGroqNote(stage, reply, draft);
+  if(model) note.model = model;
+  groqMemory[slot].push(note);
   while(groqMemory[slot].length > GROQ_MEM_MAX_TURNS){
     groqMemory[slot].shift();
   }
@@ -6247,6 +6365,7 @@ function sanitizeGroqNotes(list){
       draft: n.draft,
       ts: (typeof n.ts === 'number') ? n.ts : 0
     };
+    if(typeof n.model === 'string' && n.model && n.model.length <= 200) note.model = n.model;
     if(n.imported) note.imported = true;
     out.push(note);
   });
@@ -6273,6 +6392,7 @@ function loadGroqMemoryFromState(state){
   groqMemory.b = sanitizeGroqNotes(st.__groqMemoryB);
   groqDrafts.a = sanitizeGroqDrafts(st.__groqDraftsA, groqMemory.a);
   groqDrafts.b = sanitizeGroqDrafts(st.__groqDraftsB, groqMemory.b);
+  loadReplyRecords(state);
   resetGroqMemoryFolds();
 }
 
@@ -6572,8 +6692,8 @@ async function fireGroq(slot,first){
   var sm=first?first.asked.sm:g('sm').value.trim();
   var ctx=first?first.asked.ctx:g('context').value.trim();
   var outEl=g(cfg.outputField);
-  if(!model){endModelRun(first);if(outEl)outEl.value=groqNoVoiceMessage(slot);return;}
-  if(!sm&&!ctx){if(outEl)outEl.value='Add Source Material and Context Brief before running Groq';return;}
+  if(!model){failModelRun(first);showReplyNote(cfg.outputField,groqNoVoiceMessage(slot));return;}
+  if(!sm&&!ctx){showReplyNote(cfg.outputField,'Add Source Material and Context Brief before running Groq');return;}
   // v41.12 — The round's tag and the draft it reads, taken before any trim:
   // the rating round reads the Source Material; the context acknowledgment
   // reads no draft. Both are fresh reads and send no notes.
@@ -6586,7 +6706,7 @@ async function fireGroq(slot,first){
   var wasTruncated=trunc.wasTruncated;
   var fireBtn=g('groq-fire-'+slot), abortBtn=g('groq-abort-'+slot);
   var run=first||openModelRun(slot,outEl,fireBtn,abortBtn);
-  run.key=key; run.asked=asked;
+  run.key=key; run.asked=asked; run.stage=stage; run.model=model; run.reader=selfName;
   if(fireBtn){fireBtn.disabled=true;fireBtn.innerHTML='<span class="spin">\u27f3</span>';}
   if(abortBtn)abortBtn.style.display='inline-flex';
   showModelWaiting(run,'Groq thinking\u2026');
@@ -6602,27 +6722,30 @@ async function fireGroq(slot,first){
   // v41.2 — Pre-413 budget gate. Two-constraint budgeting returns 0 when the
   // payload cannot leave room for a reply; firing anyway just buys a 413.
   var budgetErr=groqBudgetError(slot,systemPrompt,prompt,stage,asked.memory.notes);
-  if(budgetErr){endModelRun(run,budgetErr);onFC();return;}
+  if(budgetErr){failModelRun(run,budgetErr);return;}
   try{
     var messages=buildGroqMessages(slot,systemPrompt,prompt,stage,draftText,asked.memory);
+    showGroqMemorySent(slot,messages.memory);
     var resp=await fetch('https://api.groq.com/openai/v1/chat/completions',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
       body:groqRequestBody(model,mc,messages,getMaxTokens(slot,systemPrompt,prompt,stage,asked.memory.notes),0.3),
       signal:run.stop.signal
     });
-    var data=await resp.json();
+    var data=await groqAnswer(resp);
     // v41.8: a 404 means the id left the catalog. Re-read, re-resolve, say so
     // in the field, and fire once more on the slot's new id if there is one.
     if(resp.status===404&&!first){if(await groqRunMoved(run,model,mc))return fireGroq(slot,run);return;}
-    if(resp.status===401){endModelRun(run,'Invalid API key \u2014 check your Groq console');return;}
-    if(resp.status===429){endModelRun(run,'Groq rate limit reached \u2014 wait a moment and retry');return;}
-    if(resp.status!==200){var errMsg=data&&data.error&&data.error.message?data.error.message:JSON.stringify(data||{});var diag=resp.status===413?'\n\n\u26a0 413 = payload too large for this model OR TPM rolling window full. Try: trim FD/SM/C, wait 60s for the window to clear, or fire the other slot: each model budgets against its own registry row, and the slot label names what runs.':'';endModelRun(run,'Groq Error '+resp.status+':\n'+errMsg+diag);return;}
-    var result=data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:'No response received.';
+    if(resp.status===401){failModelRun(run,'Invalid API key \u2014 check your Groq console');return;}
+    if(resp.status===429){failModelRun(run,'Groq rate limit reached \u2014 wait a moment and retry');return;}
+    if(resp.status!==200){var errMsg=data&&data.error&&data.error.message?data.error.message:JSON.stringify(data||{});var diag=resp.status===413?'\n\n\u26a0 413 = payload too large for this model OR TPM rolling window full. Try: trim FD/SM/C, wait 60s for the window to clear, or fire the other slot: each model budgets against its own registry row, and the slot label names what runs.':'';failModelRun(run,'Groq Error '+resp.status+':\n'+errMsg+diag);return;}
+    if(!data){failModelRun(run,'The answer could not be read. Retry in a moment.');return;}
+    var result=data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:null;
+    if(typeof result!=='string'){failModelRun(run,'No response received.');return;}
     // v41.2: reasoning_format 'hidden' (per-model, from the registry) keeps the
     // reasoning channel out of message.content. There is no chain to strip.
     result=result.trim();
-    if(!result)result='(Empty response from '+selfName+'. Retry, or rephrase the prompt.)';
+    if(!result){failModelRun(run,'Empty response from '+selfName+'. Retry, or rephrase the prompt.');return;}
     // v41.12 — The note is cut from the model's reply, before the app's own
     // banners are put in front of it.
     var reply=result;
@@ -6631,14 +6754,14 @@ async function fireGroq(slot,first){
       result='\u26a0 Source Material + Context Brief truncated to fit Slot '+slot.toUpperCase()+' ('+selfName+') token limit. Partial context analyzed.\n\n'+result;
     }
     if(run.notice) result=run.notice+'\n\n'+result;
-    if(!endModelRun(run,result))return;
+    if(!landModelRun(run,result,groqMemoryEnabled?groqDraftVersion(slot,draftText):null))return;
     onFC();
     // v37.2 stored a placeholder prompt beside the reply so that no turn
     // carried SM/CTX. v41.12: a note carries no prompt at all, only the
     // opening of the reply and the version of the draft it read.
-    appendGroqMemory(slot, reply, stage, draftText, messages.memory);
+    appendGroqMemory(slot, reply, stage, draftText, messages.memory, model);
   }catch(err){
-    endModelRun(run,err.name==='AbortError'?'':'Connection failed \u2014 check internet and retry');
+    failModelRun(run,err.name==='AbortError'?'cancelled.':'Connection failed \u2014 check internet and retry');
   }
 }
 
@@ -6683,7 +6806,7 @@ async function fireGroqCustom(slot,customPrompt,sm,ctx,impressionsOnly,first){
   var mc=getModelConfig(model);
   var selfName=mc.label;
   var outEl=g(cfg.outputField);
-  if(!model){endModelRun(first);if(outEl)outEl.value=groqNoVoiceMessage(slot);return;}
+  if(!model){failModelRun(first);showReplyNote(cfg.outputField,groqNoVoiceMessage(slot));return;}
   var fireBtn=g('groq-fire-'+slot), abortBtn=g('groq-abort-'+slot);
   var run=first||openModelRun(slot,outEl,fireBtn,abortBtn);
   if(fireBtn){fireBtn.disabled=true;fireBtn.innerHTML='<span class="spin">⟳</span>';}
@@ -6695,7 +6818,7 @@ async function fireGroqCustom(slot,customPrompt,sm,ctx,impressionsOnly,first){
   var stage=impressionsOnly?'sparring-hp-imp':'sparring-hp';
   var draftText=sm||'';
   var asked=first?first.asked:{sm:sm,ctx:ctx,memory:groqMemoryNow(slot,draftText)};
-  run.key=key; run.asked=asked;
+  run.key=key; run.asked=asked; run.stage=stage; run.model=model; run.reader=selfName;
   // v34.4 — Pre-trim SM + Context to per-model char budget before fullPrompt build.
   // Replaces the old flat 8K-char truncation, which was model-agnostic and
   // blew Qwen3's 6K ceiling on long Context Briefs.
@@ -6714,23 +6837,27 @@ async function fireGroqCustom(slot,customPrompt,sm,ctx,impressionsOnly,first){
   // v41.2 — Pre-413 budget gate. Two-constraint budgeting returns 0 when the
   // payload cannot leave room for a reply; firing anyway just buys a 413.
   var budgetErr=groqBudgetError(slot,systemPrompt,fullPrompt,stage,asked.memory.notes);
-  if(budgetErr){endModelRun(run,budgetErr);onFC();return;}
+  if(budgetErr){failModelRun(run,budgetErr);return;}
   try{
     var messages=buildGroqMessages(slot,systemPrompt,fullPrompt,stage,draftText,asked.memory);
+    showGroqMemorySent(slot,messages.memory);
     var resp=await fetch('https://api.groq.com/openai/v1/chat/completions',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
       body:groqRequestBody(model,mc,messages,getMaxTokens(slot,systemPrompt,fullPrompt,stage,asked.memory.notes),0.3),
       signal:run.stop.signal
     });
-    var data=await resp.json();
+    var data=await groqAnswer(resp);
     // v41.8: 404 = the id left the catalog; re-read, re-resolve, say so, retry once.
     if(resp.status===404&&!first){if(await groqRunMoved(run,model,mc))return fireGroqCustom(slot,customPrompt,asked.sm,asked.ctx,impressionsOnly,run);return;}
-    if(resp.status===401){endModelRun(run,'Invalid API key — check your Groq console');return;}
-    if(resp.status===429){endModelRun(run,'Groq rate limit reached — wait a moment and retry');return;}
-    if(resp.status!==200){var errMsg=data&&data.error&&data.error.message?data.error.message:JSON.stringify(data||{});var diag=resp.status===413?'\n\n\u26a0 413 = payload too large for this model OR TPM rolling window full. Try: trim FD/SM/C, wait 60s for the window to clear, or fire the other slot: each model budgets against its own registry row, and the slot label names what runs.':'';endModelRun(run,'Groq Error '+resp.status+':\n'+errMsg+diag);return;}
-    var result=data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:'No response.';
+    if(resp.status===401){failModelRun(run,'Invalid API key — check your Groq console');return;}
+    if(resp.status===429){failModelRun(run,'Groq rate limit reached — wait a moment and retry');return;}
+    if(resp.status!==200){var errMsg=data&&data.error&&data.error.message?data.error.message:JSON.stringify(data||{});var diag=resp.status===413?'\n\n\u26a0 413 = payload too large for this model OR TPM rolling window full. Try: trim FD/SM/C, wait 60s for the window to clear, or fire the other slot: each model budgets against its own registry row, and the slot label names what runs.':'';failModelRun(run,'Groq Error '+resp.status+':\n'+errMsg+diag);return;}
+    if(!data){failModelRun(run,'The answer could not be read. Retry in a moment.');return;}
+    var result=data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:null;
+    if(typeof result!=='string'){failModelRun(run,'No response received.');return;}
     result=result.trim();
+    if(!result){failModelRun(run,'Empty response from '+selfName+'. Retry, or rephrase the prompt.');return;}
     // v41.12 — The note is cut from the model's reply, before the app's own banners.
     var reply=result;
     // v34.4 — If Sparring context was pre-truncated, prepend warning banner.
@@ -6738,14 +6865,14 @@ async function fireGroqCustom(slot,customPrompt,sm,ctx,impressionsOnly,first){
       result='\u26a0 Source Material + Context Brief truncated to fit Slot '+slot.toUpperCase()+' ('+selfName+') token limit. Partial context analyzed.\n\n'+result;
     }
     if(run.notice) result=run.notice+'\n\n'+result;
-    if(!endModelRun(run,result))return;
+    if(!landModelRun(run,result,groqMemoryEnabled?groqDraftVersion(slot,draftText):null))return;
     onFC();
     // v37.2 stored the typed prompt with the SESSION CONTEXT block cut off it.
     // v41.12: a note carries no prompt, only the opening of the reply and the
     // version of the draft it read.
-    appendGroqMemory(slot, reply, stage, draftText, messages.memory);
+    appendGroqMemory(slot, reply, stage, draftText, messages.memory, model);
   }catch(err){
-    endModelRun(run,err.name==='AbortError'?'':'Connection failed — check internet and retry');
+    failModelRun(run,err.name==='AbortError'?'cancelled.':'Connection failed — check internet and retry');
   }
 }
 
@@ -6776,7 +6903,7 @@ async function fireGroqBattle(slot,fieldId,first){
   var model=getSlotModel(slot);
   var mc=getModelConfig(model);
   var selfName=mc.label;
-  if(!model){endModelRun(first);var noneEl=g(cfg.outputField);if(noneEl)noneEl.value=groqNoVoiceMessage(slot);return;}
+  if(!model){failModelRun(first);showReplyNote(cfg.outputField,groqNoVoiceMessage(slot));return;}
   var isFormat=(fieldId==='snratio'||fieldId==='redflag');
   if(isFormat&&!fd){alert('Final Draft is empty. Add your final draft to Battle first.');return;}
   var fieldContent=first?first.asked.text:(v(fieldId)||'');
@@ -6796,12 +6923,13 @@ async function fireGroqBattle(slot,fieldId,first){
   var asked=first?first.asked:{fd:fd,withFd:withFd,text:fieldContent,memory:groqMemoryNow(slot,draftText)};
   if(fd && fd.length > fdBudget){
     fd = fd.slice(0, fdBudget) + '\n[...truncated — see notice above response]';
-    wasTruncated = true;
+    // v41.18 — said only of a draft that went out.
+    wasTruncated = isFormat||withFd;
   }
   var fireBtn=g('gbb-'+slot+'-'+fieldId);
   var outEl=g(cfg.outputField);
   var run=first||openModelRun(slot,outEl,fireBtn);
-  run.key=key; run.asked=asked;
+  run.key=key; run.asked=asked; run.stage=stage; run.model=model; run.reader=selfName;
   if(fireBtn){fireBtn.disabled=true;fireBtn.innerHTML='<span class="spin">\u27f3</span>';}
   showModelWaiting(run,'Groq thinking\u2026');
   var systemPrompt,userMsg;
@@ -6838,24 +6966,27 @@ async function fireGroqBattle(slot,fieldId,first){
   // v41.2 — Pre-413 budget gate. Two-constraint budgeting returns 0 when the
   // payload cannot leave room for a reply; firing anyway just buys a 413.
   var budgetErr=groqBudgetError(slot,systemPrompt,userMsg,stage,asked.memory.notes);
-  if(budgetErr){endModelRun(run,budgetErr);onFC();return;}
+  if(budgetErr){failModelRun(run,budgetErr);return;}
   try{
     var messages=buildGroqMessages(slot,systemPrompt,userMsg,stage,draftText,asked.memory);
+    showGroqMemorySent(slot,messages.memory);
     var resp=await fetch('https://api.groq.com/openai/v1/chat/completions',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
       body:groqRequestBody(model,mc,messages,getMaxTokens(slot,systemPrompt,userMsg,stage,asked.memory.notes),temp),
       signal:run.stop.signal
     });
+    var data=await groqAnswer(resp);
     // v41.8: 404 = the id left the catalog; re-read, re-resolve, say so, retry once.
     if(resp.status===404&&!first){if(await groqRunMoved(run,model,mc))return fireGroqBattle(slot,fieldId,run);return;}
-    if(resp.status===401){endModelRun(run,'Invalid API key \u2014 check your Groq console');return;}
-    if(resp.status===429){endModelRun(run,'Groq rate limit reached \u2014 wait a moment and retry');return;}
-    if(resp.status!==200){var errJson={};try{errJson=await resp.json();}catch(e){}var errMsg=errJson&&errJson.error&&errJson.error.message?errJson.error.message:JSON.stringify(errJson);endModelRun(run,'Groq Error '+resp.status+':\n'+errMsg);return;}
-    var data=await resp.json();
-    var result=data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:'No response received.';
+    if(resp.status===401){failModelRun(run,'Invalid API key \u2014 check your Groq console');return;}
+    if(resp.status===429){failModelRun(run,'Groq rate limit reached \u2014 wait a moment and retry');return;}
+    if(resp.status!==200){var errMsg=data&&data.error&&data.error.message?data.error.message:JSON.stringify(data||{});failModelRun(run,'Groq Error '+resp.status+':\n'+errMsg);return;}
+    if(!data){failModelRun(run,'The answer could not be read. Retry in a moment.');return;}
+    var result=data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:null;
+    if(typeof result!=='string'){failModelRun(run,'No response received.');return;}
     result=result.trim();
-    if(!result)result='(Empty response from '+selfName+'. Retry, or rephrase the prompt.)';
+    if(!result){failModelRun(run,'Empty response from '+selfName+'. Retry, or rephrase the prompt.');return;}
     // v41.12 — The note is cut from the model's reply, before the app's own banners.
     var reply=result;
     // v34.3 — If FD was pre-truncated to fit the model's per-request ceiling,
@@ -6864,14 +6995,14 @@ async function fireGroqBattle(slot,fieldId,first){
       result='\u26a0 Final Draft truncated to fit Slot '+slot.toUpperCase()+' ('+selfName+') token limit. Partial document analyzed.\n\n'+result;
     }
     if(run.notice) result=run.notice+'\n\n'+result;
-    if(!endModelRun(run,result))return;
+    if(!landModelRun(run,result,groqMemoryEnabled?groqDraftVersion(slot,draftText):null))return;
     onFC();
     // v34.1 stored the prompt with the Final Draft cut out of it. v41.12: a
     // note carries no prompt and no draft text, only the opening of the reply
     // and the version number of the draft it read.
-    appendGroqMemory(slot, reply, stage, draftText, messages.memory);
+    appendGroqMemory(slot, reply, stage, draftText, messages.memory, model);
   }catch(err){
-    endModelRun(run,err.name==='AbortError'?'':'Connection failed \u2014 check internet and retry');
+    failModelRun(run,err.name==='AbortError'?'cancelled.':'Connection failed \u2014 check internet and retry');
   }
 }
 

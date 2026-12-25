@@ -69,7 +69,7 @@ function elements(dress){
   return function el(id){
     if(!els[id]){
       var set={};
-      els[id]={value:'',textContent:'',innerHTML:'',disabled:false,checked:false,open:true,style:{},className:'',
+      els[id]={id:id,value:'',textContent:'',innerHTML:'',disabled:false,checked:false,open:true,style:{},className:'',
         classList:{add:function(c){set[c]=true;},remove:function(c){delete set[c];},
                    toggle:function(c,on){if(on===undefined)on=!set[c];if(on)set[c]=true;else delete set[c];return !!on;},
                    contains:function(c){return !!set[c];}}};
@@ -107,7 +107,8 @@ function run(page,code){
 //   tab.app[name]    each page function named in names
 //   tab.read(code)   the value of an expression inside the page's script
 //   tab.el(id)       an element; an id the markup does not have gives null to the page
-//   tab.requests     each fetch, held open: {url,opts,open,answer(status,data),fail(error)}
+//   tab.requests     each fetch, held open: {url,opts,open,answer(status,data),garble(status),fail(error)}
+//   tab.copied       the last text the page put on the clipboard
 //   tab.advance(ms)  moves the clock; a timer runs only then
 //   tab.fire(type)   runs the window and document listeners of that type
 // tab.deaf=true makes fetch ignore an abort, as when the answer is already in.
@@ -125,8 +126,15 @@ function whole(html,store,names,session){
     if(id&&value)values[id[1]]=value[1];
     return m;
   });
+  var areas={};
+  html.replace(/<textarea\b[^>]*\bid="([^"]+)"/g,function(m,id){areas[id]=true;return m;});
   function dress(e,id){
     e.kids=[]; e.open=false;
+    // A text box keeps one kind of line end, as in a browser.
+    if(areas[id]){
+      var held='';
+      Object.defineProperty(e,'value',{get:function(){return held;},set:function(x){held=String(x).replace(/\r\n?/g,'\n');}});
+    }
     if(texts[id])e.textContent=texts[id];
     if(values[id])e.value=values[id];
     var inner='';
@@ -182,13 +190,18 @@ function whole(html,store,names,session){
     document:document,
     localStorage:held,
     sessionStorage:tab.session==='blocked'?{getItem:refused,setItem:refused,removeItem:refused}:storage(tab.session),
-    navigator:{userAgent:'fixture (desktop)',clipboard:{writeText:function(){return Promise.resolve();}}},
+    navigator:{userAgent:'fixture (desktop)',clipboard:{writeText:function(t){tab.copied=t;return Promise.resolve();}}},
     fetch:function(url,opts){
       return new Promise(function(done,fail){
         var r={url:String(url),opts:opts||{},open:true};
         r.answer=function(status,data){
           r.open=false;
           done({status:status,ok:status>=200&&status<300,json:function(){return Promise.resolve(data);},text:function(){return Promise.resolve(JSON.stringify(data));}});
+        };
+        // An answer whose body is not JSON.
+        r.garble=function(status){
+          r.open=false;
+          done({status:status,ok:status>=200&&status<300,json:function(){return Promise.reject(new SyntaxError('fixture: not JSON'));},text:function(){return Promise.resolve('<html>fixture</html>');}});
         };
         r.fail=function(e){r.open=false;fail(e);};
         var signal=r.opts.signal;
