@@ -1,0 +1,155 @@
+// offline_local_check.js: offline means on this computer.
+//
+// Runs the REAL <script> of index.html, whole and unedited, on the stand-in
+// page of tests/page_lift.js (lift.whole). Ollama, its models and the voices
+// are invented. No network, no browser.
+//
+// What it pins:
+//   1. The model. Dolphin3 is used when it is installed, else a model that
+//      runs on this computer. A model that Ollama marks as remote
+//      (remote_host, remote_model, or a cloud name) is never used: with only
+//      those installed the page says so and sends nothing.
+//   2. The name. The page and the prompt name the model that runs, and only
+//      Dolphin3 is called Dolphin3.
+//   3. Reading aloud, offline: a voice marked as local comes first. With none,
+//      the page asks before another voice reads, and no answer means no sound.
+//      Online nothing changes.
+//
+// What it does not pin: a real Ollama, a real browser's voices, and whether a
+// voice marked as local really is.
+//
+// Run from the repo root:   node tests/offline_local_check.js
+// Optional first argument: a path to a different index.html to measure.
+// Exit 0 on pass; exit 1 on any failure.
+
+var fs=require('fs'), path=require('path');
+var lift=require('./page_lift');
+var htmlPath=process.argv[2]||path.join(__dirname,'..','index.html');
+var html=fs.readFileSync(htmlPath,'utf8');
+
+var failures=[], finished=false;
+process.on('exit',function(code){
+  if(!finished&&code===0){console.log('offline_local_check: FAIL (stopped before the verdict)');process.exitCode=1;}
+});
+function fail(label,why){console.log('FAIL '+label+': '+why);failures.push(label);}
+function expect(label,got,want){
+  var ok=JSON.stringify(got)===JSON.stringify(want);
+  console.log((ok?'PASS ':'FAIL ')+label+': got '+JSON.stringify(got)+(ok?'':', want '+JSON.stringify(want)));
+  if(!ok)failures.push(label);
+}
+async function group(label,fn){
+  try{await fn();}catch(e){fail(label,'stopped: '+String(e&&e.message||e));}
+}
+process.on('unhandledRejection',function(e){fail('a promise the page left unhandled',String(e&&e.message||e));});
+
+var NAMES=['fireSparring','fireSparringHP','fireBattle','toggleOllamaMode','tts','ttsOverlay','openFieldOverlay'];
+function local(name,more){return Object.assign({name:name,model:name,size:4000000000,digest:'x'},more);}
+var DOLPHIN=local('dolphin3:latest'), LLAMA=local('llama3.2:3b'), GEMMA=local('gemma3:4b');
+var REMOTE=local('invented-big:480b',{remote_host:'https://ollama.example.com:443',remote_model:'invented-big:480b',size:380});
+var EMBED=local('invented-embed:latest',{capabilities:['embedding']});
+async function open(models){
+  var tab=lift.whole(html,{},NAMES);
+  tab.requests.forEach(function(r){r.answer(200,{models:models});}); await tab.settle();
+  tab.requests.length=0;
+  tab.app.toggleOllamaMode();
+  tab.el('sm').value='Invented draft.'; tab.el('final-draft').value='Invented final draft.';
+  tab.el('ollama-sparring-hp').value=tab.el('fq').value='Invented question?';
+  return tab;
+}
+// The next look at Ollama's list, four seconds later.
+async function lists(tab,models){
+  tab.advance(4000); tab.requests.filter(function(r){return /\/api\/tags$/.test(r.url)&&r.open;}).forEach(function(r){r.answer(200,{models:models});}); await tab.settle();
+}
+var FIRES=[['the rating','ollama-sparring-resp',function(t){return t.app.fireSparring();}],['the question','ollama-sparring-hp-resp',function(t){return t.app.fireSparringHP();}],
+  ['the Battle round','ollama-resp-fq',function(t){return t.app.fireBattle('fq');}],['the Red Flag round','ollama-resp-redflag',function(t){return t.app.fireBattle('redflag');}]];
+function chats(tab){return tab.requests.filter(function(r){return /\/api\/chat$/.test(r.url);});}
+async function used(models){var t=await open(models);t.app.fireSparring();await t.settle();var c=chats(t);return c.length?JSON.parse(c[0].opts.body).model:null;}
+
+(async function(){
+  // 1. The model.
+  for(const [name,models,want] of [
+    ['Dolphin3 first in the list',[DOLPHIN,LLAMA],'dolphin3:latest'],
+    ['Dolphin3 last in the list',[LLAMA,GEMMA,DOLPHIN],'dolphin3:latest'],
+    ['Dolphin3 behind a cloud model',[REMOTE,DOLPHIN],'dolphin3:latest'],
+    ['a tag of Dolphin3',[LLAMA,local('dolphin3:8b')],'dolphin3:8b'],
+    ['no Dolphin3',[LLAMA,GEMMA],'llama3.2:3b'],
+    ['a cloud model first',[REMOTE,GEMMA],'gemma3:4b'],
+    ['a model marked by remote_host alone',[local('a:1b',{remote_host:'https://ollama.example.com'}),GEMMA],'gemma3:4b'],
+    ['a model marked by remote_model alone',[local('a:1b',{remote_model:'b'}),GEMMA],'gemma3:4b'],
+    ['a cloud name with no mark',[local('invented:cloud'),local('invented:480b-cloud'),GEMMA],'gemma3:4b'],
+    ['a Dolphin3 that is a cloud model',[local('dolphin3:cloud'),GEMMA],'gemma3:4b'],
+    ['a model that cannot chat',[EMBED,GEMMA],'gemma3:4b'],
+    ['a name that only starts like Dolphin3',[GEMMA,local('dolphin3000:1b')],'gemma3:4b']
+  ])await group('1. '+name,async function(){expect('1. '+name+': the model used',await used(models),want);});
+  for(const [name,box,fire] of FIRES)await group('1. only cloud models, '+name,async function(){
+    var tab=await open([REMOTE,local('invented:cloud')]);
+    fire(tab); await tab.settle();
+    var note=tab.el('reply-note-'+box).textContent;
+    expect('1. only cloud models, '+name+': nothing is sent and the page says so',[chats(tab).length,/cloud/i.test(note),tab.el(box).value],[0,true,'']);
+  });
+  await group('1. no model at all',async function(){
+    var tab=await open([]); tab.app.fireSparring(); await tab.settle();
+    expect('1. no model at all: nothing is sent and the page says so',[chats(tab).length,/ollama pull dolphin3/.test(tab.el('reply-note-ollama-sparring-resp').textContent)],[0,true]);
+  });
+  await group('1. only a model that cannot chat',async function(){
+    var tab=await open([EMBED]); tab.app.fireSparring(); await tab.settle();
+    expect('1. only a model that cannot chat: nothing is sent, and no word of a cloud',[chats(tab).length,/cloud/i.test(tab.el('reply-note-ollama-sparring-resp').textContent)],[0,false]);
+  });
+  await group('1. the list changes',async function(){
+    var tab=await open([LLAMA]);
+    await lists(tab,[LLAMA,DOLPHIN]); tab.app.fireSparring(); await tab.settle();
+    expect('1. Dolphin3 installed later is used from then on',JSON.parse(chats(tab)[0].opts.body).model,'dolphin3:latest');
+    tab=await open([LLAMA]); await lists(tab,[GEMMA,LLAMA]); tab.app.fireSparring(); await tab.settle();
+    expect('1. a model in use stays when the list is in another order',JSON.parse(chats(tab)[0].opts.body).model,'llama3.2:3b');
+    tab=await open([LLAMA]); await lists(tab,[REMOTE]); tab.app.fireSparring(); await tab.settle();
+    expect('1. with the last local model gone nothing is sent',chats(tab).length,0);
+    await lists(tab,[REMOTE,GEMMA]); tab.app.fireSparring(); await tab.settle();
+    expect('1. and a local one installed again is used',JSON.parse(chats(tab)[0].opts.body).model,'gemma3:4b');
+  });
+
+  // 2. The name.
+  for(const [name,box,fire] of FIRES)await group('2. '+name,async function(){
+    var tab=await open([LLAMA]); fire(tab); await tab.settle();
+    var body=chats(tab)[0].opts.body, waiting=tab.el(box).value;
+    expect('2. '+name+' with another model: the prompt and the waiting line do not say Dolphin3',[/dolphin/i.test(body),/dolphin/i.test(waiting),/LLAMA3\.2:3B IS GENERATING/.test(waiting)],[false,false,true]);
+    chats(tab)[0].answer(404,{error:'invented: not found'}); await tab.settle();
+    expect('2. '+name+' with another model: nor does the line when it is not found',[/dolphin3 model not found/i.test(tab.el('reply-note-'+box).textContent),/llama3\.2:3b not found/.test(tab.el('reply-note-'+box).textContent),/ollama pull llama3\.2:3b/.test(tab.el('reply-note-'+box).textContent)],[false,true,true]);
+  });
+  await group('2. the names in the prompt',async function(){
+    var tab=await open([LLAMA]); tab.app.fireBattle('fq'); await tab.settle();
+    expect('2. the prompt tells the model its own name',/You are llama3\.2:3b\. This is your name/.test(JSON.parse(chats(tab)[0].opts.body).messages[0].content),true);
+    expect('2. the note at the switch to offline names it too',tab.el('ollama-cors-name').textContent,'llama3.2:3b');
+    tab=await open([DOLPHIN]); tab.app.fireBattle('fq'); tab.app.fireSparringHP(); await tab.settle();
+    var one=JSON.parse(chats(tab)[0].opts.body).messages, two=JSON.parse(chats(tab)[1].opts.body).messages;
+    expect('2. with Dolphin3 the prompts and the waiting line are what they were',[/You are Dolphin3\. This is your name/.test(one[0].content),/ACTIVE DIRECTIVE — DOLPHIN3 EXECUTION CONTRACT/.test(two[1].content),/DOLPHIN3 IS GENERATING/.test(tab.el('ollama-resp-fq').value),tab.el('ollama-cors-name').textContent],[true,true,true,'Dolphin3']);
+  });
+
+  // 3. Reading aloud.
+  var NEAR={name:'Invented Near',lang:'en-US',localService:true}, SAM={name:'Samantha',lang:'en-US',localService:true}, FAR={name:'Google US English',lang:'en-US',localService:false};
+  function speak(tab,how){
+    if(how==='the box'){tab.el('sm').value='Read this.';tab.app.tts('sm',tab.el('a button'));}
+    else {tab.app.openFieldOverlay('sm','x');tab.el('field-overlay-textarea').value='Read this.';tab.app.ttsOverlay(tab.el('overlay-tts-btn'));}
+    return tab.spoken.map(function(s){return s.voice;});
+  }
+  for(const how of ['the box','the expanded view'])await group('3. '+how,async function(){
+    var tab=await open([DOLPHIN]); tab.voices=[FAR,NEAR];
+    expect('3. '+how+', offline: a local voice reads, with no question',[speak(tab,how),tab.asked.length],[['Invented Near'],0]);
+    tab=await open([DOLPHIN]); tab.voices=[FAR,NEAR,SAM];
+    expect('3. '+how+', offline: the better local voice comes first',speak(tab,how),['Samantha']);
+    tab=await open([DOLPHIN]); tab.voices=[FAR]; tab.confirms=[false];
+    expect('3. '+how+', offline with no local voice: it asks, and a no is silence',[speak(tab,how),tab.asked.length,/Google US English/.test(tab.asked[0]||'')],[[],1,true]);
+    tab.confirms=[true]; expect('3. '+how+', offline with no local voice: a yes reads',speak(tab,how),['Google US English']);
+    tab=await open([DOLPHIN]); tab.voices=[]; tab.confirms=[false];
+    expect('3. '+how+', offline with no voice listed: it asks too',[speak(tab,how),tab.asked.length],[[],1]);
+    tab=await open([DOLPHIN]); tab.voices=[{name:'Samantha',lang:'en-US'}]; tab.confirms=[false];
+    expect('3. '+how+', offline: a voice with no mark is not taken for a local one',[speak(tab,how),tab.asked.length],[[],1]);
+    tab=await open([DOLPHIN]); tab.app.toggleOllamaMode(); tab.voices=[FAR];
+    expect('3. '+how+', online: as before, with no question',[speak(tab,how),tab.asked.length],[['Google US English'],0]);
+    tab.app.toggleOllamaMode(); tab.spoken.length=0; tab.voices=[FAR,NEAR];
+    expect('3. '+how+': a voice used online is not carried into offline',speak(tab,how),['Invented Near']);
+  });
+
+  finished=true;
+  console.log('offline_local_check: '+(failures.length?'FAIL ('+failures.length+')':'PASS')+' ('+htmlPath+')');
+  process.exit(failures.length?1:0);
+})();

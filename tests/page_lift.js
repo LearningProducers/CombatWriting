@@ -7,7 +7,8 @@
 // it prints nothing.
 //
 // Used by tests/crew_memory_check.js, tests/build_requests.js,
-// tests/build_requests_check.js and tests/replies_stay_check.js:
+// tests/build_requests_check.js, tests/replies_stay_check.js and
+// tests/saved_means_saved_check.js:
 //
 //   var lift=require('./page_lift');
 //   var from=lift.from(html);                 // html: the text of index.html
@@ -68,7 +69,7 @@ function elements(dress){
   return function el(id){
     if(!els[id]){
       var set={};
-      els[id]={value:'',textContent:'',innerHTML:'',disabled:false,checked:false,open:true,style:{},className:'',
+      els[id]={id:id,value:'',textContent:'',innerHTML:'',disabled:false,checked:false,open:true,style:{},className:'',
         classList:{add:function(c){set[c]=true;},remove:function(c){delete set[c];},
                    toggle:function(c,on){if(on===undefined)on=!set[c];if(on)set[c]=true;else delete set[c];return !!on;},
                    contains:function(c){return !!set[c];}}};
@@ -106,21 +107,42 @@ function run(page,code){
 //   tab.app[name]    each page function named in names
 //   tab.read(code)   the value of an expression inside the page's script
 //   tab.el(id)       an element; an id the markup does not have gives null to the page
-//   tab.requests     each fetch, held open: {url,opts,open,answer(status,data),fail(error)}
+//   tab.requests     each fetch, held open: {url,opts,open,answer(status,data),text(status,text),garble(status),fail(error)}
+//   tab.voices       the voices the browser offers; tab.spoken what was read aloud, and by which
+//   tab.copied       the last text the page put on the clipboard
 //   tab.advance(ms)  moves the clock; a timer runs only then
-//   tab.fire(type)   runs the window and document listeners of that type
+//   tab.fire(type,more)   runs the window and document listeners of that type
 // tab.deaf=true makes fetch ignore an abort, as when the answer is already in.
+// tab.full, a function, says which keys localStorage has no room for.
+// session is the tab's own storage: pass tab.session again to reload that tab.
+// The session 'blocked' stands for a browser that refuses tab storage.
 // tab.confirms holds the answers the next confirm boxes get; none left is yes.
-function whole(html,store,names){
-  var tab={requests:[],alerts:[],asked:[],confirms:[],blobs:[],deaf:false,store:store};
+function whole(html,store,names,session){
+  var tab={session:session||{},full:null,requests:[],alerts:[],asked:[],confirms:[],voices:[],spoken:[],blobs:[],deaf:false,store:store};
   var now=0,timers=[],seq=0,listeners={};
-  var texts={};
+  var texts={}, values={}, written={};
   html.replace(/<button\b[^>]*\bid="([^"]+)"[^>]*>([^<]*)</g,function(m,id,text){texts[id]=text;return m;});
+  html.replace(/<input\b[^>]*>/g,function(m){
+    var id=/\bid="([^"]+)"/.exec(m), value=/\bvalue="([^"]*)"/.exec(m);
+    if(id&&value)values[id[1]]=value[1];
+    return m;
+  });
+  var areas={};
+  html.replace(/<textarea\b[^>]*\bid="([^"]+)"/g,function(m,id){areas[id]=true;return m;});
   function dress(e,id){
     e.kids=[]; e.open=false;
+    // A text box keeps one kind of line end, as in a browser.
+    if(areas[id]){
+      var held='';
+      Object.defineProperty(e,'value',{get:function(){return held;},set:function(x){held=String(x).replace(/\r\n?/g,'\n');}});
+    }
     if(texts[id])e.textContent=texts[id];
+    if(values[id])e.value=values[id];
     var inner='';
-    Object.defineProperty(e,'innerHTML',{get:function(){return inner;},set:function(x){inner=String(x);e.kids.length=0;}});
+    Object.defineProperty(e,'innerHTML',{get:function(){return inner;},set:function(x){
+      inner=String(x);e.kids.length=0;
+      inner.replace(/\bid="([^"]+)"/g,function(m,made){written[made]=true;return m;});
+    }});
     Object.defineProperty(e,'firstChild',{get:function(){return e.kids[0]||null;}});
     e.appendChild=function(k){k.parent=e;e.kids.push(k);return k;};
     e.removeChild=function(k){var i=e.kids.indexOf(k);if(i>=0)e.kids.splice(i,1);return k;};
@@ -130,7 +152,7 @@ function whole(html,store,names){
     e.dispatchEvent=function(){return true;}; e.setAttribute=function(){}; e.click=function(){}; e.focus=function(){};
   }
   var el=tab.el=elements(dress), made=0;
-  function has(id){return html.indexOf(' id="'+id+'"')>=0;}
+  function has(id){return written[id]||html.indexOf(' id="'+id+'"')>=0;}
   function listen(type,fn){(listeners[type]=listeners[type]||[]).push(fn);}
   function timer(fn,ms,every){timers.push({id:++seq,at:now+(Number(ms)||0),fn:fn,every:every?Math.max(1,Number(ms)||0):0});return seq;}
   function drop(id){timers=timers.filter(function(t){return t.id!==id;});}
@@ -143,7 +165,11 @@ function whole(html,store,names){
     }
     now=until;
   };
-  tab.fire=function(type,event){(listeners[type]||[]).forEach(function(fn){fn(Object.assign({type:type,preventDefault:function(){}},event||{}));});};
+  tab.fire=function(type,more){
+    var event=Object.assign({type:type,stopped:false,preventDefault:function(){event.stopped=true;}},more);
+    (listeners[type]||[]).forEach(function(fn){fn(event);});
+    return event;
+  };
   // The page's awaits finish; the clock does not move.
   tab.settle=async function(){for(var i=0;i<5;i++)await new Promise(function(done){setImmediate(done);});};
   function FakeReader(){}
@@ -155,17 +181,33 @@ function whole(html,store,names){
     createElement:function(){return el('fixture made '+(++made));},
     addEventListener:listen,removeEventListener:function(){}
   };
+  var held=storage(store), put=held.setItem;
+  function refused(){throw new Error('fixture: tab storage is blocked');}
+  held.setItem=function(k,x){
+    if(tab.full&&tab.full(k))throw new Error('fixture: storage is full');
+    put(k,x);
+  };
   var page={
     document:document,
-    localStorage:storage(store),
-    sessionStorage:storage(tab.session={}),
-    navigator:{userAgent:'fixture (desktop)'},
+    localStorage:held,
+    sessionStorage:tab.session==='blocked'?{getItem:refused,setItem:refused,removeItem:refused}:storage(tab.session),
+    navigator:{userAgent:'fixture (desktop)',clipboard:{writeText:function(t){tab.copied=t;return Promise.resolve();}}},
     fetch:function(url,opts){
       return new Promise(function(done,fail){
         var r={url:String(url),opts:opts||{},open:true};
         r.answer=function(status,data){
           r.open=false;
           done({status:status,ok:status>=200&&status<300,json:function(){return Promise.resolve(data);},text:function(){return Promise.resolve(JSON.stringify(data));}});
+        };
+        // An answer whose body is this text.
+        r.text=function(status,text){
+          r.open=false;
+          done({status:status,ok:status>=200&&status<300,json:function(){return Promise.resolve().then(function(){return JSON.parse(text);});},text:function(){return Promise.resolve(text);}});
+        };
+        // An answer whose body is not JSON.
+        r.garble=function(status){
+          r.open=false;
+          done({status:status,ok:status>=200&&status<300,json:function(){return Promise.reject(new SyntaxError('fixture: not JSON'));},text:function(){return Promise.resolve('<html>fixture</html>');}});
         };
         r.fail=function(e){r.open=false;fail(e);};
         var signal=r.opts.signal;
@@ -189,9 +231,10 @@ function whole(html,store,names){
     Blob:function(parts){this.text=parts.join('');tab.blobs.push(this.text);},
     URL:{createObjectURL:function(){return 'blob:fixture';},revokeObjectURL:function(){}}
   };
-  var speech={cancel:function(){},getVoices:function(){return [];},addEventListener:function(){}};
+  var speech={cancel:function(){},pause:function(){},resume:function(){},getVoices:function(){return tab.voices;},speak:function(u){tab.spoken.push({text:u.text,voice:u.voice?u.voice.name:null});},addEventListener:function(){}};
+  page.SpeechSynthesisUtterance=function(text){this.text=text;};
   page.speechSynthesis=speech;
-  page.window={document:document,speechSynthesis:speech,innerWidth:1280,location:{protocol:'https:'},addEventListener:listen,removeEventListener:function(){},scrollTo:function(){},
+  page.window={document:document,speechSynthesis:speech,innerWidth:1280,location:{protocol:'https:',href:'https://fixture.invalid/'},addEventListener:listen,removeEventListener:function(){},scrollTo:function(){},
     localStorage:page.localStorage,sessionStorage:page.sessionStorage};
   page.addEventListener=listen;
   var script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));

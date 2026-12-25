@@ -201,17 +201,18 @@ var lift=null;
 try{lift=require(LIFT);}catch(e){lift=null;}
 var VARS=['VENDOR_BUDGET','GROQ_CATALOG_KEY','GROQ_CATALOG_EXCLUDE','GROQ_CATALOG_MIN_CONTEXT','GROQ_CATALOG_MIN_OUTPUT',
   'GROQ_NO_VOICE','groqCatalog','MODEL_CONFIG','GROQ_FAMILY_A','GROQ_FAMILY_B','GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP',
-  'modelRuns','groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_NOTE_MAX_WORDS','groqDrafts',
+  'modelRuns','replyRecords','replyTexts','groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_NOTE_MAX_WORDS','groqDrafts',
   'GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS','synthFdEnabled'];
 var CONSTS=['APP_VERSION','CW_CONTEXT'];
 var FNS=['groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFromRecords','makeModelConfig','buildModelRegistry',
-  'loadGroqCatalog','getModelConfig','readStoredSlotModel','getSlotModel','resolveAllSlots','getSlotConfig','getModelLabel',
+  'loadGroqCatalog','getModelConfig','readStoredSlotModel','getSlotModel','resolveAllSlots','switchGroqSlotByPage','getSlotConfig','getModelLabel',
   'getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens','truncateSparringContext','getMaxTokens',
-  'groqBudgetError','isGroqFollowUp','groqNoteOpening','groqNoteRating','groqDraftHash','groqDraftVersion','makeGroqNote',
+  'groqBudgetError','isGroqFollowUp','groqNoteOpening','groqNoteRating','readRating','statedOnLine','extractRating','groqDraftHash','groqDraftVersion','makeGroqNote',
   'groqNoteLine','groqMemoryBlock','groqPartialNotice','groqEvictedNotice','planGroqMemory','buildGroqMessages',
   'groqMemorySentText','showGroqMemorySent','appendGroqMemory','updateMemoryBadges','saveSynthFdToggle',
-  'fireGroqCustom','fireGroqBattle','groqMemoryNow',
-  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText'];
+  'fireGroqCustom','fireGroqBattle','groqMemoryNow','markImportedNotes','groqQuotedNotes',
+  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText',
+  'failModelRun','landModelRun','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqAnswer'];
 // A fixture page that has read this catalog from its storage, as a returning
 // visitor's page does at load.
 function referencePage(catalog){
@@ -223,6 +224,7 @@ function referencePage(catalog){
     localStorage:lift.storage(store),
     alert:function(m){alerts.push(String(m));},
     onFC:function(){},
+    ollamaMode:false,
     fetch:function(url,opts){
       sends.push({url:String(url),body:JSON.parse(opts.body)});
       return Promise.resolve({status:200,json:function(){return Promise.resolve({choices:[{message:{content:state.reply}}]});}});

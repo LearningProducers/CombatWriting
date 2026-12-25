@@ -55,7 +55,7 @@ function extractVar(name){
 
 // The page, as fixtures.
 var els={}, store={}, alerts=[], sends=[], changes=0;
-function el(id){ if(!els[id])els[id]={value:'',textContent:'',innerHTML:'',disabled:false,style:{}}; return els[id]; }
+function el(id){ if(!els[id])els[id]={value:'',textContent:'',innerHTML:'',disabled:false,style:{},id:id,classList:{toggle:function(){}}}; return els[id]; }
 var page={
   g:el,
   v:function(id){return el(id).value;},
@@ -70,20 +70,21 @@ var page={
   AbortController:AbortController,
   CW_CONTEXT:'',
   synthFdEnabled:false,
+  ollamaMode:false,
   groqMemoryEnabled:false,
   groqMemory:{a:[],b:[],c:[]},
   groqMemoryNow:function(){return {notes:[],draft:null};},
-  appendGroqMemory:function(){},
+  appendGroqMemory:function(){}, showGroqMemorySent:function(){}, groqDraftVersion:function(){return null;},
   buildGroqMessages:function(slot,sys,user){return [{role:'system',content:sys},{role:'user',content:user}];}
 };
 var names=Object.keys(page);
 var source=[
-  'VENDOR_BUDGET','GROQ_NO_VOICE','GROQ_FAMILY_A','GROQ_FAMILY_B','GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP','modelRuns'
+  'VENDOR_BUDGET','GROQ_NO_VOICE','GROQ_FAMILY_A','GROQ_FAMILY_B','GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP','GROQ_STAGE_LABELS','modelRuns','replyRecords','replyTexts'
 ].map(extractVar).concat([
   'groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','readStoredSlotModel','getSlotModel',
   'getSlotConfig','getModelLabel','getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens',
   'getMaxTokens','groqBudgetError','fireGroqBattle',
-  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText'
+  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText','failModelRun','landModelRun','showReplyNote','groqAnswer','groqDraftHash'
 ].map(extractFn)).join('\n');
 var app=new Function(names.join(','),
   'var MODEL_CONFIG={};\n'+source+
@@ -117,7 +118,7 @@ el('gbb-a-fq').textContent='FIRE A';
   try{ await app.fire('a','fq'); }catch(e){ threw=String(e&&e.message||e); }
   expect('a too-long round finishes without throwing',threw,null);
   expect('a too-long round is not sent',sends.length,0);
-  expect('the answer box shows the too-long message',el('battle-groq-x1').value.indexOf('Too long to send.')===0,true);
+  expect('the line beside the answer box shows the too-long message',el('reply-note-battle-groq-x1').textContent.indexOf(': Too long to send.')>0,true);
   expect('the answer box is not left on the waiting text',el('battle-groq-x1').value.indexOf('Groq thinking')<0,true);
   expect('the fire button is enabled again',el('gbb-a-fq').disabled,false);
 
@@ -133,8 +134,8 @@ el('gbb-a-fq').textContent='FIRE A';
   expect('the under-floor round sits between wall minus floor and the wall',app.seen.input>app.wall-app.floor&&app.seen.input<app.wall,true);
   expect('an under-floor round finishes without throwing',threw,null);
   expect('an under-floor round is not sent',sends.length-before,0);
-  expect('the answer box shows the too-long message for it',el('battle-groq-x1').value.indexOf('Too long to send.')===0,true);
-  expect('the message names the reply floor',el('battle-groq-x1').value.indexOf(app.floor.toLocaleString())>=0,true);
+  expect('the line beside the answer box shows the too-long message for it',el('reply-note-battle-groq-x1').textContent.indexOf(': Too long to send.')>0,true);
+  expect('the message names the reply floor',el('reply-note-battle-groq-x1').textContent.indexOf(app.floor.toLocaleString())>=0,true);
   expect('the fire button is enabled again after it',el('gbb-a-fq').disabled,false);
 
   // 3. A short round on the same fixtures still goes out, once.

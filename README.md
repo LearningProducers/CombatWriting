@@ -5,7 +5,7 @@
 Combat Writing is a single HTML file that battle-tests your communications.
 You bring the draft and the context; a crew of AI models attacks it from
 several angles; the weak parts get exposed and the strong parts survive.
-This README describes v41.14.
+This README describes v41.26.
 
 ## What it does
 
@@ -53,14 +53,14 @@ seconds what the local model is reliable for and what it is not.
 Open [combatwriting.learningproducers.com](https://combatwriting.learningproducers.com).
 
 Or press DOWNLOAD in the header, save the file it offers
-(`CombatWriting_v41.14.html`), and open it from your disk: the app runs from a
+(`CombatWriting_v41.26.html`), and open it from your disk: the app runs from a
 file, works offline once you have a copy, and keeps your session in the
 browser's own storage. No build, no server, no dependencies. The page has a
 phone layout; offline AI needs a desktop with Ollama.
 
 For Claude Code there is the [Combat Writing plugin for Claude Code](https://github.com/LearningProducers/CombatWriting-Plugin); its README describes Combat Writing as "a 19-step method in four stages, Strategy, Sparring, Battle, Champion, in which a draft is attacked by several AI models, rated against written rules, and the record shows what was caught."
 
-## What changed at v41.8, v41.9, v41.10, v41.11, v41.12, v41.13 and v41.14
+## What changed at v41.8, v41.9, v41.10, v41.11, v41.12, v41.13, v41.14, v41.15, v41.16, v41.17, v41.18, v41.19, v41.20, v41.21, v41.22, v41.23, v41.24, v41.25 and v41.26
 
 The previous README was born with the v41.7 public source and had its crew
 sentence updated at v41.8; everything else on this page is new.
@@ -120,6 +120,63 @@ sentence updated at v41.8; everything else on this page is new.
   new model sends the texts of the first request. DISARM and the cancel
   button end every request of the slot, waiting starts and retries
   included. The "Groq thinking" line is never saved as an answer.
+- **v41.15.** SAVED shows only when the text is in storage. When there is
+  no room, the page says so, keeps its text and stays on its project; an
+  import then changes nothing. Typing is saved before a slot load, a new
+  session and a page exit. EXPORT ALL writes one snapshot: the session and
+  the open project's slot hold the same text. After a delete of the open
+  project the page stands on an empty slot.
+  Each tab keeps its own project. When two tabs change the same one, both
+  versions are kept, the second in an empty slot, and the page says so. A
+  button on a vault or canon entry acts on that entry wherever it stands in
+  the list. Projects, entries and export files from v41.13 open as before.
+- **v41.16.** An import that would replace saved projects, the Vault or the
+  Canon asks first, with the counts now and in the file. It opens the whole
+  project from the file and keeps nothing of the one before it. Crew notes
+  from a file stay in use as quoted text, marked as imported, never as the
+  model's own earlier reads. A field of the wrong type in any saved project
+  reads "Invalid file."
+- **v41.17.** The offline Red Flag round shows a verdict only when the
+  model's answer holds one in the form the prompt asks for. Otherwise it
+  reads VERDICT UNAVAILABLE. READ THE ANSWER. with the whole answer below.
+- **v41.18.** A reply is kept with the model that gave it. The print, the
+  .txt, COPY ALL and the expanded view name that model after a change of
+  model, a disarm, a reload, an export and an import; a small edit adds
+  "(edited)". A round that fails or is cancelled leaves the last good reply
+  in the box, and its message stands in a line beside it that is never saved
+  or exported. MEMORY SENT shows what went out, also when the round failed.
+- **v41.19.** The print, the .txt and the crew notes take a rating only from
+  the first line of a reply, in the form the prompt asks for: a whole number
+  from 1 to 10, never 7. A number anywhere else is prose, and no other line
+  of the reply is left out.
+- **v41.20.** Offline AI uses Dolphin3 when it is installed, else a model
+  that runs on this computer, and names the one it uses. A model that Ollama
+  runs in its cloud is never used offline. Read aloud, offline, uses a voice
+  the browser marks as local, and asks before any other.
+- **v41.21.** COPY ALL copies the boxes the present mode shows, and a line on
+  the page names any filled one it left out. The print and the .txt hold
+  every filled box, the publish plan and the insights included, and mark one
+  the mode hides. A field changes only where the app's own copied text came
+  back encoded; everything else stays as typed.
+- **v41.22.** The drawer names the model each slot runs, and says so there and
+  on both slots when only one is left or both run the same one. A slot the
+  page switched off for want of a model comes back on with one; a slot the
+  person switched off stays off. The key check says what went wrong: only a
+  401 is an invalid key, and a saved key is kept.
+- **v41.23.** A project shows as published by its own identity, never by a
+  title an older entry shares. The number beside a saved project is the one
+  the page loads. DOWNLOAD saves a file only when it got the app. CLEAR
+  SYNTHESIS ROUNDS takes the rounds' answers with it.
+  One damaged saved project, Vault or Canon entry shows as damaged, leaves
+  the rest of its list working, and is never written over unasked.
+- **v41.24.** The marks around the quoted notes of an imported file stand
+  once: a run of three or more `<` or `>` inside a note becomes one.
+- **v41.25.** NOT SAVED and SAVE FAILED stay up while the text on the page is
+  in no saved project, until a save works, the page is cleared or another
+  project is open.
+- **v41.26.** With several requests open on one answer box, a request that
+  is cancelled or fails gives back the newest text the box held, under the
+  name of the model that gave it.
 
 The repository also carries `gmail.html`, a separate one-page tool that
 opens a prefilled Gmail compose from a link. It is not part of Combat

@@ -42,7 +42,7 @@
 //   7. The panel. Every sentence of the memory text in the AI crew setup is
 //      on a list here, and each one is tied to checks above or run beside it.
 //      A sentence added to the panel without a check fails.
-//   8. The version. APP_VERSION is v41.14.
+//   8. The version. APP_VERSION is v41.26.
 //
 // What it does not pin: what a real model does with the block (the gauntlet,
 // a ship gate run outside this page's tests), how the folds look (measured in
@@ -114,26 +114,29 @@ var page={
   checkComplete:function(){}, syncGroqLabels:function(){}, closeSlotsOverlay:function(){}, renderSlotsOverlay:function(){},
   toggleOllamaMode:function(){}, exitOllamaMode:function(){}, resetBattleCounters:function(){},
   renderVault:function(){}, renderCanon:function(){}, getFieldsSnapshot:function(){return '';},
-  svVault:function(x){store.fixture_vault=JSON.stringify(x);}, svCanon:function(x){store.fixture_canon=JSON.stringify(x);},
   healGroqSlot:function(){return Promise.resolve(false);}, groqDeadSlotMessage:function(){return '';}
 };
 var VARS=['VENDOR_BUDGET','GROQ_NO_VOICE','GROQ_FAMILY_A','GROQ_FAMILY_B','GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP',
   'groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','groqDrafts','GROQ_NOTE_MAX_WORDS',
-  'GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS','modelRuns'];
-var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX'];
+  'GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS','modelRuns','replyRecords','replyTexts'];
+var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_FULL','TEXT_FIELDS','REPLY_BOXES'];
 var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','readStoredSlotModel','getSlotModel',
   'getSlotConfig','getModelLabel','getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens',
   'truncateSparringContext','getMaxTokens','groqBudgetError',
-  'isGroqFollowUp','groqNoteOpening','groqNoteRating','groqDraftHash','groqDraftVersion','makeGroqNote',
+  'isGroqFollowUp','groqNoteOpening','groqNoteRating','readRating','statedOnLine','extractRating','groqDraftHash','groqDraftVersion','makeGroqNote',
   'groqNoteLine','groqMemoryBlock','groqPartialNotice','groqEvictedNotice','planGroqMemory','buildGroqMessages',
   'groqMemorySentText','showGroqMemorySent','resetGroqMemoryFolds','appendGroqMemory','updateMemoryBadges',
   'saveGroqMemoryToggle','sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot',
   'ldSlots','svSlots','getActiveSlot','setActiveSlot','captureCurrentState','saveCurrentToSlot','loadSlot',
   'deleteSlot','newSession','clearSession','importState','fireGroq','fireGroqCustom','fireGroqBattle','groqMemoryNow',
-  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText','leaveProject'];
+  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText',
+  'failModelRun','landModelRun','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqAnswer','leaveProject',
+  'putStored','putAllStored','firstEmptySlot','saveFailed','showSaveState','restSaveLabel','endSaveWarning','pageIsSaved','savePending','nothingPending','pageHasText',
+  'listDamaged','isRecord','isDamagedSlot','nextFullSlot','isEntry','damagedCard','keepTabSlot','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','shownById','openProject','ldVault','ldCanon',
+  'markImportedNotes','groqQuotedNotes'];
 var source=CONSTS.map(extractConst).concat(VARS.map(extractVar)).concat(FNS.map(extractFn)).filter(Boolean).join('\n');
 var app=lift.run(page,
-  'var MODEL_CONFIG={}; var synthFdEnabled=false; var lastSavedSnapshot="";\n'+source+
+  'var MODEL_CONFIG={}; var synthFdEnabled=false; var lastSavedSnapshot="", projectId="", saveTimer=null, saveStateTimer=null, saveWarning="", isRestoring=false, tabSlot=null, tabSeen=null, slotsShown=null, saveProblem="";\n'+source+
   '\nif(typeof makeModelConfig==="function")MODEL_CONFIG["fixture-one/alpha-1b"]=makeModelConfig("fixture-one/alpha-1b","fixture");'+
   '\nvar out={};'+
   lift.exportsOf(FNS)+
@@ -142,6 +145,8 @@ var app=lift.run(page,
   '\nout.drafts=function(){return typeof groqDrafts==="undefined"?undefined:groqDrafts;};'+
   '\nout.memoryOn=function(){return groqMemoryEnabled;};'+
   '\nout.setSynthFd=function(on){synthFdEnabled=!!on;};'+
+  // The storage the check writes is read as a tab just opened reads it.
+  '\nout.newTab=function(){tabSlot=null;tabSeen=null;};'+
   '\nout.cap=typeof GROQ_MEM_MAX_TURNS==="undefined"?undefined:GROQ_MEM_MAX_TURNS;'+
   '\nreturn out;'
 );
@@ -255,6 +260,7 @@ var PANEL=[
   ['Slot A and Slot B keep separate notes.',['separate']],
   ['Sparring and Battle share them within the same slot letter.',['shared']],
   ['Each completed round stores one short note: its stage, the rating the reply states if the round asks for one, the opening of the reply (120 words at most, cut at a sentence end) and the version number of the draft it read.',['shape','rating','cut']],
+  ['A note read by another model is named as that model\'s.',['named']],
   ['A slot keeps its last 4 notes.',['cap']],
   ['The first text a slot reads is version 1, a different text is the next number, and a text it has read before keeps its number.',['drafts']],
   ['Notes are sent only on a follow-up round: SFQ, N, SN or a Human Processing prompt.',['followup']],
@@ -265,7 +271,9 @@ var PANEL=[
   ['A long round can send fewer notes than are stored: the model is told, and MEMORY SENT shows it.',['partial']],
   ['Switching SESSION MEMORY off stops sending and recording and does not erase what is stored.',['off']],
   ['Clearing the session or deleting the active slot erases the notes, and CLEAR ALL on a stage does not.',['erase']],
-  ['Notes travel with EXPORT ALL and come back on import.',['roundtrip']]
+  ['Notes travel with EXPORT ALL and come back on import.',['roundtrip']],
+  // Held in full by tests/import_replaces_whole_check.js.
+  ['Notes from an imported file go out as quoted text, marked as imported, never as the model\'s own earlier reads.',['quoted']]
 ];
 
 (async function(){
@@ -560,7 +568,7 @@ var PANEL=[
   });
   await group('6. loadSlot',async function(){
     reset(); seed('a'); seed('b');
-    store.cw_slots_v1=JSON.stringify([savedSlot(MIXED(),[oldTurn(3),oldTurn(4)])]);
+    store.cw_slots_v1=JSON.stringify([savedSlot(MIXED(),[oldTurn(3),oldTurn(4)])]); app.newTab();
     app.loadSlot(0);
     expect('6. loadSlot keeps the v: 2 notes of slot A and drops the rest',app.memory().a.map(function(x){return x.points;}),KEPT);
     expect('6. loadSlot leaves slot B empty when every entry is old',app.memory().b,[]);
@@ -572,13 +580,13 @@ var PANEL=[
   });
   await group('6. boot',async function(){
     reset(); seed('a'); seed('b');
-    store.cw_slots_v1=JSON.stringify([null,savedSlot([oldTurn(1)],MIXED())]);
+    store.cw_slots_v1=JSON.stringify([null,savedSlot([oldTurn(1)],MIXED())]); app.newTab();
     store.cw_active_slot_v1='1';
     app.restoreGroqMemoryAtBoot();
     expect('6. boot reads the active slot: slot A empty, slot B keeps its v: 2 notes',
       [app.memory().a,app.memory().b.map(function(x){return x.points;})],[[],KEPT]);
     reset(); seed('a');
-    delete store.cw_slots_v1; store.cw_active_slot_v1='0';
+    delete store.cw_slots_v1; store.cw_active_slot_v1='0'; app.newTab();
     app.restoreGroqMemoryAtBoot();
     expect('6. boot with nothing saved leaves the memory empty',[app.memory().a,app.memory().b],[[],[]]);
     var script=html.slice(html.indexOf('<script>',html.search(/<body\b/i)));
@@ -594,7 +602,7 @@ var PANEL=[
   });
   await group('6. an old-shape export',async function(){
     reset(); seed('a'); seed('b');
-    store.cw_slots_v1=JSON.stringify([savedSlot([],[])]); store.cw_active_slot_v1='0';
+    store.cw_slots_v1=JSON.stringify([savedSlot([],[])]); store.cw_active_slot_v1='0'; app.newTab();
     var bundle={
       session:{sm:'Imported fixture draft.',context:'Imported fixture brief.','final-draft':'Imported fixture final draft.',fq:'Imported fixture question?'},
       vault:[{title:'Invented insight',insights:'Invented vault entry.',ts:'fixture time',offline:false}],
@@ -608,22 +616,22 @@ var PANEL=[
     expect('6. the import raised no alert',alerts,[]);
     expect('6. the session comes back',[el('sm').value,el('context').value,el('final-draft').value,el('fq').value],
       ['Imported fixture draft.','Imported fixture brief.','Imported fixture final draft.','Imported fixture question?']);
-    expect('6. the vault comes back',JSON.parse(store.fixture_vault||'null'),bundle.vault);
-    expect('6. the canon comes back',JSON.parse(store.fixture_canon||'null'),bundle.canon);
+    expect('6. the vault comes back',JSON.parse(store.cw_vault_v5||'null'),bundle.vault);
+    expect('6. the canon comes back',JSON.parse(store.cw_canon_v5||'null'),bundle.canon);
     expect('6. the saved slots come back, as exported',JSON.parse(store.cw_slots_v1||'null'),bundle.slots);
     expect('6. the active slot comes back',store.cw_active_slot_v1,'1');
     expect('6. the memory is empty, over a page that held notes',[app.memory().a,app.memory().b],[[],[]]);
     expect('6. the badges read empty',[el('mem-badge-a').textContent,el('mem-badge-b').textContent],['MEM 0/4','MEM 0/4']);
     expect('6. a round read after the import is version 1',app.groqDraftVersion('a','Imported fixture final draft.'),1);
     hold('whole',el('sm').value==='Imported fixture draft.'&&JSON.stringify(JSON.parse(store.cw_slots_v1))===JSON.stringify(bundle.slots)&&
-      JSON.stringify(JSON.parse(store.fixture_vault||'null'))===JSON.stringify(bundle.vault)&&JSON.stringify(JSON.parse(store.fixture_canon||'null'))===JSON.stringify(bundle.canon));
+      JSON.stringify(JSON.parse(store.cw_vault_v5||'null'))===JSON.stringify(bundle.vault)&&JSON.stringify(JSON.parse(store.cw_canon_v5||'null'))===JSON.stringify(bundle.canon));
     app.loadSlot(2);
     expect('6. loading the second imported slot: still empty',[app.memory().a,app.memory().b],[[],[]]);
     discard=discard&&app.memory().a.length===0&&app.memory().b.length===0; discardDone++;
   });
   await group('6. a new session',async function(){
     reset(); seed('a'); seed('b');
-    store.cw_slots_v1='[]'; store.cw_active_slot_v1='0';
+    store.cw_slots_v1='[]'; store.cw_active_slot_v1='0'; app.newTab();
     app.newSession();
     expect('6. a new session starts with empty memory',[app.memory().a,app.memory().b],[[],[]]);
     expect('6. and the session it left keeps its notes in its slot',JSON.parse(store.cw_slots_v1)[0].state.__groqMemoryA.length,2);
@@ -632,9 +640,27 @@ var PANEL=[
   });
   // A group that stopped early holds nothing: all five must have run to their end.
   hold('discard',discard&&discardDone===5);
+  await group('6. a note from another model',async function(){
+    reset();
+    app.appendGroqMemory('a','Invented reply.','battle-fq','',null,'fixture-one/alpha-1b');
+    app.appendGroqMemory('a','Invented other reply.','battle-fq','',null,'fixture-two/beta-2b');
+    var block=app.planGroqMemory('a','','','battle-sfq',null).added, lines=block.split('\n');
+    var named=/not by you\] Invented other reply\.$/.test(lines[3]), own=lines[2].indexOf('read by')<0;
+    expect('6. the note of another model names it, the slot\'s own model\'s does not',[named,own,/this slot's earlier rounds/.test(block)],[true,true,true]);
+    hold('named',named&&own);
+  });
+  await group('6. a note from an imported file',async function(){
+    reset(); seed('a');
+    var theirs=app.markImportedNotes({__groqMemoryA:[note('battle-fq',1,'Invented imported note.')]}).__groqMemoryA[0];
+    app.setMemory('a',app.memory().a.concat([theirs]));
+    var plan=app.planGroqMemory('a','','','battle-sfq',null), sent=app.buildGroqMessages('a','System.','Question.','battle-sfq','');
+    expect('6. it is quoted in the user message, and the slot\'s own notes stay in the system message',
+      [plan.sent,plan.added.indexOf('Invented imported note.'),plan.quoted.indexOf('Invented imported note.')>0,sent[0].content==='System.\n\n'+plan.added,sent[1].content==='Question.\n\n'+plan.quoted],[3,-1,true,true,true]);
+    hold('quoted',plan.added.indexOf('Invented imported note.')<0&&plan.quoted.indexOf('Invented imported note.')>0&&sent[0].content.indexOf('Invented imported note.')<0);
+  });
   await group('6. a v41.12 save and export come back with their notes',async function(){
     reset(); seed('a');
-    store.cw_slots_v1='[]'; store.cw_active_slot_v1='0';
+    store.cw_slots_v1='[]'; store.cw_active_slot_v1='0'; app.newTab();
     app.saveCurrentToSlot(0);
     var saved=JSON.parse(store.cw_slots_v1);
     expect('6. a save stores the notes and the draft list',[saved[0].state.__groqMemoryA.length,saved[0].state.__groqDraftsA.length],[2,2]);
@@ -644,17 +670,17 @@ var PANEL=[
     expect('6. the notes come back on import',app.memory().a.map(function(x){return [x.stage,x.rating,x.draft];}),[['sparring-sm','4/10',1],['battle-snratio','62%',2]]);
     expect('6. and the draft numbers go on from where they were',[app.groqDraftVersion('a',DRAFT_TWO),app.groqDraftVersion('a',DRAFT_THREE)],[2,3]);
     var exportSrc=extractFn('exportAll');
-    expect('6. EXPORT ALL writes the saved slots, which hold the notes',/slots:\s*ldSlots\(\)/.test(exportSrc),true);
-    hold('roundtrip',app.memory().a.length===2&&app.groqDraftVersion('a',DRAFT_THREE)===3&&/slots:\s*ldSlots\(\)/.test(exportSrc));
+    expect('6. EXPORT ALL writes the saved slots, which hold the notes',/\bslots=ldSlots\(\)/.test(exportSrc),true);
+    hold('roundtrip',app.memory().a.length===2&&app.groqDraftVersion('a',DRAFT_THREE)===3&&/\bslots=ldSlots\(\)/.test(exportSrc));
   });
   await group('6. what erases the notes',async function(){
     reset(); seed('a'); seed('b');
-    store.cw_slots_v1=JSON.stringify([savedSlot([],[])]); store.cw_active_slot_v1='0';
+    store.cw_slots_v1=JSON.stringify([savedSlot([],[])]); store.cw_active_slot_v1='0'; app.newTab();
     app.clearSession();
     var cleared=[app.memory().a.length,app.memory().b.length,app.groqDraftVersion('a',DRAFT_TWO)];
     expect('6. clearing the session erases the notes and the draft numbers',cleared,[0,0,1]);
     reset(); seed('a');
-    store.cw_slots_v1=JSON.stringify([savedSlot([],[])]); store.cw_active_slot_v1='0';
+    store.cw_slots_v1=JSON.stringify([savedSlot([],[])]); store.cw_active_slot_v1='0'; app.newTab();
     app.deleteSlot(0);
     var deleted=[app.memory().a.length,app.groqDraftVersion('a',DRAFT_TWO)];
     expect('6. deleting the active slot erases them',deleted,[0,1]);
@@ -670,8 +696,8 @@ var PANEL=[
 
   // 8. The version (read before the panel, which names it).
   var version=(/\nconst APP_VERSION='([^']*)'/.exec(html)||[])[1];
-  expect('8. APP_VERSION',version,'v41.14');
-  hold('version',version==='v41.14');
+  expect('8. APP_VERSION',version,'v41.26');
+  hold('version',version==='v41.26');
 
   // 7. The panel: every sentence, each held to the checks named beside it.
   await group('7. the panel',async function(){

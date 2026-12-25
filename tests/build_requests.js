@@ -157,23 +157,24 @@ var KEY_FIELD='groq-key-input';
 
 // What is lifted from the page. Every name is required: a page that lacks one
 // cannot build, and the run says which.
-var CONSTS=['APP_VERSION','CW_CONTEXT','SLOTS_KEY','ACTIVE_SLOT_KEY'];
-var VARS=['groqArmed','groqKeyCheck','modelRuns','groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','GROQ_NOTE_MAX_WORDS',
+var CONSTS=['APP_VERSION','CW_CONTEXT','SLOTS_KEY','ACTIVE_SLOT_KEY','REPLY_BOXES'];
+var VARS=['groqArmed','groqKeyCheck','modelRuns','replyRecords','replyTexts','projectId','groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','GROQ_NOTE_MAX_WORDS',
   'groqDrafts','GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS','VENDOR_BUDGET','GROQ_CATALOG_URL','GROQ_CATALOG_KEY',
   'GROQ_CATALOG_EXCLUDE','GROQ_CATALOG_MIN_CONTEXT','GROQ_CATALOG_MIN_OUTPUT','GROQ_NO_VOICE','GROQ_NO_CATALOG',
   'groqCatalog','groqCatalogNoticeText','MODEL_CONFIG','synthFdEnabled','GROQ_FAMILY_A','GROQ_FAMILY_B',
   'GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP'];
 var FNS=['g','v','groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFromRecords','makeModelConfig',
-  'buildModelRegistry','loadGroqCatalog','getModelConfig','readStoredSlotModel','getSlotModel','resolveAllSlots',
+  'buildModelRegistry','loadGroqCatalog','getModelConfig','readStoredSlotModel','getSlotModel','resolveAllSlots','switchGroqSlotByPage','showGroqVoices',
   'groqRequestBody','readGroqCatalog','applyGroqCatalog','populateGroqDropdowns','healGroqSlot','groqDeadSlotMessage',
   'groqNoVoiceMessage','getSlotConfig','getModelLabel','getFDBudget','getMaxTokens','groqBudgetError',
-  'truncateSparringContext','estimateTokens','isGroqFollowUp','groqNoteOpening','groqNoteRating','groqDraftHash',
+  'truncateSparringContext','estimateTokens','isGroqFollowUp','groqNoteOpening','groqNoteRating','readRating','statedOnLine','extractRating','groqDraftHash',
   'groqDraftVersion','makeGroqNote','groqNoteLine','groqMemoryBlock','groqPartialNotice','groqEvictedNotice',
   'planGroqMemory','buildGroqMessages','groqMemorySentText','showGroqMemorySent','resetGroqMemoryFolds',
   'appendGroqMemory','sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot',
   'updateMemoryBadges','ldSlots','getActiveSlot','syncGroqLabels','updateGroqSlotUI','updateGroqBtn','saveGroqKey',
-  'fireGroqCustomPrompt','fireGroqCustom','fireGroqBattle','initGroq','groqMemoryNow','groqRunMoved',
-  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText'];
+  'fireGroqCustomPrompt','fireGroqCustom','fireGroqBattle','initGroq','groqMemoryNow','groqRunMoved','markImportedNotes','groqQuotedNotes',
+  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText',
+  'failModelRun','landModelRun','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqAnswer'];
 
 function oneLine(text){return String(text).replace(/\s+/g,' ').trim();}
 // What a textarea holds for a typed or pasted text: no carriage returns.
@@ -222,6 +223,7 @@ function freshPage(html,catalogText){
     alert:function(m){log.alerts.push(String(m));},
     console:{log:function(){},info:function(){},warn:function(){},error:function(){}},
     setTimeout:function(){return 0;},
+    ollamaMode:false,
     AbortController:AbortController,
     // The page's autosave. It runs after the request is built.
     onFC:function(){}, saveCurrentToSlot:function(){},
@@ -274,7 +276,9 @@ function requestOf(page,spec,slot,thrown){
   var model=app.getSlotModel(slot);
   if(log.chat.length===0){
     var answerField=page.field(app.answerField(route.answers,slot));
-    var shown=(answerField&&answerField.value!==log.answerWas)?answerField.value:'';
+    // What became of a round that brought no reply stands in the line beside the box.
+    var beside=page.field('reply-note-'+app.answerField(route.answers,slot));
+    var shown=(beside&&beside.textContent)||((answerField&&answerField.value!==log.answerWas)?answerField.value:'');
     var words=log.alerts.length?log.alerts.join(' '):shown;
     var why=words?'the page said "'+oneLine(words)+'"':'the page sent none and gave no reason';
     if(!app.eligible())why+=' (the catalog given holds no eligible model, so the page kept no catalog and no key)';
