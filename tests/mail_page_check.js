@@ -39,7 +39,9 @@ function expect(label,got,want){
 function group(label,fn){
   try{fn();}catch(e){console.log('FAIL '+label+': stopped: '+String(e&&e.message||e));failures.push(label);}
 }
-var script=/<script>([\s\S]*)<\/script>/.exec(html)[1], css=/<style>([\s\S]*)<\/style>/.exec(html)[1];
+// What stands between a tag of the page and the last end tag of its kind.
+function inside(tag){return html.slice(html.indexOf('<'+tag+'>')+tag.length+2,html.lastIndexOf('</'+tag+'>'));}
+var script=inside('script'), css=inside('style');
 // The page with this text after the # of its link.
 function open(hash){
   var els={}, heard={};
