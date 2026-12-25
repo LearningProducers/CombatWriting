@@ -48,7 +48,8 @@
     font-size: 0.9rem; color: inherit; opacity: 0.7;
   }
   #empty { font-size: 0.95rem; }
-  [hidden] { display: none; }
+  /* A hidden button is hidden, whatever its class says about display. */
+  [hidden] { display: none !important; }
   @media (prefers-color-scheme: dark) {
     body { background: #1c1917; color: #f5f5f4; }
   }
@@ -62,41 +63,72 @@
   <a id="mailto" class="small" hidden>Default mail fallback</a>
   <p id="empty" hidden>No draft rides this link. It carries data only when
   opened from a field-relay payload.</p>
+  <p id="refused" hidden>This link does not hold one plain mail address, so no
+  draft opens from it.</p>
 </main>
 <script>
 (function () {
   "use strict";
-  /* Hash only, never query: the draft never touches a server. The hash
-     was single-encoded at the Air (the SINGLE-ENCODE GUARD's territory);
-     URLSearchParams decodes it exactly once here. The Air never emits a
-     raw '+', so the parser's plus-as-space rule has nothing to bite. */
-  var params = new URLSearchParams(location.hash.slice(1));
-  var to = params.get("to");
-  var subject = params.get("subject") || "";
-  var body = params.get("body") || "";
-  var preview = document.getElementById("preview");
-  if (!to) {
-    preview.hidden = true;
-    document.getElementById("empty").hidden = false;
-    return;
-  }
   var enc = encodeURIComponent;
-  /* Gmail iOS app URL scheme: opens the app compose prefilled. No web
-     session, no cookies, no OAuth anywhere in the chain. */
-  var gmail = "googlegmail://co?to=" + enc(to) +
-              "&subject=" + enc(subject) + "&body=" + enc(body);
-  /* Fallback: the phone's default mail app. Address rides raw (mailto
-     path part, addr-spec); newlines ride CRLF per RFC 6068. */
-  var mailto = "mailto:" + to + "?subject=" + enc(subject) +
-               "&body=" + enc(body.replace(/\n/g, "\r\n"));
-  var g = document.getElementById("gmail");
-  var m = document.getElementById("mailto");
-  /* Data reaches the DOM via textContent and href only, never markup. */
-  g.setAttribute("href", gmail);
-  m.setAttribute("href", mailto);
-  g.hidden = false;
-  m.hidden = false;
-  preview.textContent = "To: " + to + (subject ? " / " + subject : "");
+  function el(id) { return document.getElementById(id); }
+
+  /* One plain address: a name, one @ and a domain with a dot. Letters and
+     digits of any script and the usual marks are allowed. Anything else is
+     refused, so the app that gets the address is handed one recipient and no
+     other field. */
+  function isAddress(text) {
+    return /^[\p{L}\p{Nd}.!#$'*+\/=^_`{|}~-]+@[\p{L}\p{Nd}-]+(\.[\p{L}\p{Nd}-]+)+$/u.test(text);
+  }
+
+  /* Reads the link and sets the whole page from it, so nothing of an earlier
+     link is left. Data reaches the DOM via textContent and href only, never
+     markup. */
+  function show() {
+    /* Hash only, never query: the draft never touches a server. The hash
+       was single-encoded at the Air (the SINGLE-ENCODE GUARD's territory);
+       URLSearchParams decodes it exactly once here. The Air never emits a
+       raw '+', so the parser's plus-as-space rule has nothing to bite. */
+    var params = new URLSearchParams(location.hash.slice(1));
+    var to = (params.get("to") || "").trim();
+    /* Each line end, CR LF, CR or LF, is one: a space in the subject, one
+       line break in the text. */
+    var subject = (params.get("subject") || "").replace(/\r\n?|\n/g, " ");
+    var body = (params.get("body") || "").replace(/\r\n?/g, "\n");
+    var draft = !!to && !!(subject + body).trim();
+    var good = draft && isAddress(to);
+    var g = el("gmail"), m = el("mailto");
+    if (good) {
+      /* Gmail iOS app URL scheme: opens the app compose prefilled. No web
+         session, no cookies, no OAuth anywhere in the chain. */
+      g.setAttribute("href", "googlegmail://co?to=" + enc(to) +
+        "&subject=" + enc(subject) + "&body=" + enc(body));
+      /* Fallback: the phone's default mail app. The address keeps its @, +
+         and = as they are; newlines ride CRLF per RFC 6068. */
+      m.setAttribute("href", "mailto:" +
+        enc(to).replace(/%(40|2B|3D)/g, decodeURIComponent) +
+        "?subject=" + enc(subject) +
+        "&body=" + enc(body.replace(/\n/g, "\r\n")));
+    } else {
+      g.removeAttribute("href");
+      m.removeAttribute("href");
+    }
+    g.hidden = m.hidden = el("preview").hidden = !good;
+    el("empty").hidden = draft;
+    el("refused").hidden = !draft || good;
+    el("preview").textContent = good ? "To: " + to + (subject ? " / " + subject : "") : "";
+    return good;
+  }
+
+  show();
+  /* Another link followed in the same open tab changes only the hash. */
+  window.addEventListener("hashchange", show);
+  /* A press reads the link once more, so it always opens the one that is in
+     the address bar. */
+  ["gmail", "mailto"].forEach(function (id) {
+    el(id).addEventListener("click", function (event) {
+      if (!show()) event.preventDefault();
+    });
+  });
 }());
 </script>
 </body>
