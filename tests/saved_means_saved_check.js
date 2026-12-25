@@ -286,6 +286,12 @@ function twoTabs(){
     expect('6. each tab saves to its own project',[kept(store),a.alerts.concat(b.alerts)],[['One, by A',null,'Three, by B'],[]]);
     expect('6. and opens it again after a reload',[sm(open(store,a.session)),sm(open(store,b.session))],['One, by A','Three, by B']);
   });
+  group('6. a browser that refuses tab storage',function(){
+    var store=storeOf(['One',null,'Three']), a=open(store,'blocked'), b=open(store,'blocked');
+    b.app.loadSlot(2);
+    type(a,'One, by A'); a.advance(3000); type(b,'Three, by B'); b.advance(3000);
+    expect('6. where the browser refuses tab storage, each open tab still saves to its own project',[kept(store),a.alerts.concat(b.alerts)],[['One, by A',null,'Three, by B'],[]]);
+  });
   group('6. one project in two tabs',function(){
     var store=storeOf(['One']), a=open(store), b=open(store);
     type(a,'One, by A'); a.advance(3000); type(b,'One, by B'); b.advance(3000);
@@ -395,6 +401,10 @@ function twoTabs(){
       press(a,a.el(list+'-entries').kids[1].innerHTML,k[5]);
       var c=card(b,list,'Old entry'); editBox(b,c).value='Old entry, edited'; press(b,c,k[4]);
       expect('8. '+list+': one of two equal entries is deleted, and the other tab still finds its own',[entries(store,key),b.alerts],[['Twin','Old entry, edited'],[]]);
+      store[key]=JSON.stringify([old('Twin'),old('Twin')]);
+      var one=open(store), boxes=one.el(list+'-entries').kids.map(function(k){return editBox(one,k.innerHTML);});
+      boxes[0].value='First box'; boxes[1].value='Second box'; press(one,one.el(list+'-entries').kids[1].innerHTML,k[4]);
+      expect('8. '+list+': an edit in the second of two equal entries is the one that is saved, in its place',entries(store,key),['Twin','Second box']);
       var crafted=[old('Crafted')]; crafted[0].id="x');MADE_PROBE('";
       var file={}; file[list]=crafted; imported(a,file);
       expect('8. '+list+': an identity from a file never reaches the page as code',a.el(list+'-entries').kids.map(function(x){return x.innerHTML.indexOf('MADE_PROBE');}),[-1]);

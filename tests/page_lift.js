@@ -113,6 +113,7 @@ function run(page,code){
 // tab.deaf=true makes fetch ignore an abort, as when the answer is already in.
 // tab.full, a function, says which keys localStorage has no room for.
 // session is the tab's own storage: pass tab.session again to reload that tab.
+// The session 'blocked' stands for a browser that refuses tab storage.
 // tab.confirms holds the answers the next confirm boxes get; none left is yes.
 function whole(html,store,names,session){
   var tab={session:session||{},full:null,requests:[],alerts:[],asked:[],confirms:[],blobs:[],deaf:false,store:store};
@@ -172,6 +173,7 @@ function whole(html,store,names,session){
     addEventListener:listen,removeEventListener:function(){}
   };
   var held=storage(store), put=held.setItem;
+  function refused(){throw new Error('fixture: tab storage is blocked');}
   held.setItem=function(k,x){
     if(tab.full&&tab.full(k))throw new Error('fixture: storage is full');
     put(k,x);
@@ -179,7 +181,7 @@ function whole(html,store,names,session){
   var page={
     document:document,
     localStorage:held,
-    sessionStorage:storage(tab.session),
+    sessionStorage:tab.session==='blocked'?{getItem:refused,setItem:refused,removeItem:refused}:storage(tab.session),
     navigator:{userAgent:'fixture (desktop)'},
     fetch:function(url,opts){
       return new Promise(function(done,fail){
