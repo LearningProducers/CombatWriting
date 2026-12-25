@@ -21,7 +21,8 @@
 //   5. The 404 retry: the ordinary one goes out once on the new model with
 //      the first request's draft, brief, question and crew notes, whatever
 //      was typed since. None goes out after a disarm, a key removal, a key
-//      change, a cancel, a switched-off slot or a project change.
+//      change, a cancel, a switched-off slot (in this tab or another) or a
+//      project change. With no model left, the field says so.
 //   6. The key check: an ordinary one stores the key. One whose key was
 //      removed or replaced while it waited stores nothing, reports nothing
 //      as validated and leaves the catalog alone.
@@ -225,6 +226,13 @@ function good(r){r.answer(200,{choices:[{message:{content:REPLY}}],message:{cont
     good(both[1]); await tab.settle();
     expect('5. '+name+': its reply lands under the notice and the button is back',[/^Slot A moved: /.test(tab.el(field).value),tab.el(field).value.slice(-REPLY.length),busy(tab,btn)],[true,REPLY,false]);
   });
+  for(const [name,field,btn,fire] of GROQ)await group('5. '+name+', no model left',async function(){
+    var tab=await open();
+    await dead(tab,fire);
+    catalogs(tab).forEach(function(c){if(c.open)c.answer(200,{data:[ONE_B]});}); await tab.settle();
+    expect('5. '+name+', no model left for the slot: the field says so and the button is back',
+      [/no second voice remains/.test(tab.el(field).value),busy(tab,btn),chats(tab).length],[true,false,1]);
+  });
   await group('5. a long draft on the retry',async function(){
     var tab=await open(), long=new Array(9000).join('word ')+'end';
     tab.el('sm').value=long; tab.el('human-notes').value=QUESTION;
@@ -242,7 +250,8 @@ function good(r){r.answer(200,{choices:[{message:{content:REPLY}}],message:{cont
     ['a key removal with the crew not armed',function(t){t.read('groqArmed=false');t.app.removeGroqKey();}],
     ['a new key',function(t){t.store.cw_groq_key=KEY_TWO;}],
     ['a cancel',function(t){t.app.abortGroq('a');}],
-    ['the slot switched off',function(t){t.app.saveGroqSlotEnabled('a',false);}]
+    ['the slot switched off',function(t){t.app.saveGroqSlotEnabled('a',false);}],
+    ['the slot switched off in another tab',function(t){t.store.cw_groq_slot_a_enabled='0';}]
   ].concat(CHANGES);
   for(const [name,field,btn,fire] of GROQ)for(const [change,go] of ENDS)for(const when of ['before the 404','while the catalog is read'])await group('5. '+name+', '+change+' '+when,async function(){
     var tab=await open(); tab.deaf=true;

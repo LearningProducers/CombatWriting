@@ -82,11 +82,11 @@
 ║  L 4429– 4463  downloadApp (9-site version sync gate)                        ║
 ║  L 4464– 4901  *** Print Path Provenance (v36.0): printSummary ***           ║
 ║  L 4902– 5190  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5191– 5580  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 5581– 6069  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6070– 6293  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6294– 6608  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 6609– 6692  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 5191– 5589  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
+║  L 5590– 6078  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
+║  L 6079– 6302  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
+║  L 6303– 6617  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 6618– 6701  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -5530,11 +5530,20 @@ async function healGroqSlot(slot, key, deadModel, wanted){
 
 // v41.14: a round answered 404. -> true when the same round may go out once
 // more, on the slot's new model. false when it has ended: it was stopped, its
-// key was removed or replaced during the wait, or no model is left.
+// key was removed or replaced or its slot switched off during the wait, in
+// this tab or another, or no model is left.
 async function groqRunMoved(run, model, mc){
-  var wanted=function(){ return isModelRunOpen(run) && localStorage.getItem('cw_groq_key')===run.key; };
+  var ended=false;
+  // Asked before the catalog is read and again before the answer is used. A
+  // slot the answer itself leaves with no model is switched off after that,
+  // and its round ends with the message that says so.
+  var wanted=function(){
+    var on=localStorage.getItem(GROQ_SLOT_MAP[run.slot].enabledKey);
+    if(!isModelRunOpen(run) || localStorage.getItem('cw_groq_key')!==run.key || (on!==null?on:(run.slot==='c'?'0':'1'))!=='1') ended=true;
+    return !ended;
+  };
   var healed=wanted() ? await healGroqSlot(run.slot, run.key, model, wanted) : '';
-  if(!wanted()){ endModelRun(run,''); return false; }
+  if(ended || (healed && !wanted())){ endModelRun(run,''); return false; }
   run.notice=groqDeadSlotMessage(run.slot, mc, healed);
   if(!healed) endModelRun(run,run.notice);
   return !!healed;
@@ -6294,7 +6303,7 @@ function abortGroq(slot){
 // v41.14 — first is given on the 404 retry only: the open request of the first
 // round. Its texts (first.asked) go out again; only the model is new.
 async function fireGroq(slot,first){
-  var key=localStorage.getItem('cw_groq_key');
+  var key=first?first.key:localStorage.getItem('cw_groq_key');
   if(!key)return;
   var cfg=GROQ_SLOT_MAP[slot];
   var model=getSlotModel(slot);
@@ -6303,7 +6312,7 @@ async function fireGroq(slot,first){
   var sm=first?first.asked.sm:g('sm').value.trim();
   var ctx=first?first.asked.ctx:g('context').value.trim();
   var outEl=g(cfg.outputField);
-  if(!model){if(outEl)outEl.value=groqNoVoiceMessage(slot);return;}
+  if(!model){endModelRun(first);if(outEl)outEl.value=groqNoVoiceMessage(slot);return;}
   if(!sm&&!ctx){if(outEl)outEl.value='Add Source Material and Context Brief before running Groq';return;}
   // v41.12 — The round's tag and the draft it reads, taken before any trim:
   // the rating round reads the Source Material; the context acknowledgment
@@ -6407,14 +6416,14 @@ function fireGroqAll(){
 }
 
 async function fireGroqCustom(slot,customPrompt,sm,ctx,impressionsOnly,first){
-  var key=localStorage.getItem('cw_groq_key');
+  var key=first?first.key:localStorage.getItem('cw_groq_key');
   if(!key)return;
   var cfg=GROQ_SLOT_MAP[slot];
   var model=getSlotModel(slot);
   var mc=getModelConfig(model);
   var selfName=mc.label;
   var outEl=g(cfg.outputField);
-  if(!model){if(outEl)outEl.value=groqNoVoiceMessage(slot);return;}
+  if(!model){endModelRun(first);if(outEl)outEl.value=groqNoVoiceMessage(slot);return;}
   var fireBtn=g('groq-fire-'+slot), abortBtn=g('groq-abort-'+slot);
   var run=first||openModelRun(slot,outEl,fireBtn,abortBtn);
   if(fireBtn){fireBtn.disabled=true;fireBtn.innerHTML='<span class="spin">⟳</span>';}
@@ -6496,18 +6505,18 @@ function removeGroqKey(){
 }
 
 async function fireGroqBattle(slot,fieldId,first){
-  var key=localStorage.getItem('cw_groq_key');
+  var key=first?first.key:localStorage.getItem('cw_groq_key');
   if(!key)return;
   var cfg=GROQ_BATTLE_SLOT_MAP[slot];
   var stored=localStorage.getItem(cfg.enabledKey);
   var enabled=(stored!==null?stored:(slot==='c'?'0':'1'))==='1';
-  if(!enabled){alert('Slot '+slot.toUpperCase()+' is not enabled. Enable it in AI CREW setup.');return;}
+  if(!enabled&&!first){alert('Slot '+slot.toUpperCase()+' is not enabled. Enable it in AI CREW setup.');return;}
   var fd=first?first.asked.fd:(v('final-draft')||'');
   var withFd=first?first.asked.withFd:synthFdEnabled;
   var model=getSlotModel(slot);
   var mc=getModelConfig(model);
   var selfName=mc.label;
-  if(!model){var noneEl=g(cfg.outputField);if(noneEl)noneEl.value=groqNoVoiceMessage(slot);return;}
+  if(!model){endModelRun(first);var noneEl=g(cfg.outputField);if(noneEl)noneEl.value=groqNoVoiceMessage(slot);return;}
   var isFormat=(fieldId==='snratio'||fieldId==='redflag');
   if(isFormat&&!fd){alert('Final Draft is empty. Add your final draft to Battle first.');return;}
   var fieldContent=first?first.asked.text:(v(fieldId)||'');
