@@ -71,22 +71,22 @@
 ║  L 3008– 3149  Ollama drawer toggle, mode toggle, poll, capability banner    ║
 ║  L 3150– 3503  buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires ║
 ║  L 3504– 3695  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
-║  L 3696– 3827  exportAll, importState, clearSession                          ║
-║  L 3828– 3935  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
-║  L 3936– 4076  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
-║  L 4077– 4148  Battle prefixes, labels, counters, cpBattle                   ║
-║  L 4149– 4443  Slot manager: load/save/switch/render, newSession             ║
-║  L 4444– 4485  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
-║  L 4486– 4583  Insight Vault load/save/render/edit                           ║
-║  L 4584– 4640  Canon load/save/render/publish                                ║
-║  L 4641– 4675  downloadApp (9-site version sync gate)                        ║
-║  L 4676– 5113  *** Print Path Provenance (v36.0): printSummary ***           ║
-║  L 5114– 5404  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5405– 5805  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 5806– 6294  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6295– 6518  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6519– 6833  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 6834– 6917  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 3696– 3829  exportAll, importState, clearSession                          ║
+║  L 3830– 3937  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
+║  L 3938– 4078  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
+║  L 4079– 4150  Battle prefixes, labels, counters, cpBattle                   ║
+║  L 4151– 4455  Slot manager: load/save/switch/render, newSession             ║
+║  L 4456– 4497  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
+║  L 4498– 4595  Insight Vault load/save/render/edit                           ║
+║  L 4596– 4652  Canon load/save/render/publish                                ║
+║  L 4653– 4687  downloadApp (9-site version sync gate)                        ║
+║  L 4688– 5125  *** Print Path Provenance (v36.0): printSummary ***           ║
+║  L 5126– 5416  Plain-text summary export; INIT (session restore at boot)     ║
+║  L 5417– 5817  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
+║  L 5818– 6306  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
+║  L 6307– 6530  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
+║  L 6531– 6845  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 6846– 6929  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -3753,6 +3753,8 @@ function importState(evt){
       // then to the page. The open project's slot takes the session's text, so
       // both say the same. A session with no slot list takes an empty slot.
       const hasText=TEXT_FIELDS.some(id=>st[id]&&st[id].trim());
+      // The open project stays where it is saved, so what is typed goes there first.
+      if(!raw.slots&&hasText&&!savePending()){alert(saveProblem);return;}
       const slots=raw.slots||ldSlots();
       let idx=raw.slots&&raw.activeSlot!==undefined?raw.activeSlot:getActiveSlot();
       if(!raw.slots&&hasText&&slots[idx]){
@@ -4154,7 +4156,12 @@ const SLOTS_KEY = 'cw_slots_v1';
 const ACTIVE_SLOT_KEY = 'cw_active_slot_v1';
 
 function ldSlots() {
-  try { return JSON.parse(localStorage.getItem(SLOTS_KEY) || '[]'); } catch(_) { return []; }
+  try { const slots = JSON.parse(localStorage.getItem(SLOTS_KEY) || '[]'); return Array.isArray(slots) ? slots : []; } catch(_) { return []; }
+}
+// v41.15 — true when what is stored under the slot list is something else. A
+// save then writes nothing over it and says so.
+function slotsDamaged() {
+  try { const slots = JSON.parse(localStorage.getItem(SLOTS_KEY) || '[]'); return slots !== null && !Array.isArray(slots); } catch(_) { return false; }
 }
 // v41.15 — Every write to storage says whether it worked: true or false.
 function putStored(key, value) {
@@ -4245,6 +4252,11 @@ function captureCurrentState() {
 // and this one goes to an empty slot, and the person is told. With no empty
 // slot nothing is written.
 function saveCurrentToSlot(idx, noTitle) {
+  if (slotsDamaged()) {
+    showSaveState('⚠ SAVE FAILED', '', 6000);
+    saveProblem = 'The saved projects cannot be read. This project is not saved and stays open.';
+    return false;
+  }
   const slots = ldSlots(), was = getActiveSlot(), seen = tabSeen, state = captureCurrentState();
   let moved = '';
   if (idx === was && slotChanged(slots[idx], state)) {

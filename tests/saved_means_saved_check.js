@@ -181,6 +181,28 @@ group('1. a visit with nothing typed',function(){
   });
 });
 
+group('2. a session file after a failed save',function(){
+  // Room for a small file, none for the long text on the page.
+  var store=storeOf(['One']), tab=open(store), long=new Array(2000).join('long text ');
+  tab.full=function(k,x){return x.length>9000;}; type(tab,long); tab.advance(3000);
+  expect('2. a long text with no room says the save failed',/SAVE FAILED/.test(label(tab)),true);
+  imported(tab,{session:{sm:'From the file'}});
+  expect('2. a small session file does not take its place, and the person is told',[sm(tab)===long,kept(store),saysSaved(tab),tab.alerts.length],[true,['One'],false,1]);
+  tab.full=null; imported(tab,{session:{sm:'From the file'}});
+  expect('2. with room again the text is saved first',[sm(tab),kept(store)[0]===long,kept(store)[1]],['From the file',true,'From the file']);
+});
+[['a word','"word"'],['an object','{"a":1}'],['a number','5']].forEach(function(d){
+  group('2. a slot list damaged into '+d[0],function(){
+    var store={}; store[SLOTS]=d[1]; var tab=open(store);
+    type(tab,'Typed text'); tab.advance(500);
+    expect('2. a slot list damaged into '+d[0]+': the page says the save failed, writes nothing over it and keeps the text',[/SAVE FAILED/.test(label(tab)),saysSaved(tab),store[SLOTS],sm(tab)],[true,false,d[1],'Typed text']);
+    tab.app.exportAll();
+    expect('2. a slot list damaged into '+d[0]+': the export still holds the text',JSON.parse(tab.blobs[0]).session.sm,'Typed text');
+    tab.app.openSlotsOverlay(); tab.app.newSession();
+    expect('2. a slot list damaged into '+d[0]+': the text is not left behind',sm(tab),'Typed text');
+  });
+});
+
 // 3. The export.
 [0,100,400].forEach(function(ms){
   group('3. an export at '+ms,function(){
@@ -307,6 +329,8 @@ function twoTabs(){
     expect('6. every slot full: nothing is written over, the text stays, it does not say saved, the person is told',[kept(store),sm(b),saysSaved(b),b.alerts.length],[after,'One, by B',false,1]);
     b.app.loadSlot(2);
     expect('6. every slot full: the tab does not leave the unsaved text',[sm(b),b.app.getActiveSlot(),b.alerts.length],['One, by B',0,2]);
+    imported(b,{session:{sm:'From the file'}});
+    expect('6. every slot full: nor does a session file take its place',[sm(b),kept(store),b.alerts.length],['One, by B',after,3]);
     b.app.deleteSlot(4); type(b,'One, by B again'); b.advance(3000);
     expect('6. with a slot free again it is saved there',[kept(store)[0],kept(store)[4]],['One, by A','One, by B again']);
   });

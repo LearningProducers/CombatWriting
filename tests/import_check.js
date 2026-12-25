@@ -137,7 +137,7 @@ var FNS=['sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','res
   'renderVault','renderCanon','renderSlotsOverlay','logVault','publishCanon','saveCurrentToSlot','captureCurrentState',
   'exportAll','importState','settledText','stopModelRuns','leaveProject',
   'putStored','putAllStored','firstEmptySlot','saveFailed','showSaveState','savePending','nothingPending','pageHasText',
-  'keepTabSlot','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','shownById','groqDraftHash'];
+  'slotsDamaged','keepTabSlot','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','shownById','groqDraftHash'];
 // The start-up block: the page's one immediately run function that restores
 // the session and renders the vault and the canon.
 var bootAt=html.indexOf('(function(){\n  isRestoring=true;');
