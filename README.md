@@ -5,7 +5,7 @@
 Combat Writing is a single HTML file that battle-tests your communications.
 You bring the draft and the context; a crew of AI models attacks it from
 several angles; the weak parts get exposed and the strong parts survive.
-This README describes v41.13.
+This README describes v41.14.
 
 ## What it does
 
@@ -53,14 +53,14 @@ seconds what the local model is reliable for and what it is not.
 Open [combatwriting.learningproducers.com](https://combatwriting.learningproducers.com).
 
 Or press DOWNLOAD in the header, save the file it offers
-(`CombatWriting_v41.13.html`), and open it from your disk: the app runs from a
+(`CombatWriting_v41.14.html`), and open it from your disk: the app runs from a
 file, works offline once you have a copy, and keeps your session in the
 browser's own storage. No build, no server, no dependencies. The page has a
 phone layout; offline AI needs a desktop with Ollama.
 
 For Claude Code there is the [Combat Writing plugin for Claude Code](https://github.com/LearningProducers/CombatWriting-Plugin); its README describes Combat Writing as "a 19-step method in four stages, Strategy, Sparring, Battle, Champion, in which a draft is attacked by several AI models, rated against written rules, and the record shows what was caught."
 
-## What changed at v41.8, v41.9, v41.10, v41.11, v41.12 and v41.13
+## What changed at v41.8, v41.9, v41.10, v41.11, v41.12, v41.13 and v41.14
 
 The previous README was born with the v41.7 public source and had its crew
 sentence updated at v41.8; everything else on this page is new.
@@ -112,6 +112,14 @@ sentence updated at v41.8; everything else on this page is new.
   Saved slots: a crew note in a slot whose draft number is not a whole
   number up to 1,000 is dropped when the slot loads, so a crafted slot can
   no longer stop the page at every load.
+- **v41.14.** A reply, a retry and a key check stay with the project, the
+  request and the key they belong to. Opening another project (a new
+  session, a clear, an import, a slot load, a delete of the active slot)
+  ends the requests still out: the project left behind keeps the answer it
+  had, and the new one starts with every button ready. A retry on a slot's
+  new model sends the texts of the first request. DISARM and the cancel
+  button end every request of the slot, waiting starts and retries
+  included. The "Groq thinking" line is never saved as an answer.
 
 The repository also carries `gmail.html`, a separate one-page tool that
 opens a prefilled Gmail compose from a link. It is not part of Combat

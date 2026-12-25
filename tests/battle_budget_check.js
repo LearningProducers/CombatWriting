@@ -72,17 +72,18 @@ var page={
   synthFdEnabled:false,
   groqMemoryEnabled:false,
   groqMemory:{a:[],b:[],c:[]},
-  groqAbortControllers:{a:null,b:null,c:null},
+  groqMemoryNow:function(){return {notes:[],draft:null};},
   appendGroqMemory:function(){},
   buildGroqMessages:function(slot,sys,user){return [{role:'system',content:sys},{role:'user',content:user}];}
 };
 var names=Object.keys(page);
 var source=[
-  'VENDOR_BUDGET','GROQ_NO_VOICE','GROQ_FAMILY_A','GROQ_FAMILY_B','GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP'
+  'VENDOR_BUDGET','GROQ_NO_VOICE','GROQ_FAMILY_A','GROQ_FAMILY_B','GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP','modelRuns'
 ].map(extractVar).concat([
   'groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','readStoredSlotModel','getSlotModel',
   'getSlotConfig','getModelLabel','getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens',
-  'getMaxTokens','groqBudgetError','fireGroqBattle'
+  'getMaxTokens','groqBudgetError','fireGroqBattle',
+  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText'
 ].map(extractFn)).join('\n');
 var app=new Function(names.join(','),
   'var MODEL_CONFIG={};\n'+source+

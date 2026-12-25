@@ -42,7 +42,7 @@
 //   7. The panel. Every sentence of the memory text in the AI crew setup is
 //      on a list here, and each one is tied to checks above or run beside it.
 //      A sentence added to the panel without a check fails.
-//   8. The version. APP_VERSION is v41.13.
+//   8. The version. APP_VERSION is v41.14.
 //
 // What it does not pin: what a real model does with the block (the gauntlet,
 // a ship gate run outside this page's tests), how the folds look (measured in
@@ -109,7 +109,6 @@ var page={
   ollamaMode:false,
   battleCounters:{sfq:0,sn:0},
   battleLastCopied:{sfq:null,sn:null},
-  groqAbortControllers:{a:null,b:null,c:null},
   // Page functions the memory path calls and this check does not measure.
   ts:function(){return 'fixture time';},
   checkComplete:function(){}, syncGroqLabels:function(){}, closeSlotsOverlay:function(){}, renderSlotsOverlay:function(){},
@@ -120,7 +119,7 @@ var page={
 };
 var VARS=['VENDOR_BUDGET','GROQ_NO_VOICE','GROQ_FAMILY_A','GROQ_FAMILY_B','GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP',
   'groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','groqDrafts','GROQ_NOTE_MAX_WORDS',
-  'GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS'];
+  'GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS','modelRuns'];
 var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX'];
 var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','readStoredSlotModel','getSlotModel',
   'getSlotConfig','getModelLabel','getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens',
@@ -130,7 +129,8 @@ var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','r
   'groqMemorySentText','showGroqMemorySent','resetGroqMemoryFolds','appendGroqMemory','updateMemoryBadges',
   'saveGroqMemoryToggle','sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot',
   'ldSlots','svSlots','getActiveSlot','setActiveSlot','captureCurrentState','saveCurrentToSlot','loadSlot',
-  'deleteSlot','newSession','clearSession','importState','fireGroq','fireGroqCustom','fireGroqBattle'];
+  'deleteSlot','newSession','clearSession','importState','fireGroq','fireGroqCustom','fireGroqBattle','groqMemoryNow',
+  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText','leaveProject'];
 var source=CONSTS.map(extractConst).concat(VARS.map(extractVar)).concat(FNS.map(extractFn)).filter(Boolean).join('\n');
 var app=lift.run(page,
   'var MODEL_CONFIG={}; var synthFdEnabled=false; var lastSavedSnapshot="";\n'+source+
@@ -670,8 +670,8 @@ var PANEL=[
 
   // 8. The version (read before the panel, which names it).
   var version=(/\nconst APP_VERSION='([^']*)'/.exec(html)||[])[1];
-  expect('8. APP_VERSION',version,'v41.13');
-  hold('version',version==='v41.13');
+  expect('8. APP_VERSION',version,'v41.14');
+  hold('version',version==='v41.14');
 
   // 7. The panel: every sentence, each held to the checks named beside it.
   await group('7. the panel',async function(){
