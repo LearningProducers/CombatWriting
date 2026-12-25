@@ -70,6 +70,7 @@ var page={
   AbortController:AbortController,
   CW_CONTEXT:'',
   synthFdEnabled:false,
+  ollamaMode:false,
   groqMemoryEnabled:false,
   groqMemory:{a:[],b:[],c:[]},
   groqMemoryNow:function(){return {notes:[],draft:null};},

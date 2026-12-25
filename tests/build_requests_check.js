@@ -224,6 +224,7 @@ function referencePage(catalog){
     localStorage:lift.storage(store),
     alert:function(m){alerts.push(String(m));},
     onFC:function(){},
+    ollamaMode:false,
     fetch:function(url,opts){
       sends.push({url:String(url),body:JSON.parse(opts.body)});
       return Promise.resolve({status:200,json:function(){return Promise.resolve({choices:[{message:{content:state.reply}}]});}});

@@ -223,6 +223,7 @@ function freshPage(html,catalogText){
     alert:function(m){log.alerts.push(String(m));},
     console:{log:function(){},info:function(){},warn:function(){},error:function(){}},
     setTimeout:function(){return 0;},
+    ollamaMode:false,
     AbortController:AbortController,
     // The page's autosave. It runs after the request is built.
     onFC:function(){}, saveCurrentToSlot:function(){},

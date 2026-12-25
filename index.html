@@ -85,8 +85,8 @@
 ║  L 5581– 6025  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
 ║  L 6026– 6556  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
 ║  L 6557– 6785  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6786– 7111  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 7112– 7195  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 6786– 7117  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 7118– 7201  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -6786,6 +6786,8 @@ function abortGroq(slot){
 // v41.14 — first is given on the 404 retry only: the open request of the first
 // round. Its texts (first.asked) go out again; only the model is new.
 async function fireGroq(slot,first){
+  // v41.22 — nothing goes to Groq while offline shows, a retry included
+  if(ollamaMode){failModelRun(first,'cancelled.');return;}
   var key=first?first.key:localStorage.getItem('cw_groq_key');
   if(!key)return;
   var cfg=GROQ_SLOT_MAP[slot];
@@ -6902,6 +6904,8 @@ function fireGroqAll(){
 }
 
 async function fireGroqCustom(slot,customPrompt,sm,ctx,impressionsOnly,first){
+  // v41.22 — nothing goes to Groq while offline shows, a retry included
+  if(ollamaMode){failModelRun(first,'cancelled.');return;}
   var key=first?first.key:localStorage.getItem('cw_groq_key');
   if(!key)return;
   var cfg=GROQ_SLOT_MAP[slot];
@@ -6995,6 +6999,8 @@ function removeGroqKey(){
 }
 
 async function fireGroqBattle(slot,fieldId,first){
+  // v41.22 — nothing goes to Groq while offline shows, a retry included
+  if(ollamaMode){failModelRun(first,'cancelled.');return;}
   var key=first?first.key:localStorage.getItem('cw_groq_key');
   if(!key)return;
   var cfg=GROQ_BATTLE_SLOT_MAP[slot];

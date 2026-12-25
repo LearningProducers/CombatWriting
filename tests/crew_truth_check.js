@@ -13,6 +13,8 @@
 //   3. The key check: only a 401 is a bad key. No connection, 403, 429, a 500,
 //      an empty list and an answer that cannot be read each say what they are.
 //      Nothing is stored, and a stored key and what was typed are kept.
+//   4. While offline shows, no crew round goes out, called straight, as a
+//      staggered start or as a retry, and none leaves a button off.
 //
 // Run from the repo root:   node tests/crew_truth_check.js
 // Optional first argument: a path to a different index.html to measure.
@@ -38,7 +40,7 @@ async function group(label,fn){
 }
 process.on('unhandledRejection',function(e){fail('a promise the page left unhandled',String(e&&e.message||e));});
 
-var NAMES=['saveGroqKey','saveGroqSlotModel','saveGroqSlotEnabled','armGroq','fireGroq'];
+var NAMES=['saveGroqKey','saveGroqSlotModel','saveGroqSlotEnabled','armGroq','fireGroq','fireGroqCustom','fireGroqCustomPrompt','fireGroqAll','fireGroqBattle','toggleOllamaMode','exitOllamaMode'];
 function model(id,owner,made){return {id:id,object:'model',created:made,owned_by:owner,active:true,context_window:65536,max_completion_tokens:8192};}
 var A=model('openai/gpt-oss-120b','OpenAI',3), B=model('qwen/fixture-9b','Qwen',2), A2=model('openai/gpt-oss-20b','OpenAI',1);
 var KEY='gsk_fixtureKEYfixtureKEY01', KEY_TWO='gsk_fixtureKEYfixtureKEY02';
@@ -131,6 +133,35 @@ function drawer(tab,slot){return tab.el('groq-drawer-model-'+slot).textContent;}
     tab.el('groq-key-input').value=KEY; tab.app.saveGroqKey(); await tab.settle();
     tab.requests[0].answer(200,{data:[A,B]}); await tab.settle();
     expect('3. a good key is stored as before',[tab.store.cw_groq_key,/^Key validated/.test(tab.el('groq-key-status').textContent)],[KEY,true]);
+  });
+
+  // 4. Offline.
+  async function offline(){
+    var tab=lift.whole(html,{cw_groq_key:KEY},NAMES);
+    tab.requests.forEach(function(r){r.answer(200,/api\.groq/.test(r.url)?{data:[A,B]}:{models:[{name:'dolphin3:latest'}]});}); await tab.settle(); tab.requests.length=0;
+    ['sm','context','final-draft','human-notes','fq','sfq','nav','sn'].forEach(function(id){tab.el(id).value='Invented text.';});
+    return tab;
+  }
+  function crew(tab){return tab.requests.filter(function(r){return /api\.groq/.test(r.url);});}
+  for(const [name,fire] of [['the rating round',function(t){t.app.fireGroq('a');}],['the crew prompt',function(t){t.app.fireGroqCustom('a','Q?','Draft.','Brief.',false);}],['the crew prompt from its button',function(t){t.app.fireGroqCustomPrompt('a');}],
+    ['the whole crew',function(t){t.app.fireGroqAll();t.advance(5000);}],['a Battle round',function(t){t.app.fireGroqBattle('a','sfq');}],['the S/N round',function(t){t.app.fireGroqBattle('b','snratio');}]])await group('4. '+name,async function(){
+    var tab=await offline(); tab.app.toggleOllamaMode(); fire(tab); await tab.settle();
+    expect('4. '+name+', offline: nothing is sent, no waiting line, no button off',[crew(tab).length,tab.el('r-x1').value,tab.el('battle-groq-x1').value,!!tab.el('groq-fire-a').disabled],[0,'','',false]);
+    tab.app.exitOllamaMode(); fire(tab); await tab.settle();
+    expect('4. '+name+', online again: it goes out',crew(tab).length>0,true);
+  });
+  await group('4. a staggered start',async function(){
+    var tab=await offline(); tab.app.fireGroqAll(); tab.advance(500); await tab.settle(); var before=crew(tab).length;
+    tab.app.toggleOllamaMode(); tab.advance(9000); await tab.settle();
+    expect('4. a start still waiting does not go out once offline shows',[before,crew(tab).length],[1,1]);
+  });
+  for(const [name,box,btn,fire] of [['the rating round','r-x1','groq-fire-a',function(t){t.app.fireGroq('a');}],['the crew prompt','r-x1','groq-fire-a',function(t){t.app.fireGroqCustomPrompt('a');}],['a Battle round','battle-groq-x1','gbb-a-fq',function(t){t.app.fireGroqBattle('a','fq');}]])for(const armed of [true,false])await group('4. a retry, '+name,async function(){
+    var tab=await offline(); if(armed)tab.app.armGroq(); tab.deaf=true;
+    fire(tab); await tab.settle(); crew(tab)[0].answer(404,{error:{message:'invented'}}); await tab.settle();
+    tab.app.toggleOllamaMode();
+    crew(tab).forEach(function(r){if(r.open)r.answer(200,{data:[A2,B]});}); await tab.settle();
+    expect('4. a retry of '+name+(armed?'':', crew not armed')+': none goes out once offline shows, and nothing is stuck',
+      [crew(tab).filter(function(r){return /completions/.test(r.url);}).length,tab.el(box).value,!!tab.el(btn).disabled],[1,'',false]);
   });
 
   finished=true;
