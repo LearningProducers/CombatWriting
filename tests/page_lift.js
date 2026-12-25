@@ -6,8 +6,8 @@
 // (its name does not end in _check.js, so the workflow does not run it) and
 // it prints nothing.
 //
-// Used by tests/crew_memory_check.js, tests/build_requests.js and
-// tests/build_requests_check.js:
+// Used by tests/crew_memory_check.js, tests/build_requests.js,
+// tests/build_requests_check.js and tests/replies_stay_check.js:
 //
 //   var lift=require('./page_lift');
 //   var from=lift.from(html);                 // html: the text of index.html
@@ -18,6 +18,7 @@
 //   lift.storage(store)                       // a localStorage over the plain object store
 //   lift.exportsOf(['fireGroqBattle'])        // code that puts each lifted function on out
 //   lift.run(page, code)                      // run code with each member of page as a local name
+//   var tab=lift.whole(html,store,names)      // the page's whole script, run on a stand-in page
 
 // The index of the brace that closes the one at open.
 function braceEnd(src,open){
@@ -100,4 +101,103 @@ function run(page,code){
   return new Function(names.join(','),code).apply(null,names.map(function(n){return page[n];}));
 }
 
-module.exports={braceEnd:braceEnd,from:from,elements:elements,storage:storage,exportsOf:exportsOf,run:run};
+// The page's whole script, unedited, run on a stand-in page over the plain
+// object store. Two calls with one store are two tabs of one browser.
+//   tab.app[name]    each page function named in names
+//   tab.read(code)   the value of an expression inside the page's script
+//   tab.el(id)       an element; an id the markup does not have gives null to the page
+//   tab.requests     each fetch, held open: {url,opts,open,answer(status,data),fail(error)}
+//   tab.advance(ms)  moves the clock; a timer runs only then
+//   tab.fire(type)   runs the window and document listeners of that type
+// tab.deaf=true makes fetch ignore an abort, as when the answer is already in.
+// tab.confirms holds the answers the next confirm boxes get; none left is yes.
+function whole(html,store,names){
+  var tab={requests:[],alerts:[],asked:[],confirms:[],blobs:[],deaf:false,store:store};
+  var now=0,timers=[],seq=0,listeners={};
+  var texts={};
+  html.replace(/<button\b[^>]*\bid="([^"]+)"[^>]*>([^<]*)</g,function(m,id,text){texts[id]=text;return m;});
+  function dress(e,id){
+    e.kids=[]; e.open=false;
+    if(texts[id])e.textContent=texts[id];
+    var inner='';
+    Object.defineProperty(e,'innerHTML',{get:function(){return inner;},set:function(x){inner=String(x);e.kids.length=0;}});
+    Object.defineProperty(e,'firstChild',{get:function(){return e.kids[0]||null;}});
+    e.appendChild=function(k){k.parent=e;e.kids.push(k);return k;};
+    e.removeChild=function(k){var i=e.kids.indexOf(k);if(i>=0)e.kids.splice(i,1);return k;};
+    e.remove=function(){if(e.parent)e.parent.removeChild(e);};
+    e.querySelector=function(){return null;};
+    e.querySelectorAll=function(sel){return e.kids.filter(function(k){return (' '+k.className+' ').indexOf(' '+sel.replace(/^\./,'')+' ')>=0;});};
+    e.dispatchEvent=function(){return true;}; e.setAttribute=function(){}; e.click=function(){}; e.focus=function(){};
+  }
+  var el=tab.el=elements(dress), made=0;
+  function has(id){return html.indexOf(' id="'+id+'"')>=0;}
+  function listen(type,fn){(listeners[type]=listeners[type]||[]).push(fn);}
+  function timer(fn,ms,every){timers.push({id:++seq,at:now+(Number(ms)||0),fn:fn,every:every?Math.max(1,Number(ms)||0):0});return seq;}
+  function drop(id){timers=timers.filter(function(t){return t.id!==id;});}
+  tab.advance=function(ms){
+    var until=now+ms,due;
+    while((due=timers.filter(function(t){return t.at<=until;}).sort(function(a,b){return a.at-b.at||a.id-b.id;})[0])){
+      now=due.at;
+      if(due.every)due.at+=due.every;else drop(due.id);
+      due.fn();
+    }
+    now=until;
+  };
+  tab.fire=function(type,event){(listeners[type]||[]).forEach(function(fn){fn(Object.assign({type:type,preventDefault:function(){}},event||{}));});};
+  // The page's awaits finish; the clock does not move.
+  tab.settle=async function(){for(var i=0;i<5;i++)await new Promise(function(done){setImmediate(done);});};
+  function FakeReader(){}
+  FakeReader.prototype.readAsText=function(file){this.onload({target:{result:file.text}});};
+  var document={
+    body:el('fixture body'),hidden:false,visibilityState:'visible',
+    getElementById:function(id){return has(id)?el(id):null;},
+    querySelector:function(){return null;},querySelectorAll:function(){return [];},
+    createElement:function(){return el('fixture made '+(++made));},
+    addEventListener:listen,removeEventListener:function(){}
+  };
+  var page={
+    document:document,
+    localStorage:storage(store),
+    sessionStorage:storage(tab.session={}),
+    navigator:{userAgent:'fixture (desktop)'},
+    fetch:function(url,opts){
+      return new Promise(function(done,fail){
+        var r={url:String(url),opts:opts||{},open:true};
+        r.answer=function(status,data){
+          r.open=false;
+          done({status:status,ok:status>=200&&status<300,json:function(){return Promise.resolve(data);},text:function(){return Promise.resolve(JSON.stringify(data));}});
+        };
+        r.fail=function(e){r.open=false;fail(e);};
+        var signal=r.opts.signal;
+        if(signal)signal.addEventListener('abort',function(){
+          r.aborted=true;
+          if(tab.deaf||!r.open)return;
+          var e=new Error('fixture: aborted');e.name='AbortError';r.fail(e);
+        });
+        tab.requests.push(r);
+      });
+    },
+    alert:function(m){tab.alerts.push(String(m));},
+    confirm:function(m){tab.asked.push(String(m));return tab.confirms.length?tab.confirms.shift():true;},
+    setTimeout:function(fn,ms){return timer(fn,ms,false);},
+    setInterval:function(fn,ms){return timer(fn,ms,true);},
+    clearTimeout:drop,clearInterval:drop,
+    console:{log:function(){},info:function(){},warn:function(){},error:function(){}},
+    AbortController:AbortController,
+    Event:function(type){this.type=type;},
+    FileReader:FakeReader,
+    Blob:function(parts){this.text=parts.join('');tab.blobs.push(this.text);},
+    URL:{createObjectURL:function(){return 'blob:fixture';},revokeObjectURL:function(){}}
+  };
+  var speech={cancel:function(){},getVoices:function(){return [];},addEventListener:function(){}};
+  page.speechSynthesis=speech;
+  page.window={document:document,speechSynthesis:speech,innerWidth:1280,location:{protocol:'https:'},addEventListener:listen,removeEventListener:function(){},scrollTo:function(){},
+    localStorage:page.localStorage,sessionStorage:page.sessionStorage};
+  page.addEventListener=listen;
+  var script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));
+  tab.app=run(page,script+'\nvar out={};'+exportsOf(names)+'\nout.read=function(code){return eval(code);};\nreturn out;');
+  tab.read=tab.app.read;
+  return tab;
+}
+
+module.exports={whole:whole,braceEnd:braceEnd,from:from,elements:elements,storage:storage,exportsOf:exportsOf,run:run};

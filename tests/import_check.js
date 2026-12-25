@@ -132,10 +132,10 @@ var page={
   switchTab:function(){}, showCapModal:function(){}
 };
 var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX'];
-var VARS=['GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX'];
+var VARS=['GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','modelRuns'];
 var FNS=['sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot','esc','ldVault','svVault','ldCanon','svCanon','ldSlots','svSlots','getActiveSlot','setActiveSlot',
   'renderVault','renderCanon','renderSlotsOverlay','logVault','publishCanon','saveCurrentToSlot','captureCurrentState',
-  'exportAll','importState'];
+  'exportAll','importState','settledText','stopModelRuns','leaveProject'];
 // The start-up block: the page's one immediately run function that restores
 // the session and renders the vault and the canon.
 var bootAt=html.indexOf('(function(){\n  isRestoring=true;');

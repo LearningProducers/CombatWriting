@@ -201,7 +201,7 @@ var lift=null;
 try{lift=require(LIFT);}catch(e){lift=null;}
 var VARS=['VENDOR_BUDGET','GROQ_CATALOG_KEY','GROQ_CATALOG_EXCLUDE','GROQ_CATALOG_MIN_CONTEXT','GROQ_CATALOG_MIN_OUTPUT',
   'GROQ_NO_VOICE','groqCatalog','MODEL_CONFIG','GROQ_FAMILY_A','GROQ_FAMILY_B','GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP',
-  'groqAbortControllers','groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_NOTE_MAX_WORDS','groqDrafts',
+  'modelRuns','groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_NOTE_MAX_WORDS','groqDrafts',
   'GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS','synthFdEnabled'];
 var CONSTS=['APP_VERSION','CW_CONTEXT'];
 var FNS=['groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFromRecords','makeModelConfig','buildModelRegistry',
@@ -210,7 +210,8 @@ var FNS=['groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFromRecord
   'groqBudgetError','isGroqFollowUp','groqNoteOpening','groqNoteRating','groqDraftHash','groqDraftVersion','makeGroqNote',
   'groqNoteLine','groqMemoryBlock','groqPartialNotice','groqEvictedNotice','planGroqMemory','buildGroqMessages',
   'groqMemorySentText','showGroqMemorySent','appendGroqMemory','updateMemoryBadges','saveSynthFdToggle',
-  'fireGroqCustom','fireGroqBattle'];
+  'fireGroqCustom','fireGroqBattle','groqMemoryNow',
+  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText'];
 // A fixture page that has read this catalog from its storage, as a returning
 // visitor's page does at load.
 function referencePage(catalog){
@@ -599,7 +600,7 @@ async function referenceBody(catalog,round,seed){
     // A page that changes the system message after its message builder returned it.
     var battle=lift.from(html).fn('fireGroqBattle');
     var changedAfter=variant('changed-after',function(t){
-      return t.replace(battle,battle.replace('var messages=buildGroqMessages(slot,systemPrompt,userMsg,stage,draftText);','var messages=buildGroqMessages(slot,systemPrompt,userMsg,stage,draftText);messages[0].content+=\' An invented sentence the plan does not name.\';'));
+      return t.replace(battle,battle.replace('var messages=buildGroqMessages(slot,systemPrompt,userMsg,stage,draftText,asked.memory);','var messages=buildGroqMessages(slot,systemPrompt,userMsg,stage,draftText,asked.memory);messages[0].content+=\' An invented sentence the plan does not name.\';'));
     });
     expectRefused('11. on a scratch page that adds to the system message outside its memory plan, a Battle round',run({catalog:CATALOG,rounds:[COLD_NAV]},changedAfter),1,['ferry-cold-nav',/message builder/]);
     // What is said is what was measured, not what was asked: a scratch page that holds a note

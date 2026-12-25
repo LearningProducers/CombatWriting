@@ -158,7 +158,7 @@ var KEY_FIELD='groq-key-input';
 // What is lifted from the page. Every name is required: a page that lacks one
 // cannot build, and the run says which.
 var CONSTS=['APP_VERSION','CW_CONTEXT','SLOTS_KEY','ACTIVE_SLOT_KEY'];
-var VARS=['groqArmed','groqAbortControllers','groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','GROQ_NOTE_MAX_WORDS',
+var VARS=['groqArmed','groqKeyCheck','modelRuns','groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','GROQ_NOTE_MAX_WORDS',
   'groqDrafts','GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS','VENDOR_BUDGET','GROQ_CATALOG_URL','GROQ_CATALOG_KEY',
   'GROQ_CATALOG_EXCLUDE','GROQ_CATALOG_MIN_CONTEXT','GROQ_CATALOG_MIN_OUTPUT','GROQ_NO_VOICE','GROQ_NO_CATALOG',
   'groqCatalog','groqCatalogNoticeText','MODEL_CONFIG','synthFdEnabled','GROQ_FAMILY_A','GROQ_FAMILY_B',
@@ -172,7 +172,8 @@ var FNS=['g','v','groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFr
   'planGroqMemory','buildGroqMessages','groqMemorySentText','showGroqMemorySent','resetGroqMemoryFolds',
   'appendGroqMemory','sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot',
   'updateMemoryBadges','ldSlots','getActiveSlot','syncGroqLabels','updateGroqSlotUI','updateGroqBtn','saveGroqKey',
-  'fireGroqCustomPrompt','fireGroqCustom','fireGroqBattle','initGroq'];
+  'fireGroqCustomPrompt','fireGroqCustom','fireGroqBattle','initGroq','groqMemoryNow','groqRunMoved',
+  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText'];
 
 function oneLine(text){return String(text).replace(/\s+/g,' ').trim();}
 // What a textarea holds for a typed or pasted text: no carriage returns.
