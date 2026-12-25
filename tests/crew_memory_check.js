@@ -119,7 +119,7 @@ var page={
 var VARS=['VENDOR_BUDGET','GROQ_NO_VOICE','GROQ_FAMILY_A','GROQ_FAMILY_B','GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP',
   'groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','groqDrafts','GROQ_NOTE_MAX_WORDS',
   'GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS','modelRuns'];
-var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_FULL'];
+var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_FULL','TEXT_FIELDS'];
 var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','readStoredSlotModel','getSlotModel',
   'getSlotConfig','getModelLabel','getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens',
   'truncateSparringContext','getMaxTokens','groqBudgetError',
@@ -130,10 +130,11 @@ var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','r
   'ldSlots','svSlots','getActiveSlot','setActiveSlot','captureCurrentState','saveCurrentToSlot','loadSlot',
   'deleteSlot','newSession','clearSession','importState','fireGroq','fireGroqCustom','fireGroqBattle','groqMemoryNow',
   'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText','leaveProject',
-  'putStored','putAllStored','firstEmptySlot','saveFailed','showSaveState','savePending','nothingPending','pageHasText'];
+  'putStored','putAllStored','firstEmptySlot','saveFailed','showSaveState','savePending','nothingPending','pageHasText',
+  'keepTabSlot','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','shownById'];
 var source=CONSTS.map(extractConst).concat(VARS.map(extractVar)).concat(FNS.map(extractFn)).filter(Boolean).join('\n');
 var app=lift.run(page,
-  'var MODEL_CONFIG={}; var synthFdEnabled=false; var lastSavedSnapshot="", saveTimer=null, saveStateTimer=null, isRestoring=false;\n'+source+
+  'var MODEL_CONFIG={}; var synthFdEnabled=false; var lastSavedSnapshot="", saveTimer=null, saveStateTimer=null, isRestoring=false, tabSlot=null, tabSeen=null, slotsShown=null, saveProblem="";\n'+source+
   '\nif(typeof makeModelConfig==="function")MODEL_CONFIG["fixture-one/alpha-1b"]=makeModelConfig("fixture-one/alpha-1b","fixture");'+
   '\nvar out={};'+
   lift.exportsOf(FNS)+
@@ -142,6 +143,8 @@ var app=lift.run(page,
   '\nout.drafts=function(){return typeof groqDrafts==="undefined"?undefined:groqDrafts;};'+
   '\nout.memoryOn=function(){return groqMemoryEnabled;};'+
   '\nout.setSynthFd=function(on){synthFdEnabled=!!on;};'+
+  // The storage the check writes is read as a tab just opened reads it.
+  '\nout.newTab=function(){tabSlot=null;tabSeen=null;};'+
   '\nout.cap=typeof GROQ_MEM_MAX_TURNS==="undefined"?undefined:GROQ_MEM_MAX_TURNS;'+
   '\nreturn out;'
 );
@@ -560,7 +563,7 @@ var PANEL=[
   });
   await group('6. loadSlot',async function(){
     reset(); seed('a'); seed('b');
-    store.cw_slots_v1=JSON.stringify([savedSlot(MIXED(),[oldTurn(3),oldTurn(4)])]);
+    store.cw_slots_v1=JSON.stringify([savedSlot(MIXED(),[oldTurn(3),oldTurn(4)])]); app.newTab();
     app.loadSlot(0);
     expect('6. loadSlot keeps the v: 2 notes of slot A and drops the rest',app.memory().a.map(function(x){return x.points;}),KEPT);
     expect('6. loadSlot leaves slot B empty when every entry is old',app.memory().b,[]);
@@ -572,13 +575,13 @@ var PANEL=[
   });
   await group('6. boot',async function(){
     reset(); seed('a'); seed('b');
-    store.cw_slots_v1=JSON.stringify([null,savedSlot([oldTurn(1)],MIXED())]);
+    store.cw_slots_v1=JSON.stringify([null,savedSlot([oldTurn(1)],MIXED())]); app.newTab();
     store.cw_active_slot_v1='1';
     app.restoreGroqMemoryAtBoot();
     expect('6. boot reads the active slot: slot A empty, slot B keeps its v: 2 notes',
       [app.memory().a,app.memory().b.map(function(x){return x.points;})],[[],KEPT]);
     reset(); seed('a');
-    delete store.cw_slots_v1; store.cw_active_slot_v1='0';
+    delete store.cw_slots_v1; store.cw_active_slot_v1='0'; app.newTab();
     app.restoreGroqMemoryAtBoot();
     expect('6. boot with nothing saved leaves the memory empty',[app.memory().a,app.memory().b],[[],[]]);
     var script=html.slice(html.indexOf('<script>',html.search(/<body\b/i)));
@@ -594,7 +597,7 @@ var PANEL=[
   });
   await group('6. an old-shape export',async function(){
     reset(); seed('a'); seed('b');
-    store.cw_slots_v1=JSON.stringify([savedSlot([],[])]); store.cw_active_slot_v1='0';
+    store.cw_slots_v1=JSON.stringify([savedSlot([],[])]); store.cw_active_slot_v1='0'; app.newTab();
     var bundle={
       session:{sm:'Imported fixture draft.',context:'Imported fixture brief.','final-draft':'Imported fixture final draft.',fq:'Imported fixture question?'},
       vault:[{title:'Invented insight',insights:'Invented vault entry.',ts:'fixture time',offline:false}],
@@ -623,7 +626,7 @@ var PANEL=[
   });
   await group('6. a new session',async function(){
     reset(); seed('a'); seed('b');
-    store.cw_slots_v1='[]'; store.cw_active_slot_v1='0';
+    store.cw_slots_v1='[]'; store.cw_active_slot_v1='0'; app.newTab();
     app.newSession();
     expect('6. a new session starts with empty memory',[app.memory().a,app.memory().b],[[],[]]);
     expect('6. and the session it left keeps its notes in its slot',JSON.parse(store.cw_slots_v1)[0].state.__groqMemoryA.length,2);
@@ -634,7 +637,7 @@ var PANEL=[
   hold('discard',discard&&discardDone===5);
   await group('6. a v41.12 save and export come back with their notes',async function(){
     reset(); seed('a');
-    store.cw_slots_v1='[]'; store.cw_active_slot_v1='0';
+    store.cw_slots_v1='[]'; store.cw_active_slot_v1='0'; app.newTab();
     app.saveCurrentToSlot(0);
     var saved=JSON.parse(store.cw_slots_v1);
     expect('6. a save stores the notes and the draft list',[saved[0].state.__groqMemoryA.length,saved[0].state.__groqDraftsA.length],[2,2]);
@@ -649,12 +652,12 @@ var PANEL=[
   });
   await group('6. what erases the notes',async function(){
     reset(); seed('a'); seed('b');
-    store.cw_slots_v1=JSON.stringify([savedSlot([],[])]); store.cw_active_slot_v1='0';
+    store.cw_slots_v1=JSON.stringify([savedSlot([],[])]); store.cw_active_slot_v1='0'; app.newTab();
     app.clearSession();
     var cleared=[app.memory().a.length,app.memory().b.length,app.groqDraftVersion('a',DRAFT_TWO)];
     expect('6. clearing the session erases the notes and the draft numbers',cleared,[0,0,1]);
     reset(); seed('a');
-    store.cw_slots_v1=JSON.stringify([savedSlot([],[])]); store.cw_active_slot_v1='0';
+    store.cw_slots_v1=JSON.stringify([savedSlot([],[])]); store.cw_active_slot_v1='0'; app.newTab();
     app.deleteSlot(0);
     var deleted=[app.memory().a.length,app.groqDraftVersion('a',DRAFT_TWO)];
     expect('6. deleting the active slot erases them',deleted,[0,1]);

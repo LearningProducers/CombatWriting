@@ -126,6 +126,10 @@ sentence updated at v41.8; everything else on this page is new.
   session and a page exit. EXPORT ALL writes one snapshot: the session and
   the open project's slot hold the same text. After a delete of the open
   project the page stands on an empty slot.
+  Each tab keeps its own project. When two tabs change the same one, both
+  versions are kept, the second in an empty slot, and the page says so. A
+  button on a vault or canon entry acts on that entry wherever it stands in
+  the list. Projects, entries and export files from v41.13 open as before.
 
 The repository also carries `gmail.html`, a separate one-page tool that
 opens a prefilled Gmail compose from a link. It is not part of Combat

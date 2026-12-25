@@ -2,7 +2,8 @@
 // and a save never lands on another project.
 //
 // Runs the REAL <script> of index.html, whole and unedited, on the stand-in
-// page of tests/page_lift.js (lift.whole). No key, no network, no browser. Every text is
+// page of tests/page_lift.js (lift.whole). Two stand-in pages over one store
+// are two tabs of one browser. No key, no network, no browser. Every text is
 // invented.
 //
 // What it pins:
@@ -18,6 +19,12 @@
 //      0, 100 and 400 ms after the last key.
 //   5. A delete of each slot, and a clear, while the others are full: no
 //      other project is opened or written over.
+//   6. Two tabs: each keeps its own project, also over a reload; when both
+//      change one project both versions are kept and the person is told; a
+//      delete or a clear does not remove what the other tab wrote.
+//   7. Vault and Canon in two tabs: an edit, an add, a copy and a delete act
+//      on the entry they were pressed on.
+//   8. Projects, entries and export files from v41.13 open.
 //
 // What it does not pin: a real browser, its real storage limit, and two tabs
 // that write at the very same instant.
@@ -93,6 +100,20 @@ group('1. the ordinary save',function(){
   expect('1. a project emptied by hand stays empty after a reload',sm(open(store,tab.session)),'');
 });
 function FIELDSBLANK(tab){tab.read('FIELDS').forEach(function(id){tab.el(id).value='';});tab.app.onFC();}
+
+group('1. a visit with nothing typed',function(){
+  var store={}, tab=open(store);
+  tab.read('document.hidden=true'); tab.fire('visibilitychange'); tab.fire('pagehide'); tab.app.openSlotsOverlay();
+  expect('1. a visit with nothing typed makes no project',[tab.el('label-x1').value,kept(store),saysSaved(tab)],['Gemini',[],false]);
+  tab.app.exportAll();
+  var other={}, fresh=open(other); imported(fresh,tab.blobs[0]);
+  expect('1. nor does its export file',kept(other).filter(function(t){return t!==null;}),[]);
+  store=storeOf([null,'Two'],0); tab=open(store); tab.app.loadSlot(1);
+  expect('1. nor does a slot load from an empty page',[kept(store),sm(tab)],[[null,'Two'],'Two']);
+  tab.app.newSession(); tab.advance(3000);
+  var again=open(store,tab.session);
+  expect('1. an empty new session is empty after a reload, with no word of a restore',[sm(again),again.el('restore-banner').classList.contains('show')],['',false]);
+});
 
 // 2. No room in storage.
 [SLOTS,ACTIVE,SESSION].forEach(function(key){
@@ -248,6 +269,147 @@ group('4. an exit with no room',function(){
   });
 });
 
-finished=true;
-console.log('saved_means_saved_check: '+(failures.length?'FAIL ('+failures.length+')':'PASS')+' ('+htmlPath+')');
-process.exit(failures.length?1:0);
+finishTabs();
+function finishTabs(){
+  if(typeof twoTabs==='function')twoTabs();
+  finished=true;
+  console.log('saved_means_saved_check: '+(failures.length?'FAIL ('+failures.length+')':'PASS')+' ('+htmlPath+')');
+  process.exit(failures.length?1:0);
+}
+
+// 6, 7 and 8. Two tabs over one store.
+function twoTabs(){
+  group('6. each tab keeps its project',function(){
+    var store=storeOf(['One',null,'Three']), a=open(store), b=open(store);
+    b.app.loadSlot(2);
+    type(a,'One, by A'); a.advance(3000); type(b,'Three, by B'); b.advance(3000);
+    expect('6. each tab saves to its own project',[kept(store),a.alerts.concat(b.alerts)],[['One, by A',null,'Three, by B'],[]]);
+    expect('6. and opens it again after a reload',[sm(open(store,a.session)),sm(open(store,b.session))],['One, by A','Three, by B']);
+  });
+  group('6. one project in two tabs',function(){
+    var store=storeOf(['One']), a=open(store), b=open(store);
+    type(a,'One, by A'); a.advance(3000); type(b,'One, by B'); b.advance(3000);
+    expect('6. both versions are kept and the person is told once',[kept(store),b.alerts.length,/another tab/i.test(b.alerts[0]||''),label(b)],[['One, by A','One, by B'],1,true,'AUTO']);
+    type(b,'One, by B again'); b.advance(3000); type(a,'One, by A again'); a.advance(3000);
+    expect('6. from then on each tab has its own',[kept(store),a.alerts.length,b.alerts.length],[['One, by A again','One, by B again'],0,1]);
+    expect('6. also after a reload',[sm(open(store,a.session)),sm(open(store,b.session))],['One, by A again','One, by B again']);
+  });
+  group('6. one project in two tabs, every slot full',function(){
+    var store=storeOf(FIVE), a=open(store), b=open(store);
+    type(a,'One, by A'); a.advance(3000); type(b,'One, by B'); b.advance(3000);
+    var after=['One, by A'].concat(FIVE.slice(1));
+    expect('6. every slot full: nothing is written over, the text stays, it does not say saved, the person is told',[kept(store),sm(b),saysSaved(b),b.alerts.length],[after,'One, by B',false,1]);
+    b.app.loadSlot(2);
+    expect('6. every slot full: the tab does not leave the unsaved text',[sm(b),b.app.getActiveSlot(),b.alerts.length],['One, by B',0,2]);
+    b.app.deleteSlot(4); type(b,'One, by B again'); b.advance(3000);
+    expect('6. with a slot free again it is saved there',[kept(store)[0],kept(store)[4]],['One, by A','One, by B again']);
+  });
+  group('6. two first visits',function(){
+    var store={}, a=open(store), b=open(store);
+    type(a,'By A'); a.advance(3000); type(b,'By B'); b.advance(3000);
+    expect('6. two new tabs make two projects',[kept(store),b.alerts.length],[['By A','By B'],1]);
+  });
+  group('6. the same change in both',function(){
+    var store=storeOf(['One']), a=open(store), b=open(store);
+    type(a,'Same words'); a.advance(3000); type(b,'Same words'); b.advance(3000);
+    expect('6. the same text in both tabs is one project',[kept(store),b.alerts.length],[['Same words'],0]);
+  });
+  group('6. a delete in one tab',function(){
+    var store=storeOf(['One','Two']), a=open(store), b=open(store);
+    b.app.loadSlot(1); b.app.openSlotsOverlay(); b.app.deleteSlot(0);
+    expect('6. deleted in B: gone, and B keeps its project',[kept(store),sm(b)],[[null,'Two'],'Two']);
+    expect('6. a reload of A does not bring it back',sm(open(copy(store),Object.assign({},a.session))),'');
+    type(a,'One, by A'); a.advance(3000);
+    expect('6. what A types later is saved, on no other project, and A is told',[kept(store),a.alerts.length],[['One, by A','Two'],1]);
+  });
+  group('6. a delete or a clear of what the other tab wrote',function(){
+    var store=storeOf(['One','Two']), a=open(store), b=open(store);
+    b.app.loadSlot(1); b.app.openSlotsOverlay();
+    type(a,'One, by A'); a.advance(3000);
+    b.app.deleteSlot(0);
+    expect('6. a delete from an older list leaves the new version and says so',[kept(store),b.alerts.length],[['One, by A','Two'],1]);
+    b.app.deleteSlot(0);
+    expect('6. pressed again on the new list it deletes',kept(store),[null,'Two']);
+    store=storeOf(['One']); a=open(store); b=open(store);
+    type(a,'One, by A'); a.advance(3000);
+    b.app.deleteSlot(0);
+    expect('6. a delete of the open project another tab changed leaves it and says so',[kept(store),sm(b),b.alerts.length],[['One, by A'],'One',1]);
+    b.app.clearSession(); type(b,'New in B'); b.advance(3000);
+    expect('6. a clear empties the page and leaves the other tab\'s version',kept(store),['One, by A','New in B']);
+  });
+  group('6. a new session in each tab',function(){
+    var store=storeOf(['One']), a=open(store), b=open(store);
+    b.app.newSession(); a.app.newSession();
+    type(a,'New in A'); a.advance(3000); type(b,'New in B'); b.advance(3000);
+    expect('6. two new sessions are two projects',kept(store).filter(Boolean).sort(),['New in A','New in B','One']);
+  });
+  group('6. a slot saved by the other tab meanwhile',function(){
+    var store=storeOf(['One',null]), a=open(store), b=open(store);
+    b.app.openSlotsOverlay(); a.app.saveToSlotConfirm(1); b.confirms=[false]; b.app.saveToSlotConfirm(1);
+    expect('6. SAVE HERE on a slot another tab has filled asks first',b.asked.length,1);
+  });
+
+  [['vault',VAULT,'insights','logVault','svEdVault','delVault','cpVault'],['canon',CANON,'final-draft','publishCanon','svEdCanon','delCanon','cpCanon']].forEach(function(k){
+    var list=k[0], key=k[1];
+    function add(tab,text){tab.el(k[2]).value=text;tab.app[k[3]]();}
+    function two(){
+      var store={}, a=open(store); add(a,'Alpha text'); add(a,'Beta text');
+      return {store:store,a:a,b:open(store)};
+    }
+    group('7. '+list+', an add elsewhere',function(){
+      var t=two(), c=card(t.b,list,'Beta text'); add(t.a,'Gamma text');
+      editBox(t.b,c).value='Beta edited'; press(t.b,c,k[4]);
+      expect('7. '+list+': an edit lands on its own entry after an add in another tab',[entries(t.store,key),t.b.alerts],[['Gamma text','Beta edited','Alpha text'],[]]);
+      t=two(); c=card(t.b,list,'Beta text'); add(t.a,'Gamma text'); press(t.b,c,k[5]);
+      expect('7. '+list+': so does a delete',entries(t.store,key),['Gamma text','Alpha text']);
+      t=two(); add(t.a,'Gamma text'); add(t.b,'Delta text');
+      expect('7. '+list+': two adds are both kept',entries(t.store,key),['Delta text','Gamma text','Beta text','Alpha text']);
+    });
+    group('7. '+list+', a delete elsewhere',function(){
+      var t=two(), c=card(t.b,list,'Alpha text'); press(t.a,card(t.a,list,'Beta text'),k[5]);
+      editBox(t.b,c).value='Alpha edited'; press(t.b,c,k[4]);
+      expect('7. '+list+': an edit lands on its own entry after a delete in another tab',[entries(t.store,key),t.b.alerts],[['Alpha edited'],[]]);
+      t=two(); c=card(t.b,list,'Alpha text'); press(t.a,card(t.a,list,'Alpha text'),k[5]);
+      editBox(t.b,c).value='Alpha edited'; press(t.b,c,k[4]);
+      expect('7. '+list+': an edit of an entry deleted elsewhere is kept as a new one, and the person is told',[entries(t.store,key).sort(),t.b.alerts.length],[['Alpha edited','Beta text'],1]);
+      t=two(); c=card(t.b,list,'Alpha text'); press(t.a,card(t.a,list,'Alpha text'),k[5]); press(t.b,c,k[5]);
+      expect('7. '+list+': a delete of an entry already deleted takes no other',entries(t.store,key),['Beta text']);
+    });
+    group('7. '+list+', an edit elsewhere',function(){
+      var t=two(), ca=card(t.a,list,'Beta text'), cb=card(t.b,list,'Beta text');
+      editBox(t.a,ca).value='Beta by A'; press(t.a,ca,k[4]);
+      editBox(t.b,cb).value='Beta by B'; press(t.b,cb,k[4]);
+      expect('7. '+list+': two edits of one entry are both kept, and the person is told',[entries(t.store,key).sort(),t.b.alerts.length],[['Alpha text','Beta by A','Beta by B'],1]);
+      t=two(); ca=card(t.a,list,'Beta text'); cb=card(t.b,list,'Beta text');
+      editBox(t.a,ca).value='Beta by A'; press(t.a,ca,k[4]); press(t.b,cb,k[5]);
+      expect('7. '+list+': a delete leaves what another tab wrote since, and says so',[entries(t.store,key).sort(),t.b.alerts.length],[['Alpha text','Beta by A'],1]);
+      press(t.b,card(t.b,list,'Beta by A'),k[5]);
+      expect('7. '+list+': pressed again on the new text it deletes',entries(t.store,key),['Alpha text']);
+    });
+    group('8. '+list+' from v41.13',function(){
+      var store={}, field=list==='vault'?'insights':'piece';
+      function old(text){var e={title:'T',ts:TS};e[field]=text;if(list==='vault')e.offline=false;return e;}
+      store[key]=JSON.stringify([old('Twin'),old('Twin'),old('Old entry')]);
+      var a=open(store), b=open(store);
+      expect('8. '+list+': entries from v41.13 all show',a.el(list+'-entries').kids.length,3);
+      press(a,a.el(list+'-entries').kids[1].innerHTML,k[5]);
+      var c=card(b,list,'Old entry'); editBox(b,c).value='Old entry, edited'; press(b,c,k[4]);
+      expect('8. '+list+': one of two equal entries is deleted, and the other tab still finds its own',[entries(store,key),b.alerts],[['Twin','Old entry, edited'],[]]);
+      var crafted=[old('Crafted')]; crafted[0].id="x');MADE_PROBE('";
+      var file={}; file[list]=crafted; imported(a,file);
+      expect('8. '+list+': an identity from a file never reaches the page as code',a.el(list+'-entries').kids.map(function(x){return x.innerHTML.indexOf('MADE_PROBE');}),[-1]);
+    });
+  });
+
+  group('8. a project from v41.13',function(){
+    var state={sm:'Old project',context:'Old brief',__ollamaMode:false,__sfqCount:2,__snCount:0,__sfqLastCopied:'x',__snLastCopied:null,__groqMemoryA:[],__groqMemoryB:[],__groqDraftsA:[],__groqDraftsB:[]};
+    var store={}; store[SLOTS]=JSON.stringify([null,{state:state,title:'(untitled)',ts:TS,u:1}]); store[ACTIVE]='1'; store[SESSION]=JSON.stringify(state);
+    var tab=open(store);
+    type(tab,'Old project, edited'); tab.advance(3000);
+    expect('8. a project from v41.13 opens and saves in place',[tab.el('context').value,kept(store),tab.alerts,tab.read('battleCounters.sfq')],['Old brief',[null,'Old project, edited'],[],2]);
+    store={}; store[SESSION]=JSON.stringify({sm:'A session with no slot'});
+    expect('8. a stored session with no slot opens',sm(open(store)),'A session with no slot');
+    store=storeOf(['One',null],1); store[SESSION]=JSON.stringify({sm:'A session with no slot'});
+    expect('8. also beside another project',sm(open(store)),'A session with no slot');
+  });
+}

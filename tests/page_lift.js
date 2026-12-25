@@ -117,11 +117,17 @@ function run(page,code){
 function whole(html,store,names,session){
   var tab={session:session||{},full:null,requests:[],alerts:[],asked:[],confirms:[],blobs:[],deaf:false,store:store};
   var now=0,timers=[],seq=0,listeners={};
-  var texts={}, written={};
+  var texts={}, values={}, written={};
   html.replace(/<button\b[^>]*\bid="([^"]+)"[^>]*>([^<]*)</g,function(m,id,text){texts[id]=text;return m;});
+  html.replace(/<input\b[^>]*>/g,function(m){
+    var id=/\bid="([^"]+)"/.exec(m), value=/\bvalue="([^"]*)"/.exec(m);
+    if(id&&value)values[id[1]]=value[1];
+    return m;
+  });
   function dress(e,id){
     e.kids=[]; e.open=false;
     if(texts[id])e.textContent=texts[id];
+    if(values[id])e.value=values[id];
     var inner='';
     Object.defineProperty(e,'innerHTML',{get:function(){return inner;},set:function(x){
       inner=String(x);e.kids.length=0;
