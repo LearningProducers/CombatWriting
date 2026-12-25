@@ -40,7 +40,12 @@ function group(label,fn){
   try{fn();}catch(e){console.log('FAIL '+label+': stopped: '+String(e&&e.message||e));failures.push(label);}
 }
 // What stands between a tag of the page and the last end tag of its kind.
-function inside(tag){return html.slice(html.indexOf('<'+tag+'>')+tag.length+2,html.lastIndexOf('</'+tag+'>'));}
+// The check stops when either is not there.
+function inside(tag){
+  var from=html.indexOf('<'+tag+'>'), to=html.lastIndexOf('</'+tag+'>');
+  if(from<0||to<from)throw new Error('no plain <'+tag+'> in '+htmlPath);
+  return html.slice(from+tag.length+2,to);
+}
 var script=inside('script'), css=inside('style');
 // The page with this text after the # of its link.
 function open(hash){
@@ -91,30 +96,30 @@ group('1. an ordinary link',function(){
 // 2. The link changes in an open tab.
 [['when the page hears of it',false],['when a button is pressed first',true]].forEach(function(w){
   group('2. '+w[0],function(){
-    var p=open(link('ada@example.com','First','First text')); p.change(link('ben@example.com','Second','Second text'),w[1]);
-    expect('2. '+w[0]+': both buttons hold the new draft',buttons(p),[['to,subject,body','ben@example.com','Second','Second text'],['to,subject,body','ben@example.com','Second','Second text']]);
-    expect('2. '+w[0]+': the page shows it',p.els.preview.textContent,'To: ben@example.com / Second');
+    var p=open(link('ada@example.com','First','First text')); p.change(link('bea@example.com','Second','Second text'),w[1]);
+    expect('2. '+w[0]+': both buttons hold the new draft',buttons(p),[['to,subject,body','bea@example.com','Second','Second text'],['to,subject,body','bea@example.com','Second','Second text']]);
+    expect('2. '+w[0]+': the page shows it',p.els.preview.textContent,'To: bea@example.com / Second');
     p.change('',w[1]); expect('2. '+w[0]+': an empty link opens nothing',buttons(p),[null,null]);
     expect('2. '+w[0]+': and leaves no address on the page',[shown(p),/example/.test(p.els.preview.textContent)],[['empty'],false]);
-    p.change(link('ada@example.com, ben@example.com','x','y'),w[1]); expect('2. '+w[0]+': nor does a refused one',[buttons(p),shown(p).length],[[null,null],1]);
+    p.change(link('ada@example.com, bea@example.com','x','y'),w[1]); expect('2. '+w[0]+': nor does a refused one',[buttons(p),shown(p).length],[[null,null],1]);
     p.change(link('cy@example.com','Third','Third text'),w[1]); expect('2. '+w[0]+': a good one after it opens',[buttons(p).map(function(b){return b&&b[1];}),shown(p)],[['cy@example.com','cy@example.com'],['preview','gmail','mailto']]);
   });
 });
 
 // 3. The address.
-['ada@example.com?cc=ben@example.com','ada@example.com&cc=ben@example.com','ada@example.com,ben@example.com','ada@example.com;ben@example.com','ada@example.com ben@example.com','ada@example.com%2Cben@example.com','ada@example.com%3Fcc=ben@example.com',
- 'ada@example.com\r\nBcc: ben@example.com','ada@example.com\nben@example.com','ada@ben@example.com','Ada <ada@example.com>','"ada,ben"@example.com','ada','ada@','@example.com','ada@example','mailto:ada@example.com','ada@example.com#x','ada@example.com/x',
- 'ada\u{1F101}ben@example.com','ada@example\u{1F101}ben.com','ada\u2488@example.com','ada\u00b2@example.com'].forEach(function(to){
+['ada@example.com?cc=bea@example.com','ada@example.com&cc=bea@example.com','ada@example.com,bea@example.com','ada@example.com;bea@example.com','ada@example.com bea@example.com','ada@example.com%2Cbea@example.com','ada@example.com%3Fcc=bea@example.com',
+ 'ada@example.com\r\nBcc: bea@example.com','ada@example.com\nbea@example.com','ada@bea@example.com','Ada <ada@example.com>','"ada,bea"@example.com','ada','ada@','@example.com','ada@example','mailto:ada@example.com','ada@example.com#x','ada@example.com/x',
+ 'ada\u{1F101}bea@example.com','ada@example\u{1F101}bea.com','ada\u2488@example.com','ada\u00b2@example.com'].forEach(function(to){
   group('3. '+JSON.stringify(to),function(){
     var p=open(link(to,'Hello','Text')), up=shown(p);
     expect('3. '+JSON.stringify(to)+' is refused: no button, no address behind one, and one line',[buttons(p),p.els.gmail.getAttribute('href'),p.els.mailto.getAttribute('href'),up.length,/address/.test((p.els[up[0]]||{}).textContent||'')],[[null,null],null,null,1,true]);
   });
 });
-['ada.byron+letters@mail.example.com','a_b-c@example.com','o\'neil@example.com','ada=x@example.com','42@example.com','ada#1@example.com','jos\u00e9@example.com','ada\u0663@example.com',' ada@example.com '].forEach(function(to){
+['ada.byron+letters@mail.example.com','a_b-c@example.com','o\'hara@example.com','ada=x@example.com','42@example.com','ada#1@example.com','jos\u00e9@example.com','ada\u0663@example.com',' ada@example.com '].forEach(function(to){
   group('3. '+to,function(){expect('3. '+JSON.stringify(to)+' is an address',buttons(open(link(to,'Hello','Text'))).map(function(b){return b&&b[1];}),[to.trim(),to.trim()]);});
 });
 group('3. a second address field',function(){
-  expect('3. a second to in the link adds no one',buttons(open('#to=ada%40example.com&to=ben%40example.com&cc=ben%40example.com&body=x')).map(function(b){return b&&b[0]+' '+b[1];}),['to,subject,body ada@example.com','to,subject,body ada@example.com']);
+  expect('3. a second to in the link adds no one',buttons(open('#to=ada%40example.com&to=bea%40example.com&cc=bea%40example.com&body=x')).map(function(b){return b&&b[0]+' '+b[1];}),['to,subject,body ada@example.com','to,subject,body ada@example.com']);
 });
 
 // 4. Line ends.
