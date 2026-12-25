@@ -7,7 +7,8 @@
 // Every text is invented.
 //
 // What it pins:
-//   1. A project shows as published by its own identity, saved with it. An
+//   1. A project shows as published by its own identity, saved with it, and
+//      while the entry's title or text is still the project's. An
 //      entry from before v41.23 counts only when its text is the project's
 //      too, never by a title alone.
 //   2. The number beside a saved project is the number the page loads.
@@ -39,7 +40,7 @@ async function group(label,fn){
 }
 process.on('unhandledRejection',function(e){fail('a promise the page left unhandled',String(e&&e.message||e));});
 
-var NAMES=['onFC','exportAll','importState','loadSlot','newSession','clearSession','deleteSlot','openSlotsOverlay','logVault','publishCanon','clearSynthesisRounds','downloadApp','fireGroqBattle','fireBattle'];
+var NAMES=['onFC','exportAll','importState','loadSlot','newSession','clearSession','deleteSlot','openSlotsOverlay','logVault','publishCanon','clearSynthesisRounds','downloadApp','saveToSlotConfirm','downloadTxtSummary','fireGroqBattle','fireBattle'];
 var SLOTS='cw_slots_v1', VAULT='cw_vault_v5', CANON='cw_canon_v5', TS='Dec 1, 2026, 9:00 AM';
 function open(store,session){return lift.whole(html,store||{},NAMES,session);}
 function fill(tab,fields){Object.keys(fields).forEach(function(id){tab.el(id).value=fields[id];});tab.app.onFC();}
@@ -61,6 +62,18 @@ var TWO={sm:'Draft two','project-title-input':'Shared title','vault-title':'Shar
     fill(tab,{'vault-title':'A new name for the entry'}); expect('1. a new entry title does not undo it',status(tab)[1],true);
     fill(tab,{'final-draft':'Final one, changed since'}); expect('1. a final draft changed since is not the published one',status(tab)[2],false);
     tab.app.clearSession(); fill(tab,ONE); expect('1. a project typed anew after a clear is another one',status(tab)[1],false);
+  });
+  for(const [road,go] of [['typed over in its own slot',function(){}],['typed over in a second slot',function(t){t.app.saveToSlotConfirm(1);}]])await group('1. another piece '+road,async function(){
+    var tab=open(); fill(tab,ONE); tab.app.logVault(); tab.advance(3000); go(tab);
+    fill(tab,{sm:'Draft three','project-title-input':'New title','vault-title':'New entry',insights:'Insight three','final-draft':'Final three'}); tab.advance(3000);
+    tab.blobs.length=0; tab.app.downloadTxtSummary();
+    expect('1. another piece '+road+' and never logged does not show as published, nor in the .txt',[status(tab),/PUBLISHED TO/.test(tab.blobs[0])],[[false,false,false],false]);
+    var again=open(tab.store,tab.session); expect('1. another piece '+road+': nor after a reload',status(again),[false,false,false]);
+  });
+  await group('1. edits after logging',async function(){
+    var tab=open(); fill(tab,ONE); tab.app.logVault(); fill(tab,{insights:'Insight one, edited since'});
+    expect('1. an insight edited after logging still counts',status(tab),[true,true,false]);
+    fill(tab,{'vault-title':'New entry'}); expect('1. with a new title as well it is another entry',status(tab),[false,false,false]);
   });
   await group('1. a reload right after',async function(){
     var tab=open(); fill(tab,ONE); tab.advance(3000); tab.app.logVault();

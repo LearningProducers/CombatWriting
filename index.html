@@ -80,13 +80,13 @@
 ║  L 4689– 4801  Insight Vault load/save/render/edit                           ║
 ║  L 4802– 4860  Canon load/save/render/publish                                ║
 ║  L 4861– 4898  downloadApp (9-site version sync gate)                        ║
-║  L 4899– 5351  *** Print Path Provenance (v36.0): printSummary ***           ║
-║  L 5352– 5644  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5645– 6089  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 6090– 6621  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6622– 6850  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6851– 7182  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 7183– 7266  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 4899– 5353  *** Print Path Provenance (v36.0): printSummary ***           ║
+║  L 5354– 5646  Plain-text summary export; INIT (session restore at boot)     ║
+║  L 5647– 6091  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
+║  L 6092– 6623  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
+║  L 6624– 6852  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
+║  L 6853– 7184  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 7185– 7268  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -4914,10 +4914,11 @@ function prnTs(){
 // DRAFT:    anything else.
 // Canon match requires title AND piece both match — title-only would
 // falsely paint successor drafts as already-champion.
-// v41.23 — A project is published when an entry carries its own identity. An
-// entry from before v41.23 carries none: it counts when it holds the project's
-// own text under the same title, never by the title alone. In the Canon the
-// piece must still be the final draft.
+// v41.23 — A project is published when an entry carries its own identity and
+// still has its title or its text: another piece typed over the project keeps
+// the identity and is not published. An entry from before v41.23 carries none:
+// it counts when it holds the project's own text under the same title, never by
+// the title alone. In the Canon the piece must still be the final draft.
 function getCWStatus(){
   const own=(key,titleField,textField,text)=>{
     const title=v(titleField),mine=v(textField);
@@ -4926,8 +4927,9 @@ function getCWStatus(){
     return Array.isArray(list)&&list.some(e=>{
       if(!e||typeof e[text]!=='string')return false;
       const same=!!mine&&e[text].trim()===mine;
-      if(e.project!==undefined)return !!projectId&&e.project===projectId&&(text!=='piece'||same);
-      return same&&!!title&&typeof e.title==='string'&&e.title.trim()===title;
+      const named=!!title&&typeof e.title==='string'&&e.title.trim()===title;
+      if(e.project!==undefined)return !!projectId&&e.project===projectId&&(same||(text!=='piece'&&named));
+      return same&&named;
     });
   };
   const inVault=own('cw_vault_v5','vault-title','insights','insights');
