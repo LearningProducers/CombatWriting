@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.18 · A reply keeps the name of the model that gave it (2026-12-25)      ║
+║  v41.19 · A rating is the reader's own, from the first line (2026-12-25)     ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -80,13 +80,13 @@
 ║  L 4592– 4689  Insight Vault load/save/render/edit                           ║
 ║  L 4690– 4746  Canon load/save/render/publish                                ║
 ║  L 4747– 4781  downloadApp (9-site version sync gate)                        ║
-║  L 4782– 5225  *** Print Path Provenance (v36.0): printSummary ***           ║
-║  L 5226– 5516  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5517– 5928  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 5929– 6458  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6459– 6682  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6683– 7008  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 7009– 7092  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 4782– 5233  *** Print Path Provenance (v36.0): printSummary ***           ║
+║  L 5234– 5524  Plain-text summary export; INIT (session restore at boot)     ║
+║  L 5525– 5936  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
+║  L 5937– 6467  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
+║  L 6468– 6691  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
+║  L 6692– 7017  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 7018– 7101  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -1828,7 +1828,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.18</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.19</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1837,7 +1837,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.18</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.19</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -2464,7 +2464,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.18</span>
+    <span class="ovb-label">Combat Writing v41.19</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2496,7 +2496,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.18';
+const APP_VERSION='v41.19';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -4756,12 +4756,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download='CombatWriting_v41.18.html';
+    a.download='CombatWriting_v41.19.html';
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.18.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.19.html to your device.');
   }
 }
 
@@ -4839,24 +4839,32 @@ function pAttr(s){return pEsc(s).replace(/"/g,'&quot;');}
 // Grep guard: exactly 1 occurrence of the disclosure phrase in index.html.
 const CW_DISCLOSURE='Combat Writing is a production style using multiple human and AI perspectives. The person is the decision maker, author and stakeholder.';
 
-// Tolerant rating extractor — matches "RATING: X/10" on first non-empty line.
-// Case-insensitive. Returns integer or null. Per RATING_CONTRACT (line 2307),
-// the contract is "RATING: X/10" but Groq sometimes returns lowercase
-// "Rating: 8/10" and Dolphin3 occasionally drifts. Tolerant of whitespace
-// variation around colon and slash. 7 is banned by contract but extractor
-// doesn't enforce — extracts whatever number is present.
-function extractRating(text){
-  if(!text)return null;
-  const m=text.match(/^[\s\S]*?\bRATING\s*:\s*(\d+)\s*\/\s*10\b/i);
-  return m?parseInt(m[1],10):null;
+// v41.19 — A rating is the reader's own: the first line of the reply, in the
+// form the prompts ask for, Rating: X/10, with X a whole number from 1 to 10
+// and never 7. More text may follow on that line after a stop, a dash or the
+// like. A number anywhere else, or one the reply quotes, is prose. Marks like
+// ** do not count. The app's own notices above a reply are not its first line.
+// -> {rating, notices, rest, alone}: rating is a number or null, rest what
+// follows the first line, alone whether that line holds nothing but the rating.
+function readRating(text){
+  const whole=String(text||'').trimStart(),notices=(/^(Slot [ABC] moved: [^\n]*\n\n)?(\u26a0 (Source Material \+ Context Brief|Final Draft) truncated to fit Slot [ABC] [^\n]*\n\n)?/.exec(whole)||[''])[0];
+  const reply=whole.slice(notices.length).trimStart(),end=reply.indexOf('\n');
+  const line=end<0?reply:reply.slice(0,end),rest=end<0?'':reply.slice(end+1);
+  const said=statedOnLine(line,/rating\s*:/,/\s*\/\s*10/);
+  const rating=said&&said.number>=1&&said.number<=10&&said.number!==7?said.number:null;
+  return{rating,notices,rest,alone:rating!==null&&said.alone};
 }
-
-// Strip the rating line from response body for cleaner card display.
-// Removes everything from the first occurrence of RATING:X/10 through
-// the end of that line. Preserves all subsequent body text.
+// A line that opens with name, a whole number and unit. -> {number, alone} or null.
+function statedOnLine(line,name,unit){
+  const m=new RegExp('^[\\s*_#`]*'+name.source+'[\\s*_`]*\\[?(\\d{1,3})\\]?'+unit.source+'[*_`]*(?:(\\s*[.!]?[\\s*_`]*$)|\\s*[.;:!(|\u2014\u2013-](?!\\d))','i').exec(line);
+  return m?{number:parseInt(m[1],10),alone:m[2]!==undefined}:null;
+}
+function extractRating(text){return readRating(text).rating;}
+// The text without its rating line, which the card shows in its place. A line
+// that holds anything else stays, and so does every other line.
 function stripRatingLine(text){
-  if(!text)return text;
-  return text.replace(/^([\s\S]*?)\bRATING\s*:\s*\d+\s*\/\s*10[^\n]*\n?/i,'').trimStart()||text;
+  const r=readRating(text);
+  return r.alone?(r.notices+r.rest.trimStart())||text:text;
 }
 
 // Resolve a Groq slot's persona label + display model name pair.
@@ -5074,7 +5082,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.18']
+    ['App','Combat Writing v41.19']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5389,7 +5397,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.18\n`;
+  out+=`App:               Combat Writing v41.19\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
@@ -6104,15 +6112,16 @@ function groqNoteOpening(reply){
 // The rating a reply states, on the two rounds that ask for one: the Sparring
 // rating round ("Rating: [X]/10") and the S/N Ratio check ("S/N RATIO: XX%").
 // Every other round, and a reply that states none, gives null.
+// v41.19: from the first line of the reply only (readRating).
 function groqNoteRating(stage, reply){
   var text = String(reply || ''), m;
   if(stage === 'sparring-sm'){
-    m = /Rating:\s*(\d{1,2}(?:\.\d+)?)\s*\/\s*10/i.exec(text) || /(?:^|[^\d.\/])(\d{1,2}(?:\.\d+)?)\s*\/\s*10(?![\d.])/.exec(text);
-    return m ? m[1] + '/10' : null;
+    m = extractRating(text);
+    return m ? m + '/10' : null;
   }
   if(stage === 'battle-snratio'){
-    m = /S\/N RATIO:\s*(\d{1,3})\s*%/i.exec(text);
-    return m ? m[1] + '%' : null;
+    m = statedOnLine(text.trimStart().split('\n')[0], /S\/N RATIO\s*:/, /\s*%/);
+    return m && m.number <= 100 ? m.number + '%' : null;
   }
   return null;
 }

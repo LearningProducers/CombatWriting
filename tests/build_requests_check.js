@@ -207,7 +207,7 @@ var CONSTS=['APP_VERSION','CW_CONTEXT'];
 var FNS=['groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFromRecords','makeModelConfig','buildModelRegistry',
   'loadGroqCatalog','getModelConfig','readStoredSlotModel','getSlotModel','resolveAllSlots','getSlotConfig','getModelLabel',
   'getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens','truncateSparringContext','getMaxTokens',
-  'groqBudgetError','isGroqFollowUp','groqNoteOpening','groqNoteRating','groqDraftHash','groqDraftVersion','makeGroqNote',
+  'groqBudgetError','isGroqFollowUp','groqNoteOpening','groqNoteRating','readRating','statedOnLine','extractRating','groqDraftHash','groqDraftVersion','makeGroqNote',
   'groqNoteLine','groqMemoryBlock','groqPartialNotice','groqEvictedNotice','planGroqMemory','buildGroqMessages',
   'groqMemorySentText','showGroqMemorySent','appendGroqMemory','updateMemoryBadges','saveSynthFdToggle',
   'fireGroqCustom','fireGroqBattle','groqMemoryNow','markImportedNotes','groqQuotedNotes',

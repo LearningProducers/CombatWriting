@@ -167,7 +167,7 @@ var FNS=['g','v','groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFr
   'buildModelRegistry','loadGroqCatalog','getModelConfig','readStoredSlotModel','getSlotModel','resolveAllSlots',
   'groqRequestBody','readGroqCatalog','applyGroqCatalog','populateGroqDropdowns','healGroqSlot','groqDeadSlotMessage',
   'groqNoVoiceMessage','getSlotConfig','getModelLabel','getFDBudget','getMaxTokens','groqBudgetError',
-  'truncateSparringContext','estimateTokens','isGroqFollowUp','groqNoteOpening','groqNoteRating','groqDraftHash',
+  'truncateSparringContext','estimateTokens','isGroqFollowUp','groqNoteOpening','groqNoteRating','readRating','statedOnLine','extractRating','groqDraftHash',
   'groqDraftVersion','makeGroqNote','groqNoteLine','groqMemoryBlock','groqPartialNotice','groqEvictedNotice',
   'planGroqMemory','buildGroqMessages','groqMemorySentText','showGroqMemorySent','resetGroqMemoryFolds',
   'appendGroqMemory','sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot',
