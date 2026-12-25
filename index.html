@@ -82,11 +82,11 @@
 ║  L 4429– 4463  downloadApp (9-site version sync gate)                        ║
 ║  L 4464– 4901  *** Print Path Provenance (v36.0): printSummary ***           ║
 ║  L 4902– 5190  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5191– 5589  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 5590– 6078  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6079– 6302  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6303– 6617  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 6618– 6701  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 5191– 5591  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
+║  L 5592– 6080  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
+║  L 6081– 6304  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
+║  L 6305– 6619  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 6620– 6703  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -5535,11 +5535,13 @@ async function healGroqSlot(slot, key, deadModel, wanted){
 async function groqRunMoved(run, model, mc){
   var ended=false;
   // Asked before the catalog is read and again before the answer is used. A
-  // slot the answer itself leaves with no model is switched off after that,
-  // and its round ends with the message that says so.
+  // person who switches a slot off leaves its model in place. A slot that a
+  // catalog read leaves with no model is switched off by the page: that round
+  // goes on, to the message that says no model is left.
   var wanted=function(){
     var on=localStorage.getItem(GROQ_SLOT_MAP[run.slot].enabledKey);
-    if(!isModelRunOpen(run) || localStorage.getItem('cw_groq_key')!==run.key || (on!==null?on:(run.slot==='c'?'0':'1'))!=='1') ended=true;
+    var off=(on!==null?on:(run.slot==='c'?'0':'1'))!=='1' && !!getSlotModel(run.slot);
+    if(!isModelRunOpen(run) || localStorage.getItem('cw_groq_key')!==run.key || off) ended=true;
     return !ended;
   };
   var healed=wanted() ? await healGroqSlot(run.slot, run.key, model, wanted) : '';

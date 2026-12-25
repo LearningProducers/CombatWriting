@@ -233,6 +233,22 @@ function good(r){r.answer(200,{choices:[{message:{content:REPLY}}],message:{cont
     expect('5. '+name+', no model left for the slot: the field says so and the button is back',
       [/no second voice remains/.test(tab.el(field).value),busy(tab,btn),chats(tab).length],[true,false,1]);
   });
+  // Both slots lose their model and the new catalog has one for only one of them.
+  var NEW_B=model('qwen/fixture-10b','Qwen',4);
+  var BOTH=[
+    ['the Sparring rating',{a:'r-x1',b:'r-x2'},function(s){return 'groq-fire-'+s;},function(t,s){t.app.fireGroq(s);}],
+    ['the crew prompt',{a:'r-x1',b:'r-x2'},function(s){return 'groq-fire-'+s;},function(t,s){t.app.fireGroqCustomPrompt(s);}],
+    ['the Battle round',{a:'battle-groq-x1',b:'battle-groq-x2'},function(s){return 'gbb-'+s+'-fq';},function(t,s){t.app.fireGroqBattle(s,'fq');}]
+  ];
+  for(const [name,field,btn,fire] of BOTH)for(const [stays,goes,fresh] of [['a','b',NEW_A],['b','a',NEW_B]])for(const order of [[0,1],[1,0]])await group('5. '+name+', a model for slot '+stays+' only, order '+order,async function(){
+    var tab=await open();
+    fire(tab,'a'); fire(tab,'b'); await tab.settle();
+    chats(tab).forEach(function(r){r.answer(404,{error:{message:'invented'}});}); await tab.settle();
+    var reads=catalogs(tab);
+    for(const i of order){reads[i].answer(200,{data:[fresh]});await tab.settle();}
+    expect('5. '+name+', a model for slot '+stays+' only, order '+order+': that slot goes out again, the other says no voice remains',
+      [chats(tab).slice(2).map(function(r){return sent(r).model;}),/no second voice remains/.test(tab.el(field[goes]).value),busy(tab,btn(goes)),WAITING.test(tab.el(field[stays]).value)],[[fresh.id],true,false,true]);
+  });
   await group('5. a long draft on the retry',async function(){
     var tab=await open(), long=new Array(9000).join('word ')+'end';
     tab.el('sm').value=long; tab.el('human-notes').value=QUESTION;
