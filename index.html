@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.16 · An import asks first and replaces the whole project (2026-12-25)   ║
+║  v41.17 · The offline Red Flag verdict is the model's own (2026-12-25)       ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -69,24 +69,24 @@
 ║  L 2781– 2858  Field overlay open/close/copy/clear                           ║
 ║  L 2859– 3007  *** Focus mode: collapseAllStages (v40.6), exitFocusMode ***  ║
 ║  L 3008– 3149  Ollama drawer toggle, mode toggle, poll, capability banner    ║
-║  L 3150– 3503  buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires ║
-║  L 3504– 3695  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
-║  L 3696– 3838  exportAll, importState, clearSession                          ║
-║  L 3839– 3946  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
-║  L 3947– 4087  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
-║  L 4088– 4159  Battle prefixes, labels, counters, cpBattle                   ║
-║  L 4160– 4471  Slot manager: load/save/switch/render, newSession             ║
-║  L 4472– 4513  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
-║  L 4514– 4611  Insight Vault load/save/render/edit                           ║
-║  L 4612– 4668  Canon load/save/render/publish                                ║
-║  L 4669– 4703  downloadApp (9-site version sync gate)                        ║
-║  L 4704– 5141  *** Print Path Provenance (v36.0): printSummary ***           ║
-║  L 5142– 5432  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5433– 5837  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 5838– 6358  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6359– 6582  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6583– 6897  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 6898– 6981  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 3150– 3482  buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires ║
+║  L 3483– 3674  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
+║  L 3675– 3817  exportAll, importState, clearSession                          ║
+║  L 3818– 3925  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
+║  L 3926– 4066  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
+║  L 4067– 4138  Battle prefixes, labels, counters, cpBattle                   ║
+║  L 4139– 4450  Slot manager: load/save/switch/render, newSession             ║
+║  L 4451– 4492  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
+║  L 4493– 4590  Insight Vault load/save/render/edit                           ║
+║  L 4591– 4647  Canon load/save/render/publish                                ║
+║  L 4648– 4682  downloadApp (9-site version sync gate)                        ║
+║  L 4683– 5120  *** Print Path Provenance (v36.0): printSummary ***           ║
+║  L 5121– 5411  Plain-text summary export; INIT (session restore at boot)     ║
+║  L 5412– 5816  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
+║  L 5817– 6337  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
+║  L 6338– 6561  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
+║  L 6562– 6876  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 6877– 6960  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -1818,7 +1818,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.16</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.17</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1827,7 +1827,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.16</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.17</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -2444,7 +2444,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.16</span>
+    <span class="ovb-label">Combat Writing v41.17</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2476,7 +2476,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.16';
+const APP_VERSION='v41.17';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -3150,45 +3150,24 @@ function exitOllamaMode(){
 // ─────────────────────────────────────────────
 //  OLLAMA API CALLS
 // ─────────────────────────────────────────────
+// v41.17 — A verdict shows only when the model gave it in the form the prompt
+// asks for: NO RED FLAGS or RED FLAGS FOUND: a number, alone on one of the
+// first three lines (marks around it, like **, do not count). Two verdicts that
+// differ, a count with no number, or none at all is no verdict: the page says
+// so and the whole answer stands below. An echo of the prompt's own line is none.
+const NO_VERDICT='VERDICT UNAVAILABLE. READ THE ANSWER.';
 function cleanRedFlagOutput(raw){
-  const clean=raw.trim();
-  const lines=clean.split('\n');
-  const firstLine=lines[0].trim();
-  // Detect if Dolphin3 echoed the instruction literally
-  const echoedRule=/no red flags or red flags found/i;
-  if(echoedRule.test(firstLine)){
-    // Check rest of response for actual content
-    const rest=lines.slice(1).join('\n').trim();
-    if(!rest){return 'NO RED FLAGS';}
-    // Check if rest says no issues
-    if(/no (direct )?(factual errors|logical contradictions|issues|flags|errors|problems)/i.test(rest)||
-       /contains no/i.test(rest)){return 'NO RED FLAGS\n\n'+rest;}
-    // Has numbered flags in rest
-    const flagCount=(rest.match(/^\d+\./gm)||[]).length;
-    if(flagCount>0)return `RED FLAGS FOUND: ${flagCount}\n\n`+rest;
-    return 'NO RED FLAGS\n\n'+rest;
-  }
-  const noFlags=/^no\s+red\s+flags/i;
-  const foundFlags=/^red\s+flags\s+found\s*:\s*(\d+)/i;
-  // Already correct format
-  if(noFlags.test(firstLine)&&!echoedRule.test(firstLine))return clean;
-  if(foundFlags.test(firstLine))return clean;
-  // Search first 3 lines
-  for(let i=0;i<Math.min(3,lines.length);i++){
-    if(noFlags.test(lines[i].trim())&&!echoedRule.test(lines[i])){
-      return 'NO RED FLAGS\n\n'+lines.slice(i+1).join('\n').trim();
-    }
-    const m=lines[i].trim().match(foundFlags);
-    if(m){return `RED FLAGS FOUND: ${m[1]}\n\n`+lines.slice(i+1).join('\n').trim();}
-  }
-  // No issues detected in full text
-  if(/no (direct )?(factual errors|logical contradictions|major|real|actual|genuine)/i.test(clean)||
-     /contains no/i.test(clean)||
-     /no (issues|flags|errors|problems)/i.test(clean)){return 'NO RED FLAGS\n\n'+clean;}
-  // Has numbered flags
-  const flagCount=(clean.match(/^\d+\./gm)||[]).length;
-  if(flagCount>0)return `RED FLAGS FOUND: ${flagCount}\n\n`+clean;
-  return 'NO RED FLAGS\n\n'+clean;
+  const clean=raw.trim(),lines=clean.split('\n');
+  const verdictOf=line=>{
+    const text=line.replace(/^[\s*_#>`"']+|[\s*_`"'.!]+$/g,'');
+    if(/^no\s+red\s+flags$/i.test(text))return 'NO RED FLAGS';
+    const count=/^red\s+flags\s+found\b\s*:?\s*(.*)$/i.exec(text);
+    return count?(/^\d+$/.test(count[1])?`RED FLAGS FOUND: ${count[1]}`:NO_VERDICT):'';
+  };
+  const said=lines.map(verdictOf),at=said.findIndex(x=>x);
+  if(at<0||at>2||said[at]===NO_VERDICT||said.some(x=>x&&x!==said[at]))return NO_VERDICT+(clean?'\n\n'+clean:'');
+  if(at===0)return clean;
+  return [said[at],lines.slice(0,at).join('\n').trim(),lines.slice(at+1).join('\n').trim()].filter(x=>x).join('\n\n');
 }
 
 // v35.5 — Dolphin3 Tribunal Parity. Shared system-prompt builder for every
@@ -4678,12 +4657,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download='CombatWriting_v41.16.html';
+    a.download='CombatWriting_v41.17.html';
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.16.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.17.html to your device.');
   }
 }
 
@@ -4990,7 +4969,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.16']
+    ['App','Combat Writing v41.17']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5305,7 +5284,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.16\n`;
+  out+=`App:               Combat Writing v41.17\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
