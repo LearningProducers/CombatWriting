@@ -5,7 +5,7 @@
 Combat Writing is a single HTML file that battle-tests your communications.
 You bring the draft and the context; a crew of AI models attacks it from
 several angles; the weak parts get exposed and the strong parts survive.
-This README describes v41.15.
+This README describes v41.16.
 
 ## What it does
 
@@ -53,14 +53,14 @@ seconds what the local model is reliable for and what it is not.
 Open [combatwriting.learningproducers.com](https://combatwriting.learningproducers.com).
 
 Or press DOWNLOAD in the header, save the file it offers
-(`CombatWriting_v41.15.html`), and open it from your disk: the app runs from a
+(`CombatWriting_v41.16.html`), and open it from your disk: the app runs from a
 file, works offline once you have a copy, and keeps your session in the
 browser's own storage. No build, no server, no dependencies. The page has a
 phone layout; offline AI needs a desktop with Ollama.
 
 For Claude Code there is the [Combat Writing plugin for Claude Code](https://github.com/LearningProducers/CombatWriting-Plugin); its README describes Combat Writing as "a 19-step method in four stages, Strategy, Sparring, Battle, Champion, in which a draft is attacked by several AI models, rated against written rules, and the record shows what was caught."
 
-## What changed at v41.8, v41.9, v41.10, v41.11, v41.12, v41.13, v41.14 and v41.15
+## What changed at v41.8, v41.9, v41.10, v41.11, v41.12, v41.13, v41.14, v41.15 and v41.16
 
 The previous README was born with the v41.7 public source and had its crew
 sentence updated at v41.8; everything else on this page is new.
@@ -130,6 +130,12 @@ sentence updated at v41.8; everything else on this page is new.
   versions are kept, the second in an empty slot, and the page says so. A
   button on a vault or canon entry acts on that entry wherever it stands in
   the list. Projects, entries and export files from v41.13 open as before.
+- **v41.16.** An import that would replace saved projects, the Vault or the
+  Canon asks first, with the counts now and in the file. It opens the whole
+  project from the file and keeps nothing of the one before it. Crew notes
+  from a file stay in use as quoted text, marked as imported, never as the
+  model's own earlier reads. A field of the wrong type in any saved project
+  reads "Invalid file."
 
 The repository also carries `gmail.html`, a separate one-page tool that
 opens a prefilled Gmail compose from a link. It is not part of Combat

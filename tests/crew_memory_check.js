@@ -42,7 +42,7 @@
 //   7. The panel. Every sentence of the memory text in the AI crew setup is
 //      on a list here, and each one is tied to checks above or run beside it.
 //      A sentence added to the panel without a check fails.
-//   8. The version. APP_VERSION is v41.15.
+//   8. The version. APP_VERSION is v41.16.
 //
 // What it does not pin: what a real model does with the block (the gauntlet,
 // a ship gate run outside this page's tests), how the folds look (measured in
@@ -131,7 +131,8 @@ var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','r
   'deleteSlot','newSession','clearSession','importState','fireGroq','fireGroqCustom','fireGroqBattle','groqMemoryNow',
   'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText','leaveProject',
   'putStored','putAllStored','firstEmptySlot','saveFailed','showSaveState','savePending','nothingPending','pageHasText',
-  'slotsDamaged','keepTabSlot','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','shownById'];
+  'slotsDamaged','keepTabSlot','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','shownById','openProject','ldVault','ldCanon',
+  'markImportedNotes','groqQuotedNotes'];
 var source=CONSTS.map(extractConst).concat(VARS.map(extractVar)).concat(FNS.map(extractFn)).filter(Boolean).join('\n');
 var app=lift.run(page,
   'var MODEL_CONFIG={}; var synthFdEnabled=false; var lastSavedSnapshot="", saveTimer=null, saveStateTimer=null, isRestoring=false, tabSlot=null, tabSeen=null, slotsShown=null, saveProblem="";\n'+source+
@@ -268,7 +269,9 @@ var PANEL=[
   ['A long round can send fewer notes than are stored: the model is told, and MEMORY SENT shows it.',['partial']],
   ['Switching SESSION MEMORY off stops sending and recording and does not erase what is stored.',['off']],
   ['Clearing the session or deleting the active slot erases the notes, and CLEAR ALL on a stage does not.',['erase']],
-  ['Notes travel with EXPORT ALL and come back on import.',['roundtrip']]
+  ['Notes travel with EXPORT ALL and come back on import.',['roundtrip']],
+  // Held in full by tests/import_replaces_whole_check.js.
+  ['Notes from an imported file go out as quoted text, marked as imported, never as the model\'s own earlier reads.',['quoted']]
 ];
 
 (async function(){
@@ -635,6 +638,15 @@ var PANEL=[
   });
   // A group that stopped early holds nothing: all five must have run to their end.
   hold('discard',discard&&discardDone===5);
+  await group('6. a note from an imported file',async function(){
+    reset(); seed('a');
+    var theirs=app.markImportedNotes({__groqMemoryA:[note('battle-fq',1,'Invented imported note.')]}).__groqMemoryA[0];
+    app.setMemory('a',app.memory().a.concat([theirs]));
+    var plan=app.planGroqMemory('a','','','battle-sfq',null), sent=app.buildGroqMessages('a','System.','Question.','battle-sfq','');
+    expect('6. it is quoted in the user message, and the slot\'s own notes stay in the system message',
+      [plan.sent,plan.added.indexOf('Invented imported note.'),plan.quoted.indexOf('Invented imported note.')>0,sent[0].content==='System.\n\n'+plan.added,sent[1].content==='Question.\n\n'+plan.quoted],[3,-1,true,true,true]);
+    hold('quoted',plan.added.indexOf('Invented imported note.')<0&&plan.quoted.indexOf('Invented imported note.')>0&&sent[0].content.indexOf('Invented imported note.')<0);
+  });
   await group('6. a v41.12 save and export come back with their notes',async function(){
     reset(); seed('a');
     store.cw_slots_v1='[]'; store.cw_active_slot_v1='0'; app.newTab();
@@ -673,8 +685,8 @@ var PANEL=[
 
   // 8. The version (read before the panel, which names it).
   var version=(/\nconst APP_VERSION='([^']*)'/.exec(html)||[])[1];
-  expect('8. APP_VERSION',version,'v41.15');
-  hold('version',version==='v41.15');
+  expect('8. APP_VERSION',version,'v41.16');
+  hold('version',version==='v41.16');
 
   // 7. The panel: every sentence, each held to the checks named beside it.
   await group('7. the panel',async function(){

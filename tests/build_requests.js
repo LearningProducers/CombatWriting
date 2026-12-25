@@ -172,7 +172,7 @@ var FNS=['g','v','groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFr
   'planGroqMemory','buildGroqMessages','groqMemorySentText','showGroqMemorySent','resetGroqMemoryFolds',
   'appendGroqMemory','sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot',
   'updateMemoryBadges','ldSlots','getActiveSlot','syncGroqLabels','updateGroqSlotUI','updateGroqBtn','saveGroqKey',
-  'fireGroqCustomPrompt','fireGroqCustom','fireGroqBattle','initGroq','groqMemoryNow','groqRunMoved',
+  'fireGroqCustomPrompt','fireGroqCustom','fireGroqBattle','initGroq','groqMemoryNow','groqRunMoved','markImportedNotes','groqQuotedNotes',
   'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText'];
 
 function oneLine(text){return String(text).replace(/\s+/g,' ').trim();}

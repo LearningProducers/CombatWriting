@@ -182,7 +182,7 @@ function whole(html,store,names,session){
     document:document,
     localStorage:held,
     sessionStorage:tab.session==='blocked'?{getItem:refused,setItem:refused,removeItem:refused}:storage(tab.session),
-    navigator:{userAgent:'fixture (desktop)'},
+    navigator:{userAgent:'fixture (desktop)',clipboard:{writeText:function(){return Promise.resolve();}}},
     fetch:function(url,opts){
       return new Promise(function(done,fail){
         var r={url:String(url),opts:opts||{},open:true};

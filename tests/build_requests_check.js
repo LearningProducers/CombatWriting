@@ -210,7 +210,7 @@ var FNS=['groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFromRecord
   'groqBudgetError','isGroqFollowUp','groqNoteOpening','groqNoteRating','groqDraftHash','groqDraftVersion','makeGroqNote',
   'groqNoteLine','groqMemoryBlock','groqPartialNotice','groqEvictedNotice','planGroqMemory','buildGroqMessages',
   'groqMemorySentText','showGroqMemorySent','appendGroqMemory','updateMemoryBadges','saveSynthFdToggle',
-  'fireGroqCustom','fireGroqBattle','groqMemoryNow',
+  'fireGroqCustom','fireGroqBattle','groqMemoryNow','markImportedNotes','groqQuotedNotes',
   'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText'];
 // A fixture page that has read this catalog from its storage, as a returning
 // visitor's page does at load.
