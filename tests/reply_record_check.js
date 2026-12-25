@@ -21,6 +21,9 @@
 //   5. A key inside a provider's error text is shown, stored, exported and
 //      copied nowhere.
 //   6. A crew note from another model is named as that model's.
+//   7. With several requests open on one box, a request that ends with no
+//      reply gives back the newest text the box held, with its own record: the
+//      last reply that landed, or what a person wrote there since.
 //
 // What it does not pin: how the line beside the box looks, and a real browser.
 //
@@ -307,6 +310,65 @@ function beside(tab,box){return tab.el('reply-note-'+box).textContent;}
     expect('6. another model is told whose they were',[/your own earlier rounds/.test(next),next.split('read by '+LABEL+', not by you').length-1],[false,2]);
     tab=await enter(tab.store,tab.session); tab.app.fireGroqBattle('a','sfq'); await tab.settle();
     expect('6. also after a reload',system().split('read by '+LABEL+', not by you').length-1,2);
+  });
+
+  // 7. Several requests on one box.
+  var SECOND={'the Sparring rating':PATHS[1][2],'the crew prompt':PATHS[0][2],'the Battle round':function(t){return t.app.fireGroqBattle('a','fq');}};
+  var NEWER=GOOD.replace('small','other'), EDITED=NEWER.replace('one','just one'), TYPED='A whole new text that a person wrote here.';
+  function refuse(r){r.answer(400,{error:{message:'invented bad request'}});}
+  function cut(r){r.fail(new TypeError('invented'));}
+  function gone(r){r.answer(404,{error:{message:'invented'}});}
+  for(const [name,box,fire,round,render] of PATHS)await group('7. '+name,async function(){
+    var off=offline(name), second=SECOND[name]||fire, mine=off?'fixture-later:1b':LABEL2;
+    function use(t,later){if(off)t.read("ollamaModel='"+(later?'fixture-later:1b':'fixture-offline:8b')+"'");else t.app.saveGroqSlotModel('a',later?A2.id:A.id);}
+    function shown(t){
+      var card=t.read(render)().html, rec=t.read('replyRecord')(box);
+      return [t.el(box).value,JSON.parse(t.store[SLOTS])[0].state[box],card.indexOf(mine)>=0,t.read('replyReader')(box),rec&&rec.model];
+    }
+    // A reply, a request that waits, a second whose reply lands, and a third
+    // that waits, with the slot's model changed around the second.
+    async function pressed(change){
+      var t=await open();
+      fire(t); await t.settle(); await answer(t,GOOD);
+      fire(t); await t.settle();
+      use(t,true); second(t); await t.settle(); await answer(t,NEWER); use(t,false);
+      if(change!==undefined){t.el(box).value=change;t.app.onFC();}
+      second(t); await t.settle(); save(t);
+      return t;
+    }
+    var id=off?mine:A2.id;
+    var tab=await pressed();
+    expect('7. '+name+': while a later request waits, the newest reply is the one saved',JSON.parse(tab.store[SLOTS])[0].state[box],NEWER);
+    var ends=[['the first is refused',function(t,first){refuse(first);}],['the first is cut off',function(t,first){cut(first);}],
+      ['both are refused',function(t,first,last){refuse(first);refuse(last);}],['both are cut off, the last one first',function(t,first,last){cut(last);cut(first);}]];
+    if(!off)ends.push(['a cancel',function(t){t.app.abortGroq('a');}],['the slot is switched off',function(t){t.app.saveGroqSlotEnabled('a',false);}]);
+    for(const [what,end] of ends){
+      tab=await pressed(); var out=calls(tab);
+      end(tab,out[1],out[3]); await tab.settle(); save(tab);
+      expect('7. '+name+', '+what+': the newest reply comes back with its own record',shown(tab),[NEWER,NEWER,true,mine,id]);
+      tab=await pressed(EDITED); out=calls(tab);
+      end(tab,out[1],out[3]); await tab.settle(); save(tab);
+      expect('7. '+name+', '+what+': so does the newest reply as a person edited it',shown(tab),[EDITED,EDITED,true,mine+' (edited)',id]);
+      tab=await pressed(TYPED); out=calls(tab);
+      end(tab,out[1],out[3]); await tab.settle(); save(tab);
+      expect('7. '+name+', '+what+': so does a text a person wrote in its place, and it is no model\'s',[tab.el(box).value,JSON.parse(tab.store[SLOTS])[0].state[box],tab.read('replyReader')(box)],[TYPED,TYPED,'']);
+    }
+    // Written over the waiting line, with no reply in between.
+    tab=await open(); fire(tab); await tab.settle(); await answer(tab,GOOD);
+    fire(tab); await tab.settle(); tab.el(box).value=TYPED; tab.app.onFC();
+    second(tab); await tab.settle(); refuse(calls(tab)[1]); await tab.settle(); save(tab);
+    expect('7. '+name+': a text written while a request waits comes back too',[tab.el(box).value,JSON.parse(tab.store[SLOTS])[0].state[box]],[TYPED,TYPED]);
+    tab=await pressed(); tab.app.newSession(); tab.app.loadSlot(0);
+    expect('7. '+name+': another project and back',shown(tab),[NEWER,NEWER,true,mine,id]);
+    tab=await pressed(); await answer(tab,TYPED); refuse(calls(tab)[1]); await tab.settle(); save(tab);
+    expect('7. '+name+': a reply that lands last stays when an earlier request ends',[tab.el(box).value,tab.read('replyReader')(box)],[TYPED,off?'fixture-offline:8b':LABEL]);
+    if(off)return;
+    // The first goes out once more on the slot's new model, over a newer reply.
+    tab=await open(); fire(tab); await tab.settle(); await answer(tab,GOOD);
+    fire(tab); await tab.settle(); second(tab); await tab.settle(); await answer(tab,NEWER);
+    gone(calls(tab)[1]); await tab.settle(); reads(tab).forEach(function(r){r.answer(200,{data:[A2,B]});}); await tab.settle();
+    var count=calls(tab).length; refuse(calls(tab).pop()); await tab.settle(); save(tab);
+    expect('7. '+name+': a request sent again on another model and refused leaves the newest reply',[count,tab.el(box).value,tab.read('replyReader')(box)],[4,NEWER,LABEL]);
   });
 
   finished=true;
