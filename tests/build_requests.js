@@ -275,7 +275,9 @@ function requestOf(page,spec,slot,thrown){
   var model=app.getSlotModel(slot);
   if(log.chat.length===0){
     var answerField=page.field(app.answerField(route.answers,slot));
-    var shown=(answerField&&answerField.value!==log.answerWas)?answerField.value:'';
+    // What became of a round that brought no reply stands in the line beside the box.
+    var beside=page.field('reply-note-'+app.answerField(route.answers,slot));
+    var shown=(beside&&beside.textContent)||((answerField&&answerField.value!==log.answerWas)?answerField.value:'');
     var words=log.alerts.length?log.alerts.join(' '):shown;
     var why=words?'the page said "'+oneLine(words)+'"':'the page sent none and gave no reason';
     if(!app.eligible())why+=' (the catalog given holds no eligible model, so the page kept no catalog and no key)';
