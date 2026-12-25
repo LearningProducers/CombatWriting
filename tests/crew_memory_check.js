@@ -42,7 +42,7 @@
 //   7. The panel. Every sentence of the memory text in the AI crew setup is
 //      on a list here, and each one is tied to checks above or run beside it.
 //      A sentence added to the panel without a check fails.
-//   8. The version. APP_VERSION is v41.22.
+//   8. The version. APP_VERSION is v41.23.
 //
 // What it does not pin: what a real model does with the block (the gauntlet,
 // a ship gate run outside this page's tests), how the folds look (measured in
@@ -136,7 +136,7 @@ var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','r
   'markImportedNotes','groqQuotedNotes'];
 var source=CONSTS.map(extractConst).concat(VARS.map(extractVar)).concat(FNS.map(extractFn)).filter(Boolean).join('\n');
 var app=lift.run(page,
-  'var MODEL_CONFIG={}; var synthFdEnabled=false; var lastSavedSnapshot="", saveTimer=null, saveStateTimer=null, isRestoring=false, tabSlot=null, tabSeen=null, slotsShown=null, saveProblem="";\n'+source+
+  'var MODEL_CONFIG={}; var synthFdEnabled=false; var lastSavedSnapshot="", projectId="", saveTimer=null, saveStateTimer=null, isRestoring=false, tabSlot=null, tabSeen=null, slotsShown=null, saveProblem="";\n'+source+
   '\nif(typeof makeModelConfig==="function")MODEL_CONFIG["fixture-one/alpha-1b"]=makeModelConfig("fixture-one/alpha-1b","fixture");'+
   '\nvar out={};'+
   lift.exportsOf(FNS)+
@@ -696,8 +696,8 @@ var PANEL=[
 
   // 8. The version (read before the panel, which names it).
   var version=(/\nconst APP_VERSION='([^']*)'/.exec(html)||[])[1];
-  expect('8. APP_VERSION',version,'v41.22');
-  hold('version',version==='v41.22');
+  expect('8. APP_VERSION',version,'v41.23');
+  hold('version',version==='v41.23');
 
   // 7. The panel: every sentence, each held to the checks named beside it.
   await group('7. the panel',async function(){

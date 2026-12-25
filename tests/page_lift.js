@@ -107,7 +107,7 @@ function run(page,code){
 //   tab.app[name]    each page function named in names
 //   tab.read(code)   the value of an expression inside the page's script
 //   tab.el(id)       an element; an id the markup does not have gives null to the page
-//   tab.requests     each fetch, held open: {url,opts,open,answer(status,data),garble(status),fail(error)}
+//   tab.requests     each fetch, held open: {url,opts,open,answer(status,data),text(status,text),garble(status),fail(error)}
 //   tab.voices       the voices the browser offers; tab.spoken what was read aloud, and by which
 //   tab.copied       the last text the page put on the clipboard
 //   tab.advance(ms)  moves the clock; a timer runs only then
@@ -199,6 +199,11 @@ function whole(html,store,names,session){
           r.open=false;
           done({status:status,ok:status>=200&&status<300,json:function(){return Promise.resolve(data);},text:function(){return Promise.resolve(JSON.stringify(data));}});
         };
+        // An answer whose body is this text.
+        r.text=function(status,text){
+          r.open=false;
+          done({status:status,ok:status>=200&&status<300,json:function(){return Promise.resolve().then(function(){return JSON.parse(text);});},text:function(){return Promise.resolve(text);}});
+        };
         // An answer whose body is not JSON.
         r.garble=function(status){
           r.open=false;
@@ -229,7 +234,7 @@ function whole(html,store,names,session){
   var speech={cancel:function(){},pause:function(){},resume:function(){},getVoices:function(){return tab.voices;},speak:function(u){tab.spoken.push({text:u.text,voice:u.voice?u.voice.name:null});},addEventListener:function(){}};
   page.SpeechSynthesisUtterance=function(text){this.text=text;};
   page.speechSynthesis=speech;
-  page.window={document:document,speechSynthesis:speech,innerWidth:1280,location:{protocol:'https:'},addEventListener:listen,removeEventListener:function(){},scrollTo:function(){},
+  page.window={document:document,speechSynthesis:speech,innerWidth:1280,location:{protocol:'https:',href:'https://fixture.invalid/'},addEventListener:listen,removeEventListener:function(){},scrollTo:function(){},
     localStorage:page.localStorage,sessionStorage:page.sessionStorage};
   page.addEventListener=listen;
   var script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));

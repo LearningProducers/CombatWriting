@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.22 · The crew's models and the key say what is true (2026-12-25)        ║
+║  v41.23 · Published means this project; the lists open (2026-12-25)          ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -75,18 +75,18 @@
 ║  L 3928– 4061  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
 ║  L 4062– 4217  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
 ║  L 4218– 4289  Battle prefixes, labels, counters, cpBattle                   ║
-║  L 4290– 4603  Slot manager: load/save/switch/render, newSession             ║
-║  L 4604– 4645  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
-║  L 4646– 4743  Insight Vault load/save/render/edit                           ║
-║  L 4744– 4800  Canon load/save/render/publish                                ║
-║  L 4801– 4835  downloadApp (9-site version sync gate)                        ║
-║  L 4836– 5287  *** Print Path Provenance (v36.0): printSummary ***           ║
-║  L 5288– 5580  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5581– 6025  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 6026– 6556  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6557– 6785  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6786– 7117  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 7118– 7201  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 4290– 4604  Slot manager: load/save/switch/render, newSession             ║
+║  L 4605– 4651  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
+║  L 4652– 4754  Insight Vault load/save/render/edit                           ║
+║  L 4755– 4812  Canon load/save/render/publish                                ║
+║  L 4813– 4850  downloadApp (9-site version sync gate)                        ║
+║  L 4851– 5303  *** Print Path Provenance (v36.0): printSummary ***           ║
+║  L 5304– 5596  Plain-text summary export; INIT (session restore at boot)     ║
+║  L 5597– 6041  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
+║  L 6042– 6573  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
+║  L 6574– 6802  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
+║  L 6803– 7134  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 7135– 7218  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -1831,7 +1831,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.22</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.23</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1840,7 +1840,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.22</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.23</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -2471,7 +2471,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.22</span>
+    <span class="ovb-label">Combat Writing v41.23</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2503,7 +2503,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.22';
+const APP_VERSION='v41.23';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -4384,6 +4384,7 @@ function captureCurrentState() {
   st.__groqDraftsB = (groqDrafts && groqDrafts.b) ? groqDrafts.b : [];
   // v41.18 — and who gave each reply
   st.__replies = captureReplyRecords();
+  if (projectId) st.__project = projectId;
   return st;
 }
 
@@ -4534,7 +4535,7 @@ function renderSlotsOverlay() {
   });
   const displayOrder = [...occupied, ...empty];
 
-  displayOrder.forEach((i, displayPos) => {
+  displayOrder.forEach(i => {
     const slot = slots[i] || null;
     const isEmpty = !slot;
     const isActive = i === activeIdx && !isEmpty;
@@ -4551,7 +4552,7 @@ function renderSlotsOverlay() {
     } else {
       actions += `<button class="slot-btn slot-btn-save" onclick="saveToSlotConfirm(${i})">SAVE HERE</button>`;
     }
-    row.innerHTML = `<div class="slot-num">${displayPos + 1}</div><div class="slot-info"><div class="${nameClass}">${nameText}</div>${tsText}</div><div class="slot-actions">${actions}</div>`;
+    row.innerHTML = `<div class="slot-num">${i + 1}</div><div class="slot-info"><div class="${nameClass}">${nameText}</div>${tsText}</div><div class="slot-actions">${actions}</div>`;
     list.appendChild(row);
   });
 }
@@ -4603,10 +4604,15 @@ function newSession() {
 
 function clearSynthesisRounds(){
   if(!confirm('Clear FQ, SFQ, N, and SN fields? Cannot be undone.'))return;
+  // v41.23 — Their answers go too, and a round still out is stopped. A Battle
+  // box holds the last round fired: it is cleared when that was one of these.
+  const theirs=stage=>['battle-fq','battle-sfq','battle-nav','battle-sn'].includes(stage);
+  stopModelRuns(r=>theirs(r.stage));
+  const answers=['battle-groq-x1','battle-groq-x2','battle-groq-x3'].filter(id=>{const rec=replyRecord(id);return rec&&theirs(rec.stage);});
   ['fq','sfq','nav','sn',
    'ollama-ext-fq','ollama-resp-fq','ollama-ext-sfq','ollama-resp-sfq',
-   'ollama-ext-nav','ollama-resp-nav','ollama-ext-sn','ollama-resp-sn'
-  ].forEach(id=>{const el=g(id);if(el){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));}});
+   'ollama-ext-nav','ollama-resp-nav','ollama-ext-sn','ollama-resp-sn',...answers
+  ].forEach(id=>{const el=g(id);if(el){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));}showReplyNote(id,'');});
   resetBattleCounters();
   onFC();
 }
@@ -4661,6 +4667,10 @@ function withIds(list){
     return Object.assign(e,{id});
   }):list;
 }
+// v41.23 — The open project's identity, given when it is first logged or
+// published and saved with it (__project). '' before that.
+var projectId = '';
+function ownProjectId(){if(!projectId)projectId=newEntryId();return projectId;}
 function newEntryId(){return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
 // The entries as this tab last showed them, by identity.
 let vaultShown={},canonShown={};
@@ -4713,8 +4723,9 @@ function logVault(){
   const ins=v('insights');if(!ins){alert('Key Insights is empty.');return;}
   const e=ldVault();
   if(e.length>=VAULT_MAX){showCapModal('vault');return;}
-  e.unshift({title:v('vault-title')||'Untitled',insights:ins,ts:ts(),offline:ollamaMode,id:newEntryId()});
+  e.unshift({title:v('vault-title')||'Untitled',insights:ins,ts:ts(),offline:ollamaMode,id:newEntryId(),project:ownProjectId()});
   if(!svVault(e))return;
+  saveCurrentToSlot(getActiveSlot());
   renderVault();switchTab('vault');
 }
 
@@ -4776,8 +4787,9 @@ function publishCanon(){
   const piece=v('final-draft');if(!piece){alert('Final Draft is empty.');return;}
   const e=ldCanon();
   if(e.length>=CANON_MAX){showCapModal('canon');return;}
-  e.unshift({title:v('project-title-input')||'Untitled',piece,ts:ts(),id:newEntryId()});
+  e.unshift({title:v('project-title-input')||'Untitled',piece,ts:ts(),id:newEntryId(),project:ownProjectId()});
   if(!svCanon(e))return;
+  saveCurrentToSlot(getActiveSlot());
   renderCanon();switchTab('canon');
 }
 function delCanon(id){
@@ -4806,16 +4818,19 @@ async function downloadApp(){
     const url=window.location.href.split('?')[0].split('#')[0];
     const resp=await fetch(url);
     const html=await resp.text();
+    // v41.23 — only the app itself is saved: the whole page, with its version.
+    const got=/\nconst APP_VERSION='(v[\d.]+)';/.exec(html);
+    if(!resp.ok||!got||!/<\/html>\s*$/.test(html))throw new Error('not the app');
     const blob=new Blob([html],{type:'text/html'});
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download='CombatWriting_v41.22.html';
+    a.download=got[1]===APP_VERSION?'CombatWriting_v41.23.html':`CombatWriting_${got[1]}.html`;
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.22.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.23.html to your device.');
   }
 }
 
@@ -4851,23 +4866,24 @@ function prnTs(){
 // DRAFT:    anything else.
 // Canon match requires title AND piece both match — title-only would
 // falsely paint successor drafts as already-champion.
+// v41.23 — A project is published when an entry carries its own identity. An
+// entry from before v41.23 carries none: it counts when it holds the project's
+// own text under the same title, never by the title alone. In the Canon the
+// piece must still be the final draft.
 function getCWStatus(){
-  const projectTitle=v('project-title-input');
-  const vaultTitle=v('vault-title');
-  const finalDraft=v('final-draft');
-  let inVault=false,inCanon=false;
-  if(vaultTitle){
-    try{
-      const vault=JSON.parse(localStorage.getItem('cw_vault_v5')||'[]');
-      if(Array.isArray(vault))inVault=vault.some(e=>e&&typeof e.title==='string'&&e.title.trim()===vaultTitle);
-    }catch(_){}
-  }
-  if(projectTitle&&finalDraft){
-    try{
-      const canon=JSON.parse(localStorage.getItem('cw_canon_v5')||'[]');
-      if(Array.isArray(canon))inCanon=canon.some(e=>e&&typeof e.title==='string'&&typeof e.piece==='string'&&e.title.trim()===projectTitle&&e.piece.trim()===finalDraft);
-    }catch(_){}
-  }
+  const own=(key,titleField,textField,text)=>{
+    const title=v(titleField),mine=v(textField);
+    let list=[];
+    try{list=JSON.parse(localStorage.getItem(key)||'[]');}catch(_){}
+    return Array.isArray(list)&&list.some(e=>{
+      if(!e||typeof e[text]!=='string')return false;
+      const same=!!mine&&e[text].trim()===mine;
+      if(e.project!==undefined)return !!projectId&&e.project===projectId&&(text!=='piece'||same);
+      return same&&!!title&&typeof e.title==='string'&&e.title.trim()===title;
+    });
+  };
+  const inVault=own('cw_vault_v5','vault-title','insights','insights');
+  const inCanon=own('cw_canon_v5','project-title-input','final-draft','piece');
   if(inVault||inCanon)return{status:'CHAMPION',inVault,inCanon};
   const allLit=['STRATEGY','SPARRING','BATTLE','CHAMPION'].every(s=>isOk(s));
   return{status:allLit?'COMPLETE':'DRAFT',inVault:false,inCanon:false};
@@ -5136,7 +5152,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.22']
+    ['App','Combat Writing v41.23']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5453,7 +5469,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.22\n`;
+  out+=`App:               Combat Writing v41.23\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
@@ -6491,6 +6507,7 @@ function loadGroqMemoryFromState(state){
   groqDrafts.a = sanitizeGroqDrafts(st.__groqDraftsA, groqMemory.a);
   groqDrafts.b = sanitizeGroqDrafts(st.__groqDraftsB, groqMemory.b);
   loadReplyRecords(state);
+  projectId = (typeof st.__project === 'string' && /^[\w-]{1,64}$/.test(st.__project)) ? st.__project : '';
   resetGroqMemoryFolds();
 }
 
