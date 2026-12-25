@@ -167,6 +167,8 @@ sentence updated at v41.8; everything else on this page is new.
   title an older entry shares. The number beside a saved project is the one
   the page loads. DOWNLOAD saves a file only when it got the app. CLEAR
   SYNTHESIS ROUNDS takes the rounds' answers with it.
+  One damaged saved project, Vault or Canon entry shows as damaged, leaves
+  the rest of its list working, and is never written over unasked.
 
 The repository also carries `gmail.html`, a separate one-page tool that
 opens a prefilled Gmail compose from a link. It is not part of Combat

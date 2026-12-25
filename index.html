@@ -71,22 +71,22 @@
 ║  L 3106– 3261  Ollama drawer toggle, mode toggle, poll, capability banner    ║
 ║  L 3262– 3590  buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires ║
 ║  L 3591– 3783  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
-║  L 3784– 3927  exportAll, importState, clearSession                          ║
-║  L 3928– 4061  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
-║  L 4062– 4217  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
-║  L 4218– 4289  Battle prefixes, labels, counters, cpBattle                   ║
-║  L 4290– 4604  Slot manager: load/save/switch/render, newSession             ║
-║  L 4605– 4651  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
-║  L 4652– 4754  Insight Vault load/save/render/edit                           ║
-║  L 4755– 4812  Canon load/save/render/publish                                ║
-║  L 4813– 4850  downloadApp (9-site version sync gate)                        ║
-║  L 4851– 5303  *** Print Path Provenance (v36.0): printSummary ***           ║
-║  L 5304– 5596  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5597– 6041  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 6042– 6573  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6574– 6802  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6803– 7134  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 7135– 7218  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  L 3784– 3938  exportAll, importState, clearSession                          ║
+║  L 3939– 4072  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
+║  L 4073– 4228  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
+║  L 4229– 4300  Battle prefixes, labels, counters, cpBattle                   ║
+║  L 4301– 4641  Slot manager: load/save/switch/render, newSession             ║
+║  L 4642– 4688  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
+║  L 4689– 4801  Insight Vault load/save/render/edit                           ║
+║  L 4802– 4860  Canon load/save/render/publish                                ║
+║  L 4861– 4898  downloadApp (9-site version sync gate)                        ║
+║  L 4899– 5351  *** Print Path Provenance (v36.0): printSummary ***           ║
+║  L 5352– 5644  Plain-text summary export; INIT (session restore at boot)     ║
+║  L 5645– 6089  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
+║  L 6090– 6621  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
+║  L 6622– 6850  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
+║  L 6851– 7182  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
+║  L 7183– 7266  initGroq (v41.8 catalog first, boot memory restore), inits    ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -3785,20 +3785,28 @@ function exportAll(){
   // v41.15 — One snapshot: the session in the file and the open project's slot
   // are the same text, saved a moment ago or not.
   const saved=savePending(),slots=ldSlots(),activeSlot=getActiveSlot();
-  if(!saved||(!slots[activeSlot]&&pageHasText())){
+  if((!saved||(!slots[activeSlot]&&pageHasText()))&&!isDamagedSlot(slots[activeSlot])){
     while(slots.length<=activeSlot)slots.push(null);
     slots[activeSlot]={state:captureCurrentState(),title:v('project-title-input')||'Untitled',ts:ts(),u:Date.now()};
   }
-  const state=slots[activeSlot]?slots[activeSlot].state:captureCurrentState(),session={};
+  const state=slots[activeSlot]&&!isDamagedSlot(slots[activeSlot])?slots[activeSlot].state:captureCurrentState(),session={};
   FIELDS.forEach(id=>{if(state[id]!==undefined)session[id]=state[id];});
+  // v41.23 — what is damaged goes under a name of its own: the file opens again
+  // and holds it all.
+  const vault=ldVault(),canon=ldCanon(),damaged={
+    slots:slots.map((entry,i)=>({slot:i+1,entry})).filter(x=>isDamagedSlot(x.entry)),
+    vault:vault.filter(e=>!isEntry(e,'insights')),
+    canon:canon.filter(e=>!isEntry(e,'piece'))
+  };
   const bundle={
     session,
-    vault:ldVault(),
-    canon:ldCanon(),
-    slots,
+    vault:vault.filter(e=>isEntry(e,'insights')),
+    canon:canon.filter(e=>isEntry(e,'piece')),
+    slots:slots.map(s=>isDamagedSlot(s)?null:s),
     activeSlot,
     exportedAt:ts()
   };
+  if(damaged.slots.length+damaged.vault.length+damaged.canon.length)bundle.damaged=damaged;
   const title=(v('project-title-input')||'cw').replace(/[^a-z0-9]/gi,'_').toLowerCase();
   const d=new Date().toISOString().split('T')[0];
   const blob=new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'});
@@ -3845,22 +3853,24 @@ function importState(evt){
       const hasText=TEXT_FIELDS.some(id=>st[id]&&st[id].trim());
       // The open project stays where it is saved, so what is typed goes there first.
       if(!raw.slots&&hasText&&!savePending()){alert(saveProblem);return;}
+      if(!raw.slots&&hasText&&listDamaged(SLOTS_KEY)){alert('The saved projects cannot be read. Nothing was imported.');return;}
       const stored=ldSlots(),slots=raw.slots||stored,active=getActiveSlot();
       // v41.16 — A file that would replace something asks first, once, with the
       // counts now and in the file.
-      const projects=stored.filter(s=>s).length+(!stored[active]&&pageHasText()?1:0);
+      const projects=stored.filter(s=>s!=null).length+(stored[active]==null&&pageHasText()?1:0),unread='cannot be read';
       const replaced=[
-        raw.slots&&['saved projects',projects,raw.slots.filter(s=>s).length],
-        raw.vault&&['Vault',ldVault().length,raw.vault.length],
-        raw.canon&&['Canon',ldCanon().length,raw.canon.length]
+        raw.slots&&['saved projects',listDamaged(SLOTS_KEY)?unread:projects,raw.slots.filter(s=>s).length],
+        raw.vault&&['Vault',listDamaged('cw_vault_v5')?unread:ldVault().length,raw.vault.length],
+        raw.canon&&['Canon',listDamaged('cw_canon_v5')?unread:ldCanon().length,raw.canon.length]
       ].filter(x=>x);
-      if(replaced.some(([,now])=>now>0)
+      if(replaced.some(([,now])=>now!==0)
         &&!confirm('This file replaces '+replaced.map(([name,now,then])=>name+' ('+now+' now, '+then+' in the file)').join(', ')+'. Go on?'))return;
       let idx=raw.slots&&raw.activeSlot!==undefined?raw.activeSlot:active;
-      if(!raw.slots&&hasText&&slots[idx]){
+      if(!raw.slots&&hasText&&slots[idx]!=null){
         idx=firstEmptySlot(slots);
         if(idx<0){
-          idx=(active+1)%MAX_SLOTS;
+          idx=nextFullSlot(slots,active);
+          if(idx<0){alert('Every saved project is damaged, so this one has no slot. Nothing was imported.');return;}
           if(!confirm('All slots full. Overwrite slot '+(idx+1)+'?'))return;
         }
       }
@@ -3905,9 +3915,10 @@ function clearSession(){
   // v41.15 — from storage first: when that fails the page keeps its text. The
   // slot just emptied is always free, so the page never stands on another project.
   const slots=ldSlots(),was=getActiveSlot(),changed=slotChanged(slots[was]);
-  if(!changed)slots[was]=null;
+  if(!changed&&!isDamagedSlot(slots[was]))slots[was]=null;
   const free=firstEmptySlot(slots),idx=free<0?was:free;
-  if(!putAllStored([[SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(idx)]])){saveFailed();alert(STORAGE_FULL);return;}
+  // a list that cannot be read stays as it is
+  if(!listDamaged(SLOTS_KEY)&&!putAllStored([[SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(idx)]])){saveFailed();alert(STORAGE_FULL);return;}
   dropSession(was);
   standOnSlot(idx,null);
   leaveProject();
@@ -4297,10 +4308,24 @@ const ACTIVE_SLOT_KEY = 'cw_active_slot_v1';
 function ldSlots() {
   try { const slots = JSON.parse(localStorage.getItem(SLOTS_KEY) || '[]'); return Array.isArray(slots) ? slots : []; } catch(_) { return []; }
 }
-// v41.15 — true when what is stored under the slot list is something else. A
-// save then writes nothing over it and says so.
-function slotsDamaged() {
-  try { const slots = JSON.parse(localStorage.getItem(SLOTS_KEY) || '[]'); return slots !== null && !Array.isArray(slots); } catch(_) { return false; }
+// v41.15 — true when what is stored under a list's key is no list. A save then
+// writes nothing over it and says so. v41.23 — text that is not JSON counts too.
+function listDamaged(key) {
+  try { const list = JSON.parse(localStorage.getItem(key) || '[]'); return list !== null && !Array.isArray(list); } catch(_) { return true; }
+}
+function isRecord(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+// v41.23 — A saved project that cannot be opened: no record, no state, or a
+// title or field that is not text. It shows as damaged and is never written
+// over unasked; only the person deletes it.
+function isDamagedSlot(slot) {
+  return slot != null && !(isRecord(slot) && isRecord(slot.state) && (slot.title === undefined || typeof slot.title === 'string') &&
+    FIELDS.every(id => slot.state[id] === undefined || typeof slot.state[id] === 'string'));
+}
+// The slot a new project may take over when none is empty, once the person says
+// so: the next one after the active, never a damaged one. -1 when there is none.
+function nextFullSlot(slots, active) {
+  for (let k = 1; k <= MAX_SLOTS; k++) { const i = (active + k) % MAX_SLOTS; if (!isDamagedSlot(slots[i])) return i; }
+  return -1;
 }
 // v41.15 — Every write to storage says whether it worked: true or false.
 function putStored(key, value) {
@@ -4324,7 +4349,7 @@ function svSlots(slots) {
   return putStored(SLOTS_KEY, JSON.stringify(slots)) || saveFailed();
 }
 function firstEmptySlot(slots) {
-  for (let i = 0; i < MAX_SLOTS; i++) if (!slots[i] || !slots[i].state) return i;
+  for (let i = 0; i < MAX_SLOTS; i++) if (slots[i] == null) return i;
   return -1;
 }
 // v41.15 — Each tab has its own active project. localStorage holds the last
@@ -4350,7 +4375,7 @@ function keepTabSlot(idx) {
   tabSlot = idx;
   try { sessionStorage.setItem(ACTIVE_SLOT_KEY, String(idx)); } catch(_) {}
 }
-function stateText(slot) { return JSON.stringify(slot ? slot.state : null); }
+function stateText(slot) { return JSON.stringify(slot && !isDamagedSlot(slot) ? slot.state : null); }
 // This tab now has the project slot holds on its page, or an empty slot.
 function standOnSlot(idx, slot) { keepTabSlot(idx); tabSeen = stateText(slot); }
 // true when another tab has changed this tab's project since this tab last
@@ -4394,21 +4419,23 @@ function captureCurrentState() {
 // and this one goes to an empty slot, and the person is told. With no empty
 // slot nothing is written.
 function saveCurrentToSlot(idx, noTitle) {
-  if (slotsDamaged()) {
+  if (listDamaged(SLOTS_KEY)) {
     showSaveState('⚠ SAVE FAILED', '', 6000);
     saveProblem = 'The saved projects cannot be read. This project is not saved and stays open.';
     return false;
   }
   const slots = ldSlots(), was = getActiveSlot(), seen = tabSeen, state = captureCurrentState();
   let moved = '';
-  if (idx === was && slotChanged(slots[idx], state)) {
-    if (slots[idx]) idx = firstEmptySlot(slots);
+  const damaged = isDamagedSlot(slots[idx]);
+  if (idx === was && (damaged || slotChanged(slots[idx], state))) {
+    const why = damaged ? 'Slot ' + (was + 1) + ' is damaged' : 'Another tab changed slot ' + (was + 1);
+    if (slots[idx] != null) idx = firstEmptySlot(slots);
     if (idx < 0) {
       showSaveState('⚠ NOT SAVED', '', 6000);
-      saveProblem = 'Another tab changed slot ' + (was + 1) + ' and every slot is full. This project is not saved and stays open.';
+      saveProblem = why + ' and every slot is full. This project is not saved and stays open.';
       return false;
     }
-    moved = 'Another tab changed slot ' + (was + 1) + '. This project is now in slot ' + (idx + 1) + '.';
+    moved = why + '. This project is now in slot ' + (idx + 1) + '.';
   }
   while (slots.length <= idx) slots.push(null);
   slots[idx] = { state, title: v('project-title-input') || noTitle || 'Untitled', ts: ts(), u: Date.now() };
@@ -4451,7 +4478,7 @@ function loadSlot(idx) {
   // cannot be stored, the project stays open.
   if (!savePending()) { alert(saveProblem); return; }
   const slot = ldSlots()[idx];
-  if (!slot) { renderSlotsOverlay(); return; }
+  if (!slot || isDamagedSlot(slot)) { renderSlotsOverlay(); return; }
   if (!putAllStored([['cw_session_v6', sessionText(slot.state, idx)], [ACTIVE_SLOT_KEY, String(idx)]])) { saveFailed(); alert(STORAGE_FULL); return; }
   standOnSlot(idx, slot);
   leaveProject();
@@ -4519,8 +4546,10 @@ function renderSlotsOverlay() {
   // Build display order: populated slots sorted by timestamp desc, then empty slots
   const occupied = [];
   const empty = [];
+  const damaged = [];
   for (let i = 0; i < MAX_SLOTS; i++) {
-    if (slots[i]) occupied.push(i);
+    if (isDamagedSlot(slots[i])) damaged.push(i);
+    else if (slots[i]) occupied.push(i);
     else empty.push(i);
   }
   // sort occupied by timestamp descending (most recent first)
@@ -4533,9 +4562,16 @@ function renderSlotsOverlay() {
     const tb = slots[b].ts || '';
     return tb.localeCompare(ta);
   });
-  const displayOrder = [...occupied, ...empty];
+  const displayOrder = [...occupied, ...damaged, ...empty];
 
   displayOrder.forEach(i => {
+    if (damaged.includes(i)) {
+      const row = document.createElement('div');
+      row.className = 'slot-row';
+      row.innerHTML = `<div class="slot-num">${i + 1}</div><div class="slot-info"><div class="slot-name">DAMAGED. It cannot be opened, and it is kept as it is.</div></div><div class="slot-actions"><button class="slot-btn slot-btn-del" onclick="deleteSlot(${i})">DEL</button></div>`;
+      list.appendChild(row);
+      return;
+    }
     const slot = slots[i] || null;
     const isEmpty = !slot;
     const isActive = i === activeIdx && !isEmpty;
@@ -4560,6 +4596,7 @@ function renderSlotsOverlay() {
 function saveToSlotConfirm(idx) {
   const slots = ldSlots();
   const existing = slots[idx];
+  if (isDamagedSlot(existing)) { renderSlotsOverlay(); return; }
   if (existing) {
     if (!confirm('Overwrite slot ' + (idx + 1) + ' — "' + (existing.title || 'Untitled') + '"?')) return;
   }
@@ -4578,7 +4615,7 @@ function newSession() {
   let newIdx = firstEmptySlot(slots);
   if (newIdx === -1) {
     // all full — use next slot after active
-    newIdx = (activeIdx + 1) % MAX_SLOTS;
+    newIdx = nextFullSlot(slots, activeIdx);
     if (!confirm('All slots full. Overwrite slot ' + (newIdx + 1) + '?')) { closeSlotsOverlay(); return; }
   }
   if (!setActiveSlot(newIdx)) { alert(STORAGE_FULL); return; }
@@ -4657,15 +4694,18 @@ const VAULT_MAX = 100;
 // entry from before v41.15 gets one from its own text, the same in every tab,
 // and keeps it from the next write on. An identity from a file is used only
 // when it is plain letters and digits: it goes into the page's markup.
-function withIds(list){
+// v41.23 — key is the field that holds the entry's text. An entry without it, or
+// without a title, is damaged: it is shown so and left as it is.
+function isEntry(e,key){return isRecord(e)&&typeof e.title==='string'&&typeof e[key]==='string';}
+function withIds(list,key){
   const used=Object.create(null);
-  return Array.isArray(list)?list.map(e=>{
-    if(!e||typeof e!=='object')return e;
-    let id=typeof e.id==='string'&&/^[\w-]{1,64}$/.test(e.id)?e.id:'e'+groqDraftHash([e.title,e.ts,e.insights||e.piece].join('\n'));
+  return list.map(e=>{
+    if(!isEntry(e,key))return e;
+    let id=typeof e.id==='string'&&/^[\w-]{1,64}$/.test(e.id)?e.id:'e'+groqDraftHash([e.title,e.ts,e[key]].join('\n'));
     while(used[id])id+='x';
     used[id]=true;
     return Object.assign(e,{id});
-  }):list;
+  });
 }
 // v41.23 — The open project's identity, given when it is first logged or
 // published and saved with it (__project). '' before that.
@@ -4674,12 +4714,18 @@ function ownProjectId(){if(!projectId)projectId=newEntryId();return projectId;}
 function newEntryId(){return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
 // The entries as this tab last showed them, by identity.
 let vaultShown={},canonShown={};
-function shownById(list){const by={};list.forEach(e=>{by[e.id]=e;});return by;}
+// The card of a damaged entry: what it holds, as text, and no buttons.
+function damagedCard(e){
+  const card=document.createElement('div');card.className='entry-card';
+  card.innerHTML=`<div class="entry-meta"><div class="entry-title">DAMAGED. It cannot be opened, and it is kept as it is.</div></div><div class="entry-body">${esc(JSON.stringify(e))}</div>`;
+  return card;
+}
+function shownById(list){const by={};list.forEach(e=>{if(e&&e.id)by[e.id]=e;});return by;}
 // Puts an edited text into the list. When another tab changed or deleted the
 // entry since it was shown, the edit becomes an entry of its own.
 // -> 'saved', 'added', or '' when the list is full.
 function putEdit(list,id,key,text,shown,max){
-  const i=list.findIndex(e=>e.id===id);
+  const i=list.findIndex(e=>e&&e.id===id);
   if(i>=0&&(!shown[id]||list[i][key]===shown[id][key]||list[i][key]===text)){list[i][key]=text;return 'saved';}
   if(list.length>=max)return '';
   list.splice(Math.max(i,0),0,Object.assign({},shown[id],{[key]:text,id:newEntryId()}));
@@ -4687,8 +4733,8 @@ function putEdit(list,id,key,text,shown,max){
 }
 const EDIT_ADDED='Another tab changed this entry. Your edit was saved as a new one.';
 const ENTRY_KEPT='Another tab changed this entry, so it was not deleted.';
-function ldVault(){try{return withIds(JSON.parse(localStorage.getItem('cw_vault_v5')||'[]'));}catch(err){alert('Vault data could not be read — possible storage corruption. Export All immediately to protect your data.');return[];}}
-function svVault(e){if(putStored('cw_vault_v5',JSON.stringify(e)))return true;alert('Storage error — your vault entry could not be saved. Export All immediately to protect your data.');return false;}
+function ldVault(){if(listDamaged('cw_vault_v5')){alert('Vault data could not be read — possible storage corruption. Export All immediately to protect your data.');return[];}return withIds(JSON.parse(localStorage.getItem('cw_vault_v5')||'[]')||[],'insights');}
+function svVault(e){if(!listDamaged('cw_vault_v5')&&putStored('cw_vault_v5',JSON.stringify(e)))return true;alert('Storage error — your vault entry could not be saved. Export All immediately to protect your data.');return false;}
 function showCapModal(type){
   const modal=g('cap-modal'),typeEl=g('cap-modal-type'),bodyEl=g('cap-modal-body-noun');
   if(!modal||!typeEl){alert('Campaign capacity reached. Export All to preserve your work before continuing.');return;}
@@ -4704,7 +4750,7 @@ function renderVault(){
   const allEntries=ldVault();
   vaultShown=shownById(allEntries);
   const query=(g('vault-search')||{value:''}).value.toLowerCase().trim();
-  const entries=query?allEntries.filter(e=>e.title.toLowerCase().includes(query)||e.insights.toLowerCase().includes(query)):allEntries;
+  const entries=query?allEntries.filter(e=>isEntry(e,'insights')&&(e.title.toLowerCase().includes(query)||e.insights.toLowerCase().includes(query))):allEntries;
   const c=g('vault-entries'),empty=g('vault-empty'),count=g('vault-count');
   count.textContent=allEntries.length+(allEntries.length===1?' ENTRY':' ENTRIES');
   Array.from(c.querySelectorAll('.entry-card')).forEach(el=>el.remove());
@@ -4712,6 +4758,7 @@ function renderVault(){
   if(!entries.length){empty.style.display='block';empty.innerHTML='<span class="ei">🔍</span>No entries match.';return;}
   empty.style.display='none';
   entries.forEach(e=>{
+    if(!isEntry(e,'insights')){c.appendChild(damagedCard(e));return;}
     const card=document.createElement('div');
     card.className='entry-card '+(e.offline?'entry-card-ollama':'entry-card-vault');
     card.innerHTML=`<div class="entry-meta"><div class="entry-title ${e.offline?'entry-title-ollama':'entry-title-vault'}">${esc(e.title)}${e.offline?' <span style="font-size:9px;color:#22c55e55">[OFFLINE]</span>':''}</div><div class="entry-ts">${esc(String(e.ts||''))}</div></div><div class="entry-body" id="vb-${e.id}">${esc(e.insights)}</div><textarea class="entry-edit-area" id="ve-${e.id}" style="display:none;">${esc(e.insights)}</textarea><div class="entry-actions"><button class="entry-btn entry-btn-copy" onclick="cpVault('${e.id}',this)">COPY</button><button class="entry-btn entry-btn-edit" onclick="edVault('${e.id}')">EDIT</button><button class="entry-btn entry-btn-delete" onclick="delVault('${e.id}')">DELETE</button></div><button class="entry-edit-save" id="vs-${e.id}" style="display:none;" onclick="svEdVault('${e.id}')">SAVE EDIT</button>`;
@@ -4736,12 +4783,12 @@ function clearVaultFields(){
 
 function delVault(id){
   if(!confirm('Delete this vault entry?'))return;
-  const e=ldVault(),i=e.findIndex(x=>x.id===id),was=vaultShown[id];
+  const e=ldVault(),i=e.findIndex(x=>x&&x.id===id),was=vaultShown[id];
   if(i>=0&&was&&e[i].insights!==was.insights){renderVault();alert(ENTRY_KEPT);return;}
   if(i>=0){e.splice(i,1);if(!svVault(e))return;}
   renderVault();
 }
-function cpVault(id,btn){const e=ldVault().find(x=>x.id===id);if(!e)return;const text=`VAULT: ${e.title}\n${e.ts}\n\n${e.insights}`;cwText(text).then(()=>{const o=btn.textContent;btn.textContent='✓ COPIED';setTimeout(()=>btn.textContent=o,1800);});}
+function cpVault(id,btn){const e=ldVault().find(x=>x&&x.id===id);if(!e)return;const text=`VAULT: ${e.title}\n${e.ts}\n\n${e.insights}`;cwText(text).then(()=>{const o=btn.textContent;btn.textContent='✓ COPIED';setTimeout(()=>btn.textContent=o,1800);});}
 function edVault(i){const body=g(`vb-${i}`),edit=g(`ve-${i}`),save=g(`vs-${i}`);const ed=edit.style.display!=='none';body.style.display=ed?'block':'none';edit.style.display=ed?'none':'block';save.style.display=ed?'none':'inline-block';}
 function svEdVault(id){
   const edit=g(`ve-${id}`);if(!edit)return;
@@ -4758,8 +4805,8 @@ function svEdVault(id){
 // v41.13 — the most canon pieces publishCanon keeps; importState refuses a
 // file that holds more.
 const CANON_MAX = 30;
-function ldCanon(){try{return withIds(JSON.parse(localStorage.getItem('cw_canon_v5')||'[]'));}catch(err){alert('Canon data could not be read — possible storage corruption. Export All immediately to protect your data.');return[];}}
-function svCanon(e){if(putStored('cw_canon_v5',JSON.stringify(e)))return true;alert('Storage error — your canon entry could not be saved. Export All immediately to protect your data.');return false;}
+function ldCanon(){if(listDamaged('cw_canon_v5')){alert('Canon data could not be read — possible storage corruption. Export All immediately to protect your data.');return[];}return withIds(JSON.parse(localStorage.getItem('cw_canon_v5')||'[]')||[],'piece');}
+function svCanon(e){if(!listDamaged('cw_canon_v5')&&putStored('cw_canon_v5',JSON.stringify(e)))return true;alert('Storage error — your canon entry could not be saved. Export All immediately to protect your data.');return false;}
 function renderCanon(){
   const entries=ldCanon(),c=g('canon-entries'),empty=g('canon-empty'),count=g('canon-count');
   canonShown=shownById(entries);
@@ -4768,6 +4815,7 @@ function renderCanon(){
   if(!entries.length){empty.style.display='block';return;}
   empty.style.display='none';
   entries.forEach(e=>{
+    if(!isEntry(e,'piece')){c.appendChild(damagedCard(e));return;}
     const card=document.createElement('div');card.className='entry-card entry-card-canon';
     const preview=e.piece.length>150?e.piece.slice(0,150)+'…':e.piece;
     const isLong=e.piece.length>150;
@@ -4794,12 +4842,12 @@ function publishCanon(){
 }
 function delCanon(id){
   if(!confirm('Remove from Canon?'))return;
-  const e=ldCanon(),i=e.findIndex(x=>x.id===id),was=canonShown[id];
+  const e=ldCanon(),i=e.findIndex(x=>x&&x.id===id),was=canonShown[id];
   if(i>=0&&was&&e[i].piece!==was.piece){renderCanon();alert(ENTRY_KEPT);return;}
   if(i>=0){e.splice(i,1);if(!svCanon(e))return;}
   renderCanon();
 }
-function cpCanon(id,btn){const e=ldCanon().find(x=>x.id===id);if(!e)return;cwText(e.piece).then(()=>{const o=btn.textContent;btn.textContent='✓ COPIED';setTimeout(()=>btn.textContent=o,1800);});}
+function cpCanon(id,btn){const e=ldCanon().find(x=>x&&x.id===id);if(!e)return;cwText(e.piece).then(()=>{const o=btn.textContent;btn.textContent='✓ COPIED';setTimeout(()=>btn.textContent=o,1800);});}
 function edCanon(i){const body=g(`cb-${i}`),edit=g(`ce-${i}`),save=g(`cs-${i}`);const ed=edit.style.display!=='none';body.style.display=ed?'block':'none';edit.style.display=ed?'none':'block';save.style.display=ed?'none':'inline-block';}
 function svEdCanon(id){
   const edit=g(`ce-${id}`);if(!edit)return;
@@ -5550,7 +5598,7 @@ function downloadTxtSummary(){
   try{
     const slots=ldSlots();
     const activeIdx=getActiveSlot();
-    const activeSlot=slots[activeIdx];
+    const activeSlot=isDamagedSlot(slots[activeIdx])?null:slots[activeIdx];
     standOnSlot(activeIdx,activeSlot);
     if(activeSlot&&activeSlot.state&&Object.values(activeSlot.state).some(val=>val&&String(val).trim()&&val!==true&&val!==false)){
       FIELDS.forEach(id=>{const el=g(id);if(el&&activeSlot.state[id]!==undefined)el.value=activeSlot.state[id];});
@@ -6521,7 +6569,7 @@ function loadGroqMemoryFromState(state){
 function restoreGroqMemoryAtBoot(){
   try {
     var slot = ldSlots()[getActiveSlot()];
-    loadGroqMemoryFromState(slot && slot.state ? slot.state : null);
+    loadGroqMemoryFromState(slot && !isDamagedSlot(slot) ? slot.state : null);
   } catch(_){
     loadGroqMemoryFromState(null);
   }
