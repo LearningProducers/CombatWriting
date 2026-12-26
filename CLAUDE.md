@@ -3,7 +3,7 @@
 ## What the product is
 Combat Writing is ONE file: `index.html`. No build step and no
 dependencies. Read the header banner of `index.html` first: it is the file
-map, with line ranges per section.
+map: its sections, in the order they stand.
 
 ## The gate
 Before any pull request, every check in `tests/` named `*_check.js` is
