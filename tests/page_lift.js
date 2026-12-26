@@ -20,6 +20,7 @@
 //   lift.exportsOf(['fireGroqBattle'])        // code that puts each lifted function on out
 //   lift.run(page, code)                      // run code with each member of page as a local name
 //   var tab=lift.whole(html,store,names)      // the page's whole script, run on a stand-in page
+//   lift.whole(html,store,names,session,location)   // the same, in a given tab and at a given address
 
 // The index of the brace that closes the one at open.
 function braceEnd(src,open){
@@ -118,11 +119,11 @@ function run(page,code){
 // session is the tab's own storage: pass tab.session again to reload that tab.
 // The session 'blocked' stands for a browser that refuses tab storage.
 // tab.confirms holds the answers the next confirm boxes get; none left is yes.
-function whole(html,store,names,session){
+function whole(html,store,names,session,location){
   var tab={session:session||{},full:null,requests:[],alerts:[],asked:[],confirms:[],voices:[],spoken:[],blobs:[],deaf:false,store:store};
-  // Where the page stands. A check may change it: a copy opened from a disk is
-  // protocol 'file:' and origin 'null'.
-  tab.location={protocol:'https:',origin:'https://fixture.invalid',href:'https://fixture.invalid/'};
+  // Where the page stands, from its start when location is given. A copy opened
+  // from a disk is protocol 'file:' and origin 'null'.
+  tab.location=location||{protocol:'https:',origin:'https://fixture.invalid',href:'https://fixture.invalid/'};
   var now=0,timers=[],seq=0,listeners={};
   var texts={}, values={}, written={};
   html.replace(/<button\b[^>]*\bid="([^"]+)"[^>]*>([^<]*)</g,function(m,id,text){texts[id]=text;return m;});
