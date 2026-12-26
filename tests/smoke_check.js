@@ -17,7 +17,7 @@
 //      have a card with a header, a label that reads the stage's name, a body
 //      holding at least one field, a stage tab and a nav pill. The page opens
 //      on Strategy alone. Each stage tab shows its own card and folds the
-//      other three, and the SESSION tab shows all four again.
+//      other three, and the tab that reads ALL STAGES shows all four again.
 //   3. One round completes. Source material and a brief are typed into
 //      Strategy, a key is saved in the AI crew setup, the crew is armed, and
 //      slot A is fired from Sparring. While the crew is out, the answer box
@@ -448,9 +448,10 @@ async function visit(){
     expect('2. the stage tab lit after the '+s+' tab',litStageTabs(),[s]);
     expect('2. the focused card after the '+s+' tab',withClass('focused'),[s]);
   });
-  step('2. click the SESSION tab',function(){click('tn-session');});
-  expect('2. the SESSION tab shows all four cards',stageStates(),every('shown'));
-  expect('2. cards still folded or focused under SESSION',withClass('collapsed').concat(withClass('focused')),[]);
+  expect('2. the tab that shows all four cards reads',text('tn-session'),'ALL STAGES');
+  step('2. click the ALL STAGES tab',function(){click('tn-session');});
+  expect('2. the ALL STAGES tab shows all four cards',stageStates(),every('shown'));
+  expect('2. cards still folded or focused under ALL STAGES',withClass('collapsed').concat(withClass('focused')),[]);
   expect('2. stages marked done on an empty session',doneStages(),[]);
 
   // 3. One round completes.

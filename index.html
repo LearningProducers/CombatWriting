@@ -1892,7 +1892,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   <div class="tab-spacer"></div>
   <div class="tab-divider"></div>
   <!-- SECONDARY TABS (right): documentation, navigation, vault. Demoted to smaller weight. -->
-  <button class="tab-btn sec-tab" id="tn-session" onclick="showTab('session')">SESSION</button>
+  <button class="tab-btn sec-tab" id="tn-session" onclick="showTab('session')">ALL STAGES</button>
   <button class="tab-btn sec-tab" id="tn-flowchart" onclick="showTab('flowchart')">FLOWCHART</button>
   <button class="tab-btn sec-tab" id="tn-methodology" onclick="showTab('methodology')">METHODOLOGY</button>
   <button class="tab-btn sec-tab" id="tn-vault" onclick="showTab('vault')">INSIGHT VAULT</button>
@@ -3003,9 +3003,9 @@ const STAGES=['STRATEGY','SPARRING','BATTLE','CHAMPION'];
 // v40.6 — collapseAllStages: invoked when the user clicks ✕ on a focused stage
 // card. The founder's spec: ✕ should collapse the current stage but keep all four
 // stages visible as collapsed headers on one screen — NOT restore the full
-// session grid (that path is the SESSION tab, which still calls exitFocusMode).
+// session grid (that path is the ALL STAGES tab, which still calls exitFocusMode).
 // Result state: grid stays in .focus-mode, all 4 cards have .collapsed, none
-// has .focused, no stage tab is highlighted, SESSION tab is NOT highlighted
+// has .focused, no stage tab is highlighted, ALL STAGES tab is NOT highlighted
 // either (user is in "all collapsed, none focused" mid-state — click any
 // header or stage tab to focus that stage).
 function collapseAllStages(){
@@ -3074,7 +3074,7 @@ function exitFocusMode(){
   // is a no-op for old call paths that don't expect tab state changes.
   // v40.6 NOTE: The ✕ button no longer routes here — it goes to
   // collapseAllStages() per founder spec. exitFocusMode is now only invoked
-  // when the user clicks the SESSION tab in the right-side nav, which is the
+  // when the user clicks the ALL STAGES tab in the right-side nav, which is the
   // correct path for restoring the full multi-stage grid view.
   try {
     var stagesArr = (typeof STAGE_TABS !== 'undefined') ? STAGE_TABS : ['STRATEGY','SPARRING','BATTLE','CHAMPION'];
@@ -3094,7 +3094,7 @@ function focusStage(stage, btn){
     // v40.6 — When the user clicks ✕ on a currently-focused stage (which
     // arrives here as a toggle because focusStage was called with the same
     // stage twice), collapse all stages to headers instead of exiting to the
-    // full session grid. The full-grid exit lives behind the SESSION tab now.
+    // full session grid. The full-grid exit lives behind the ALL STAGES tab now.
     collapseAllStages();
     return;
   }
@@ -7346,7 +7346,7 @@ installPasteSanitizer();
 // v40.3 — STAGE TAB ARCHITECTURE init. Default landing is STRATEGY focused.
 // Mental model: friend opens the app, sees STRATEGY by itself, not a wall of
 // 4 stages stacked vertically. The full multi-stage grid is one click away via
-// the SESSION tab on the right. Wrapped in DOMContentLoaded-safe try so a focus
+// the ALL STAGES tab on the right. Wrapped in DOMContentLoaded-safe try so a focus
 // error never blocks page boot — falls through to full-grid view as a safety net.
 (function initStageTabs(){
   try {

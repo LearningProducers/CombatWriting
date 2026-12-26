@@ -9,7 +9,7 @@ This README describes v41.26.
 
 ## What it does
 
-One session, four stages, each a card on the SESSION tab:
+One session, four stages, each a card on the ALL STAGES tab:
 
 - **STRATEGY.** Your source material and a context brief.
 - **SPARRING.** Rounds with the crew on your pieces. The crew reads your
