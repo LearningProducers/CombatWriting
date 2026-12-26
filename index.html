@@ -748,7 +748,7 @@ body.ollama-mode .battle-prompt-static.battle-crew-armed-only { display:flex !im
   align-items: center;
   gap: 6px;
   padding: 12px 14px;
-  flex: 1;
+  flex: 0 0 auto; /* v41.29 — its own height: with flex 1 the slot with the shorter line pushed its buttons down to the taller slot's foot */
   width: 100%;
 }
 #grid.focus-mode #card-SPARRING.focused.groq-armed .extra-crew-body.open .crew-row .crew-row-top textarea {
@@ -1619,6 +1619,16 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 /* v41.18 — the line beside an answer box: what became of the last round when
    it brought no reply. Hidden while empty. */
 .reply-note { display:none; margin-top:4px; min-width:0; max-width:100%; box-sizing:border-box; padding:6px 9px; border:1px solid #d4a84355; border-left-width:3px; border-radius:3px; background:#d4a8430d; color:var(--text); font-size:calc(11px * var(--text-scale, 1)); line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; max-height:30vh; overflow-y:auto; }
+/* v41.29 — a long line shows that it scrolls. Two covers move with the text and
+   two gold edges stay: an edge shows on the side where more text waits. The
+   ground is the old see-through gold over the card, as one solid color, so a
+   cover can hide an edge. */
+.reply-note { background:
+  linear-gradient(#14161c 40%, transparent) top/100% 26px no-repeat local,
+  linear-gradient(to top, #14161c 40%, transparent) bottom/100% 26px no-repeat local,
+  linear-gradient(#d4a84399, transparent) top/100% 10px no-repeat scroll,
+  linear-gradient(to top, #d4a84399, transparent) bottom/100% 10px no-repeat scroll,
+  #14161c; }
 .reply-note.show { display:block; }
 /* v41.22 — a slot's own line speaks of its model, so it shows only with the crew armed. */
 #card-SPARRING:not(.groq-armed) .slot-note { display:none; }

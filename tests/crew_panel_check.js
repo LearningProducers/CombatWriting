@@ -33,6 +33,12 @@
 //      worker, no form, no frame, and no script, image, media, stylesheet or
 //      font from another address.
 //  11. The first-step line is hidden in offline mode.
+//  12. A long line beside an answer shows that it scrolls: the line's
+//      background holds two covers that move with the text and two edges
+//      that stay, top and bottom, over a ground that is not see-through.
+//  13. With the crew armed and Sparring in focus, a slot's top row takes its
+//      own height, so the buttons of the slot with the shorter line stand
+//      under its box and not at the bottom of the taller slot.
 //  10. The phone, as the stylesheet states it. Under max-width:800px the key
 //      field is 16px, the size under which an iPhone zooms the page on a tap;
 //      a button, a header button and a switch are at least 24px high and
@@ -291,6 +297,17 @@ expect('10. the tab bar: covers that move with the tabs, and edges that stay',
 
 // 11. The first step is the crew's: offline mode hides it.
 expect('11. in offline mode, display of the first-step line',values('body.ollama-mode #first-step','display'),['none']);
+
+// 12. A long line beside an answer shows that it scrolls.
+var noteLayers=values('.reply-note','background').filter(function(b){return /gradient/.test(b);}).join(',').split(/,\s*(?=linear-gradient)/);
+expect('12. the line beside an answer: covers that move with the text, and edges that stay',
+  [noteLayers.filter(function(l){return /\blocal\b/.test(l);}).length,noteLayers.filter(function(l){return /\bscroll\b/.test(l);}).length],[2,2]);
+expect('12. top and bottom, two of each',[noteLayers.filter(function(l){return /\)\s*top\//.test(l);}).length,noteLayers.filter(function(l){return /\)\s*bottom\//.test(l);}).length],[2,2]);
+expect('12. the last layer is a ground with no see-through part',/,\s*#[0-9a-f]{6}$/.test(values('.reply-note','background').join('')),true);
+
+// 13. The armed, focused Sparring row takes its own height.
+expect('13. flex of a slot\'s top row, armed and in focus',
+  values('#grid.focus-mode #card-SPARRING.focused.groq-armed .extra-crew-body.open .crew-row .crew-row-top','flex'),['0 0 auto']);
 
 finished=true;
 if(failures.length){
