@@ -357,6 +357,11 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
 #first-step-btn { flex:0 0 auto; padding:7px 12px; background:#7c6af733; border:1px solid var(--purple); color:#fff; white-space:nowrap; }
 #first-step-btn:hover { background:#7c6af755; }
 body.ollama-mode #first-step { display:none !important; }
+/* v41.28 — a text too long for one round: one line under the Context Brief and
+   one under the Final Draft, shown by showDraftLimits only while the text is
+   over the limit. The cut is the crew's, so offline mode hides both. */
+.draft-limit { margin-top:6px; font-size:calc(12px * var(--text-scale, 1)); line-height:1.55; letter-spacing:0.3px; color:var(--gold); }
+body.ollama-mode .draft-limit { display:none !important; }
 .field { margin-bottom:14px; }
 .field:last-child { margin-bottom:0; }
 .field-header { display:flex; justify-content:flex-start; align-items:baseline; gap:8px; margin-bottom:4px; }
@@ -1916,6 +1921,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
         <div class="field">
           <div class="field-header"><div class="field-label">C — CONTEXT BRIEF</div><div class="field-sub">Who / Purpose / Stakes</div><button class="field-expand-btn" onclick="openFieldOverlay('context','C — CONTEXT BRIEF')" title="Expand">⛶</button></div>
           <div class="fa"><textarea id="context" rows="3" placeholder="Who you are, what this piece must accomplish, the stakes..." oninput="onFC()"></textarea><button class="btn-icon" onclick="cpf('context',this)" title="Copy">📋</button><button class="btn-icon" onclick="tts('context',this)" title="Read">🔊</button></div>
+          <div class="draft-limit" id="draft-limit-strategy" style="display:none"></div>
         </div>
       </div>
     </div>
@@ -2016,6 +2022,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
           <div class="field-header"><div class="field-label">FINAL DRAFT</div><button class="field-expand-btn" onclick="openFieldOverlay('final-draft','FINAL DRAFT')" title="Expand">⛶</button></div>
           <div style="font-size:11px;color:#888;margin-bottom:6px;">Plain text only. Decorative lines and borders eat tokens.</div>
           <div class="fa"><textarea id="final-draft" rows="4" placeholder="Final draft — after all synthesis rounds..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearFieldConfirm('final-draft','Final Draft')" title="Clear">✕</button><button class="btn-icon" onclick="cpf('final-draft',this)">📋</button><button class="btn-icon" onclick="tts('final-draft',this)">🔊</button></div>
+          <div class="draft-limit" id="draft-limit-battle" style="display:none"></div>
         </div>
 
         <!-- S/N RATIO -->
@@ -3691,6 +3698,7 @@ function checkComplete(){
   // Print Summary + Publish to Canon buttons stand on their own.
   const st=g('export-status');
   if(st){st.textContent='';st.style.color='';}
+  showDraftLimits();
 }
 
 function toggleCollapse(bodyId, toggle) {
@@ -6101,6 +6109,7 @@ function showGroqVoices(){
     var line=g('slot-note-'+where);
     if(line){ line.textContent=text; line.classList.toggle('show',!!text); }
   });
+  showDraftLimits();
 }
 
 // v41.8: a 404 on a fire means the id left Groq's catalog. Re-read, let the
@@ -6166,6 +6175,40 @@ function getModelLabelUpper(model){
 // model left in localStorage cannot select a budget for a model we no longer run.
 function getFDBudget(slot){
   return getSlotConfig(slot).fdCharBudget;
+}
+
+// v41.28 — The limit, said before the round. A round reads the draft and the
+// brief up to the slot's character budget (truncateSparringContext), and the
+// Final Draft up to the same (fireGroqBattle). The number shown is the
+// smallest budget among the slots that are switched on and have a model: the
+// first cut a person would meet. With no such slot it is the budget of the
+// two families a new key brings, never the row kept for an unmeasured vendor.
+function draftBudgetNow(){
+  var budgets=[];
+  ['a','b','c'].forEach(function(slot){
+    var stored=localStorage.getItem(GROQ_SLOT_MAP[slot].enabledKey);
+    var enabled=(stored!==null?stored:(slot==='c'?'0':'1'))==='1';
+    if(enabled&&getSlotModel(slot))budgets.push(getFDBudget(slot));
+  });
+  if(!budgets.length)budgets=[VENDOR_BUDGET.openai.fdCharBudget,VENDOR_BUDGET.qwen.fdCharBudget];
+  return Math.min.apply(null,budgets);
+}
+// Called wherever the text or the crew changes: checkComplete, showGroqVoices,
+// saveGroqSlotEnabled and the end of initGroq. Before the crew's tables exist
+// (the first checkComplete of start-up) it does nothing.
+function showDraftLimits(){
+  if(!GROQ_SLOT_MAP||!MODEL_CONFIG||!VENDOR_BUDGET)return;
+  var budget=draftBudgetNow();
+  var count=function(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');};
+  var show=function(id,over,text){
+    var line=g(id);
+    if(!line)return;
+    line.textContent=over?text:'';
+    line.style.display=over?'':'none';
+  };
+  var both=v('sm').length+v('context').length, fd=v('final-draft').length;
+  show('draft-limit-strategy',both>budget,'Too long for one round: the draft and the brief hold '+count(both)+' characters together, and the crew reads '+count(budget)+'. Each is cut at its end.');
+  show('draft-limit-battle',fd>budget,'Too long for one round: the Final Draft holds '+count(fd)+' characters, and the crew reads the first '+count(budget)+'.');
 }
 
 function getMemTokenBudget(slot){
@@ -6783,6 +6826,7 @@ function saveGroqSlotEnabled(slot,enabled){
   localStorage.removeItem(cfg.enabledKey+'_by_page');
   if(!enabled) stopGroqRuns(slot);
   updateGroqSlotUI(slot);
+  showDraftLimits();
 }
 
 function saveGroqSlotModel(slot,modelId){
@@ -7322,6 +7366,7 @@ function initGroq(){
   var savedKey=localStorage.getItem('cw_groq_key')||'';
   var savedArmed=localStorage.getItem('cw_groq_armed');
   if(savedArmed==='1'&&savedKey) armGroq();
+  showDraftLimits();
 }
 
 // Initialize after all declarations
