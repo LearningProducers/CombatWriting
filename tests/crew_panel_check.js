@@ -30,6 +30,13 @@
 //      The page has no other road out: no beacon, no XMLHttpRequest, no
 //      socket, no event stream, no worker, no form, no frame, and no script,
 //      image, media, stylesheet or font from another address.
+//  10. The phone, as the stylesheet states it. Under max-width:800px the key
+//      field is 16px, the size under which an iPhone zooms the page on a tap;
+//      a button, a header button and a switch are at least 24px high and
+//      wide, and so are the small buttons beside a text box, which an older
+//      rule held at no width. The tab bar shows that it scrolls: its
+//      background holds two covers that move with the tabs and two edges
+//      that stay.
 //
 // What it does not pin: how the page looks. Nor what a browser's own voice
 // does with a text read aloud, or what Groq does with what it receives. Sizes, colors and whether the
@@ -121,6 +128,13 @@ function phoneValues(selector,prop){
   rules.forEach(function(r){
     if(/max-width:\s*800px/.test(r.within)&&r.selectors.indexOf(selector)>=0)out=out.concat(declarations(r.body,prop));
   });
+  return out;
+}
+
+// What every rule says for one property of one selector, phone rules and all.
+function values(selector,prop){
+  var out=[];
+  rules.forEach(function(r){if(r.selectors.indexOf(selector)>=0)out=out.concat(declarations(r.body,prop));});
   return out;
 }
 
@@ -260,6 +274,16 @@ var ROADS=[['a beacon',/sendBeacon/],['XMLHttpRequest',/XMLHttpRequest/],['a soc
   ['a link element that is not the page\'s own icon',/<link\b(?![^>]*\bhref="data:)/i],['an imported stylesheet',/@import/i],['a style that names an address',/url\(\s*['"]?(https?:)?\/\//i],
   ['a window opened on an address',/window\.open\(\s*(?!''\s*,)/],['a move to another address',/location\.(assign|replace)\s*\(|location(\.href)?\s*=[^=]/]];
 expect('9. other roads out of the page',ROADS.filter(function(r){return r[1].test(html);}).map(function(r){return r[0];}),[]);
+
+// 10. The phone.
+expect('10. under max-width:800px, font-size of .groq-key-input',phoneValues('.groq-key-input','font-size'),['16px']);
+['button','.hbtn','.groq-toggle'].forEach(function(sel){
+  expect('10. under max-width:800px, min-height and min-width of '+sel,[phoneValues(sel,'min-height'),phoneValues(sel,'min-width')],[['24px'],['24px']]);
+});
+expect('10. under max-width:800px, min-width of a small button beside a text box',phoneValues('.stage-card .fa > .btn-icon','min-width'),['24px']);
+var barLayers=values('#tab-nav','background').filter(function(b){return /gradient/.test(b);}).join(',').split(/,\s*(?=linear-gradient)/);
+expect('10. the tab bar: covers that move with the tabs, and edges that stay',
+  [barLayers.filter(function(l){return /\blocal\b/.test(l);}).length,barLayers.filter(function(l){return /\bscroll\b/.test(l);}).length],[2,2]);
 
 finished=true;
 if(failures.length){

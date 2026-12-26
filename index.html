@@ -189,6 +189,14 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
 #import-input { display:none; }
 #tab-nav { display:flex; align-items:stretch; background:var(--bg); border-bottom:1px solid var(--border); padding:0 12px; position:sticky; top:0; z-index:1001; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
 #tab-nav::-webkit-scrollbar { display:none; }
+/* v41.27 — the bar shows that it scrolls. Two covers move with the tabs and two
+   violet edges stay: an edge shows on the side where more tabs wait. */
+#tab-nav { background:
+  linear-gradient(to right, var(--bg) 40%, transparent) left/40px 100% no-repeat local,
+  linear-gradient(to left, var(--bg) 40%, transparent) right/40px 100% no-repeat local,
+  linear-gradient(to right, #7c6af799, transparent) left/16px 100% no-repeat scroll,
+  linear-gradient(to left, #7c6af799, transparent) right/16px 100% no-repeat scroll,
+  var(--bg); }
 .tab-btn { font-family:var(--font); font-size:calc(13px * var(--text-scale, 1)); font-weight:700; letter-spacing:1.5px; padding:12px 14px; border:none; background:transparent; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; transition:all 0.2s; text-transform:uppercase; white-space:nowrap; flex-shrink:0; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
 .tab-btn:hover { color:#aaa; }
 /* v40.3 — STAGE TABS (left side): one per stage, larger weight to anchor the eye. */
@@ -1739,6 +1747,16 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
     width:80px !important;
     max-width:80px !important;
   }
+}
+/* v41.27 — the phone. The key field is 16px: an iPhone zooms the page on a field
+   under that. A button is at least 24px high and wide. The small buttons beside
+   a text box sit under the older rule .stage-card .fa > * (min-width:0), so they
+   are named here. A switch grows to 24px as a target and its track keeps 18px. */
+@media(max-width:800px){
+  .groq-key-input { font-size:16px !important; }
+  button, .hbtn, .groq-toggle { min-height:24px; min-width:24px; }
+  .stage-card .fa > .btn-icon { min-width:24px !important; }
+  .groq-toggle-track { top:3px; bottom:3px; }
 }
 </style>
 </head>
