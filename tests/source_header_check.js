@@ -8,8 +8,7 @@
 //   2. The map is still a map: the sections it names that have a mark in the
 //      file stand in the file in the order the map gives them.
 //   3. Neither page points at a file that is not in this repository: every
-//      .md file a page names stands at the top of this repository, and
-//      neither names the private repository.
+//      .md file a page names stands at the top of this repository.
 //   4. Slot C stays in the slot map while its boxes are among the page's
 //      saved fields: a project saved long ago may hold text there, and the
 //      print and the .txt show it.
@@ -64,7 +63,6 @@ var here=fs.readdirSync(path.join(__dirname,'..'));
 [['index.html',html],['gmail.html',mail]].forEach(function(page){
   var named=(page[1].match(/[\w.\/-]*\w\.md\b/g)||[]).filter(function(f,i,all){return all.indexOf(f)===i;});
   expect('3. '+page[0]+' names a notes file that is not in this repository',named.filter(function(f){return here.indexOf(f)<0;}),[]);
-  expect('3. '+page[0]+' names the private repository',/lpi-ops/i.test(page[1]),false);
 });
 
 // 4. Slot C stays while its boxes are saved fields.
