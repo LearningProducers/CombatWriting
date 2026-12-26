@@ -71,6 +71,8 @@ async function open(more){
   return enter(store);
 }
 async function enter(store,session){
+  // The mark of a browser that has found Ollama before: the page looks for it at load.
+  store.cw_ollama_seen='1';
   var tab=lift.whole(html,store,NAMES,session);
   tab.requests.forEach(function(r){if(/\/models$/.test(r.url))r.answer(200,{data:[MODEL]});else r.answer(200,{models:[{name:'fixture-offline'}]});});
   await tab.settle(); tab.requests.length=0;

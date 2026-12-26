@@ -129,6 +129,7 @@ var page={
   checkComplete:function(){}, getFieldsSnapshot:function(){return '';},
   resetGroqMemoryFolds:function(){}, updateMemoryBadges:function(){},
   detectMobile:function(){return true;}, updateOllamaBtn:function(){}, pollOllama:function(){},
+  ollamaSeenBefore:function(){return false;}, startOllamaPoll:function(){},
   switchTab:function(){}, showCapModal:function(){}
 };
 var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_FULL','TEXT_FIELDS','REPLY_BOXES'];

@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.26 · A box gives back the newest reply it held (2026-12-25)             ║
+║  v41.27 · A first visit: the first step, and no call to Ollama (2026-12-25)  ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -109,6 +109,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
 <meta name="description" content="Combat Writing — single-file title-fight infrastructure for high-stakes authorship. Reading is Peace. Writing is War.">
 <title>Combat Writing — Session Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23060911'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Courier New,monospace' font-size='17' font-weight='700' fill='%2300c9a7'%3ECW%3C/text%3E%3C/svg%3E">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -188,6 +189,14 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
 #import-input { display:none; }
 #tab-nav { display:flex; align-items:stretch; background:var(--bg); border-bottom:1px solid var(--border); padding:0 12px; position:sticky; top:0; z-index:1001; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
 #tab-nav::-webkit-scrollbar { display:none; }
+/* v41.27 — the bar shows that it scrolls. Two covers move with the tabs and two
+   violet edges stay: an edge shows on the side where more tabs wait. */
+#tab-nav { background:
+  linear-gradient(to right, var(--bg) 40%, transparent) left/40px 100% no-repeat local,
+  linear-gradient(to left, var(--bg) 40%, transparent) right/40px 100% no-repeat local,
+  linear-gradient(to right, #7c6af799, transparent) left/16px 100% no-repeat scroll,
+  linear-gradient(to left, #7c6af799, transparent) right/16px 100% no-repeat scroll,
+  var(--bg); }
 .tab-btn { font-family:var(--font); font-size:calc(13px * var(--text-scale, 1)); font-weight:700; letter-spacing:1.5px; padding:12px 14px; border:none; background:transparent; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; transition:all 0.2s; text-transform:uppercase; white-space:nowrap; flex-shrink:0; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
 .tab-btn:hover { color:#aaa; }
 /* v40.3 — STAGE TABS (left side): one per stage, larger weight to anchor the eye. */
@@ -341,6 +350,13 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
 .card-label { font-size:calc(14px * var(--text-scale, 1)); font-weight:700; letter-spacing:3px; color:var(--dim); transition:color 0.3s; flex:1; }
 .card-steps { font-size:calc(11px * var(--text-scale, 1)); color:#333; letter-spacing:1px; }
 .card-body { padding:14px 16px; }
+/* v41.27 — the first step: one line and one button, first in the Strategy card.
+   updateGroqBtn fills it; it is gone once the crew is armed, and in offline mode. */
+#first-step { display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-bottom:14px; padding:10px 12px; background:#7c6af70f; border:1px solid #7c6af744; border-left:3px solid var(--purple); border-radius:3px; }
+#first-step-text { flex:1 1 240px; font-size:calc(12px * var(--text-scale, 1)); line-height:1.6; letter-spacing:0.3px; color:var(--text-bright); }
+#first-step-btn { flex:0 0 auto; padding:7px 12px; background:#7c6af733; border:1px solid var(--purple); color:#fff; white-space:nowrap; }
+#first-step-btn:hover { background:#7c6af755; }
+body.ollama-mode #first-step { display:none !important; }
 .field { margin-bottom:14px; }
 .field:last-child { margin-bottom:0; }
 .field-header { display:flex; justify-content:flex-start; align-items:baseline; gap:8px; margin-bottom:4px; }
@@ -1543,6 +1559,9 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 .groq-key-status.ok { color:var(--signal); }
 .groq-key-status.err { color:var(--red); }
 .groq-key-warning { font-size:calc(12px * var(--text-scale, 1)); color:#d4a843; letter-spacing:0.4px; line-height:1.65; padding:10px 12px; background:#d4a8430f; border:1px solid #d4a84344; border-radius:3px; margin-bottom:12px; } /* v40.8 — 9px→12px; v41.1 — brightened color #d4a84399 → #d4a843 (full opacity), bg 08→0f, border 22→44 for legibility */
+/* v41.27 — where a draft goes: one paragraph under the key warning, outside both folds */
+.groq-where-note { font-size:calc(12px * var(--text-scale, 1)); color:var(--text); letter-spacing:0.4px; line-height:1.65; padding:10px 12px; background:#7c6af70a; border:1px solid #7c6af733; border-radius:3px; margin-bottom:12px; }
+.groq-where-note strong { color:var(--text-bright); }
 .groq-slots-label { font-size:calc(11px * var(--text-scale, 1)); font-weight:700; letter-spacing:2px; color:#cc005788; margin-bottom:8px; } /* v40.8 — 9px→11px */
 .groq-slot-row { display:flex; align-items:center; gap:10px; margin-bottom:6px; padding:10px 12px; background:#0a0714; border:1px solid #cc005722; border-radius:4px; } /* v40.8 — padding 8/10→10/12 to match larger text */
 .groq-slot-info { font-size:calc(13px * var(--text-scale, 1)); color:#ffffff; flex:1; letter-spacing:0.5px; } /* v40.8 — 10px→13px */
@@ -1729,6 +1748,16 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
     max-width:80px !important;
   }
 }
+/* v41.27 — the phone. The key field is 16px: an iPhone zooms the page on a field
+   under that. A button is at least 24px high and wide. The small buttons beside
+   a text box sit under the older rule .stage-card .fa > * (min-width:0), so they
+   are named here. A switch grows to 24px as a target and its track keeps 18px. */
+@media(max-width:800px){
+  .groq-key-input { font-size:16px !important; }
+  button, .hbtn, .groq-toggle { min-height:24px; min-width:24px; }
+  .stage-card .fa > .btn-icon { min-width:24px !important; }
+  .groq-toggle-track { top:3px; bottom:3px; }
+}
 </style>
 </head>
 <body>
@@ -1768,7 +1797,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
       </div>
       <div class="setup-step">
         <div class="setup-step-num">STEP 3 — DURING THE SESSION</div>
-        <div class="setup-step-text">The button turns <strong>green within 5 seconds</strong>. Click it to activate Offline AI mode. <strong>Fan noise is normal</strong> — the model runs entirely on your CPU. Response time is <strong>typically 2–5 minutes</strong>; heavy Source Material can take <strong>5–8 minutes</strong>. Do not close Terminal.</div>
+        <div class="setup-step-text">The button turns <strong>green within 5 seconds</strong>. Click it to activate Offline AI mode. If your browser asks whether this site may reach your local network, allow it. That is how the page finds Ollama. <strong>Fan noise is normal</strong> — the model runs entirely on your CPU. Response time is <strong>typically 2–5 minutes</strong>; heavy Source Material can take <strong>5–8 minutes</strong>. Do not close Terminal.</div>
       </div>
       <div class="setup-step">
         <div class="setup-step-num">STEP 4 — ENDING THE SESSION</div>
@@ -1792,6 +1821,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
       </ol>
     </div>
     <div class="groq-key-warning">⚠ Never share your API key with anyone. It gives full access to your Groq account. It is never exported with your session.</div>
+    <div class="groq-where-note"><strong>Where your draft goes:</strong> a crew round can send Groq your draft, your brief and your question together, under your own key. With SESSION MEMORY on, a follow-up round also sends the crew's short notes from earlier rounds. With OFFLINE AI on, no round goes to Groq. Read aloud uses your browser's voice, and some voices send the text to their maker. Learning Producers receives none of it.</div>
     <div class="groq-key-row">
       <input class="groq-key-input" id="groq-key-input" type="password" placeholder="Paste your Groq API key (gsk_...)" autocomplete="off" spellcheck="false">
       <button class="groq-save-btn" id="groq-save-btn" onclick="saveGroqKey()">SAVE KEY</button>
@@ -1831,7 +1861,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.26</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.27</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1840,7 +1870,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.26</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.27</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -1862,7 +1892,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   <div class="tab-spacer"></div>
   <div class="tab-divider"></div>
   <!-- SECONDARY TABS (right): documentation, navigation, vault. Demoted to smaller weight. -->
-  <button class="tab-btn sec-tab" id="tn-session" onclick="showTab('session')">SESSION</button>
+  <button class="tab-btn sec-tab" id="tn-session" onclick="showTab('session')">ALL STAGES</button>
   <button class="tab-btn sec-tab" id="tn-flowchart" onclick="showTab('flowchart')">FLOWCHART</button>
   <button class="tab-btn sec-tab" id="tn-methodology" onclick="showTab('methodology')">METHODOLOGY</button>
   <button class="tab-btn sec-tab" id="tn-vault" onclick="showTab('vault')">INSIGHT VAULT</button>
@@ -1878,6 +1908,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
     <div class="stage-card" id="card-STRATEGY">
       <div class="card-header" id="header-STRATEGY"><div class="card-dot" id="dot-STRATEGY"></div><div class="card-label" id="label-STRATEGY">STRATEGY</div><button class="focus-btn" onclick="focusStage('STRATEGY',this)" title="Expand">⛶</button></div>
       <div class="card-body">
+        <div id="first-step"><span id="first-step-text">START HERE: paste your draft below. Then set up the crew: one free Groq key gives you two AI readers.</span><button id="first-step-btn" class="hbtn" onclick="firstStepGo()">SET UP THE CREW</button></div>
         <div class="field">
           <div class="field-header"><div class="field-label">SM — SOURCE MATERIAL</div><div class="field-sub">Human-written. No AI.</div><button class="field-expand-btn" onclick="openFieldOverlay('sm','SM — SOURCE MATERIAL')" title="Expand">⛶</button></div>
           <div class="fa"><textarea id="sm" rows="6" placeholder="Your first draft — 100% human-written. Foundation for all analysis." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearFieldConfirm('sm','Source Material')" title="Clear">✕</button><button class="btn-icon" onclick="cpf('sm',this)" title="Copy">📋</button><button class="btn-icon" onclick="tts('sm',this)" title="Read">🔊</button></div>
@@ -2471,7 +2502,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.26</span>
+    <span class="ovb-label">Combat Writing v41.27</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2503,7 +2534,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.26';
+const APP_VERSION='v41.27';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -2972,9 +3003,9 @@ const STAGES=['STRATEGY','SPARRING','BATTLE','CHAMPION'];
 // v40.6 — collapseAllStages: invoked when the user clicks ✕ on a focused stage
 // card. The founder's spec: ✕ should collapse the current stage but keep all four
 // stages visible as collapsed headers on one screen — NOT restore the full
-// session grid (that path is the SESSION tab, which still calls exitFocusMode).
+// session grid (that path is the ALL STAGES tab, which still calls exitFocusMode).
 // Result state: grid stays in .focus-mode, all 4 cards have .collapsed, none
-// has .focused, no stage tab is highlighted, SESSION tab is NOT highlighted
+// has .focused, no stage tab is highlighted, ALL STAGES tab is NOT highlighted
 // either (user is in "all collapsed, none focused" mid-state — click any
 // header or stage tab to focus that stage).
 function collapseAllStages(){
@@ -3043,7 +3074,7 @@ function exitFocusMode(){
   // is a no-op for old call paths that don't expect tab state changes.
   // v40.6 NOTE: The ✕ button no longer routes here — it goes to
   // collapseAllStages() per founder spec. exitFocusMode is now only invoked
-  // when the user clicks the SESSION tab in the right-side nav, which is the
+  // when the user clicks the ALL STAGES tab in the right-side nav, which is the
   // correct path for restoring the full multi-stage grid view.
   try {
     var stagesArr = (typeof STAGE_TABS !== 'undefined') ? STAGE_TABS : ['STRATEGY','SPARRING','BATTLE','CHAMPION'];
@@ -3063,7 +3094,7 @@ function focusStage(stage, btn){
     // v40.6 — When the user clicks ✕ on a currently-focused stage (which
     // arrives here as a toggle because focusStage was called with the same
     // stage twice), collapse all stages to headers instead of exiting to the
-    // full session grid. The full-grid exit lives behind the SESSION tab now.
+    // full session grid. The full-grid exit lives behind the ALL STAGES tab now.
     collapseAllStages();
     return;
   }
@@ -3120,6 +3151,7 @@ function toggleSetupDrawer(forceState){
   const isOpen=drawer.classList.contains('open');
   const shouldOpen=(forceState!==undefined)?forceState:!isOpen;
   drawer.classList.toggle('open',shouldOpen);
+  if(shouldOpen)startOllamaPoll();
 }
 
 function copyCmd(btn){
@@ -3154,6 +3186,26 @@ function hasOllamaModel(){return ollamaModel!==OLLAMA_NONE&&ollamaModel!==OLLAMA
 // What the offline model is called on the page and in its own prompt.
 function ollamaName(){return ollamaModel&&hasOllamaModel()&&!isDolphin3(ollamaModel)?ollamaModel:'Dolphin3';}
 
+// v41.27 — The page looks for Ollama only once a person asks for offline AI.
+// A call to this computer from a web page can make the browser ask the person
+// for leave, so a first visit sends none. The look starts when the offline
+// setup is opened, and at load in a browser that has found Ollama before
+// (the mark OLLAMA_SEEN, kept by pollOllama on its first good answer). It
+// starts once: every four seconds while the page shows, none while hidden.
+const OLLAMA_SEEN='cw_ollama_seen';
+let ollamaPollStarted=false;
+function ollamaSeenBefore(){try{return localStorage.getItem(OLLAMA_SEEN)==='1';}catch(_){return false;}}
+function startOllamaPoll(){
+  if(isMobile||ollamaPollStarted)return;
+  ollamaPollStarted=true;
+  pollOllama();
+  pollTimer=setInterval(pollOllama,4000);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){clearInterval(pollTimer);pollTimer=null;}
+    else if(!pollTimer){pollOllama();pollTimer=setInterval(pollOllama,4000);}
+  });
+}
+
 async function pollOllama(){
   if(isMobile)return;
   const controller=new AbortController();
@@ -3163,6 +3215,7 @@ async function pollOllama(){
     clearTimeout(timeout);
     if(r.ok){
       const data=await r.json();
+      try{localStorage.setItem(OLLAMA_SEEN,'1');}catch(_){}
       const model=pickOllamaModel(data.models);
       if(!ollamaAvailable||model!==ollamaModel){
         ollamaAvailable=true;
@@ -4910,12 +4963,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download=got[1]===APP_VERSION?'CombatWriting_v41.26.html':`CombatWriting_${got[1]}.html`;
+    a.download=got[1]===APP_VERSION?'CombatWriting_v41.27.html':`CombatWriting_${got[1]}.html`;
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.26.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.27.html to your device.');
   }
 }
 
@@ -5239,7 +5292,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.26']
+    ['App','Combat Writing v41.27']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5556,7 +5609,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.26\n`;
+  out+=`App:               Combat Writing v41.27\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
@@ -5623,15 +5676,8 @@ function downloadTxtSummary(){
   isMobile=detectMobile();
   updateOllamaBtn();
 
-  // Start polling Ollama every 4 seconds
-  if(!isMobile){
-    pollOllama();
-    pollTimer=setInterval(pollOllama,4000);
-    document.addEventListener('visibilitychange',()=>{
-      if(document.hidden){clearInterval(pollTimer);pollTimer=null;}
-      else if(!isMobile){pollOllama();pollTimer=setInterval(pollOllama,4000);}
-    });
-  }
+  // v41.27 — look for Ollama at load only where this browser has found it before
+  if(ollamaSeenBefore())startOllamaPoll();
 
   // Restore session — try slots first, then legacy v6/v5
   try{
@@ -6798,8 +6844,29 @@ function updateGroqSlotUI(slot){
   if(row) row.classList.toggle('groq-slot-disabled',!enabled);
 }
 
+// v41.27 — The first step, on the Strategy card. With no key the line says
+// where to begin and its button opens the AI crew setup. The setup stands at
+// the top of the page, above the header, so the page goes there too. With a
+// key saved the button arms the crew. updateGroqBtn keeps the line.
+function firstStepGo(){
+  if(!(localStorage.getItem('cw_groq_key')||'')){
+    var drawer=g('groq-config-drawer');
+    if(drawer&&!drawer.classList.contains('open'))toggleGroqDrawer();
+    window.scrollTo(0,0);
+  } else if(!groqArmed){
+    armGroq();
+  }
+}
+
 function updateGroqBtn(){
   var key=localStorage.getItem('cw_groq_key')||'';
+  var step=g('first-step'), stepText=g('first-step-text'), stepBtn=g('first-step-btn');
+  if(step&&stepText&&stepBtn){
+    step.style.display=(key&&groqArmed)?'none':'';
+    stepText.textContent=key?'Your key is saved. Arm the crew, then open SPARRING and press \u25b6 A or \u25b6 B.'
+      :'START HERE: paste your draft below. Then set up the crew: one free Groq key gives you two AI readers.';
+    stepBtn.textContent=key?'ARM GROQ':'SET UP THE CREW';
+  }
   var dot=g('groq-dot'), armBtn=g('groq-arm-btn'), hdrBtn=g('groq-arm-header-btn'), battleHdrBtn=g('battle-arm-header-btn');
   // v41.11: AI CREW is filled while no key is saved, a quiet outline once one is.
   var crewBtn=g('groq-help-btn');
@@ -7279,7 +7346,7 @@ installPasteSanitizer();
 // v40.3 — STAGE TAB ARCHITECTURE init. Default landing is STRATEGY focused.
 // Mental model: friend opens the app, sees STRATEGY by itself, not a wall of
 // 4 stages stacked vertically. The full multi-stage grid is one click away via
-// the SESSION tab on the right. Wrapped in DOMContentLoaded-safe try so a focus
+// the ALL STAGES tab on the right. Wrapped in DOMContentLoaded-safe try so a focus
 // error never blocks page boot — falls through to full-grid view as a safety net.
 (function initStageTabs(){
   try {

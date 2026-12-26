@@ -22,8 +22,36 @@
 //      #groq-toggle-b input carries checked.
 //   7. On a phone the key row wraps: a rule under max-width:800px gives
 //      .groq-key-row flex-wrap:wrap, so REMOVE KEY cannot run off the edge.
+//   8. The panel says where a draft goes: one paragraph, outside any
+//      <details>, under the key warning, word for word.
+//   9. That paragraph stays true. Every fetch in the page, in the script or
+//      in a button's own handler, goes to a known address: the Groq chat
+//      address, the Groq model list, the Ollama of this computer, or the
+//      page's own address without its query (DOWNLOAD). The page has no other
+//      road out: no fetch under another name, no script fetched while it
+//      runs, no beacon, no XMLHttpRequest, no socket, no event stream, no
+//      worker, no form, no frame, and no script, image, media, stylesheet or
+//      font from another address. Each known address is fetched as often as
+//      today, the word fetch stands only where the page calls it, the two
+//      addresses are set once, and a link the script fills leads to a file
+//      the page made itself: every url the script sets is such a file or the
+//      page's own address, the script clicks a link as often as today, fills
+//      no attribute by name and writes no link of its own into the page. No
+//      new part of the page's own address, no cookie, no share sheet and no
+//      srcset set by the script.
+//  11. The first-step line is hidden in offline mode.
+//  10. The phone, as the stylesheet states it. Under max-width:800px the key
+//      field is 16px, the size under which an iPhone zooms the page on a tap;
+//      a button, a header button and a switch are at least 24px high and
+//      wide, and so are the small buttons beside a text box, which an older
+//      rule held at no width. The tab bar shows that it scrolls: its
+//      background holds two covers that move with the tabs and two edges
+//      that stay.
 //
-// What it does not pin: how the page looks. Sizes, colors and whether the
+// What it does not pin: how the page looks. Nor what a browser's own voice
+// does with a text read aloud, or what Groq does with what it receives.
+// Group 9 pins where a request goes, never what a round carries, and a road
+// built from pieces of text passes it. Sizes, colors and whether the
 // last line of the open panel can be scrolled into view are measured in a
 // browser, not here.
 //
@@ -112,6 +140,13 @@ function phoneValues(selector,prop){
   rules.forEach(function(r){
     if(/max-width:\s*800px/.test(r.within)&&r.selectors.indexOf(selector)>=0)out=out.concat(declarations(r.body,prop));
   });
+  return out;
+}
+
+// What every rule says for one property of one selector, phone rules and all.
+function values(selector,prop){
+  var out=[];
+  rules.forEach(function(r){if(r.selectors.indexOf(selector)>=0)out=out.concat(declarations(r.body,prop));});
   return out;
 }
 
@@ -221,6 +256,84 @@ expect('6. the #groq-toggle-b input carries checked',toggleB?/\schecked\b/.test(
 
 // 7. The key row wraps on a phone.
 expect('7. under max-width:800px, flex-wrap of .groq-key-row',phoneValues('.groq-key-row','flex-wrap'),['wrap']);
+
+// 8. The panel says where a draft goes.
+var WHERE='Where your draft goes: a crew round can send Groq your draft, your brief and your question together, under your own key. '+
+  'With SESSION MEMORY on, a follow-up round also sends the crew\'s short notes from earlier rounds. '+
+  'With OFFLINE AI on, no round goes to Groq. '+
+  'Read aloud uses your browser\'s voice, and some voices send the text to their maker. '+
+  'Learning Producers receives none of it.';
+expect('8. the panel says where a draft goes, word for word',panelText.indexOf(WHERE)>=0,true);
+expect('8. that paragraph',placeOf(/class="groq-where-note"/),'outside');
+expect('8. it stands under the key warning and above the key row',
+  [panel.indexOf('class="groq-key-warning"')<panel.indexOf('class="groq-where-note"'),panel.indexOf('class="groq-where-note"')<panel.indexOf('class="groq-key-row"')],[true,true]);
+
+// 9. The paragraph stays true: every road out of the page is a known one.
+var script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));
+var targets=[], fre=/\bfetch\s*\(\s*([^,)]+)/g, fm;
+while((fm=fre.exec(html)))targets.push(fm[1].trim());
+var KNOWN=['`${OLLAMA_BASE}/api/tags`','`${OLLAMA_BASE}/api/chat`','GROQ_CATALOG_URL',"'https://api.groq.com/openai/v1/chat/completions'",'url'];
+expect('9. the page fetches',targets.length>0,true);
+expect('9. fetch targets that are not known ones',targets.filter(function(t){return KNOWN.indexOf(t)<0;}),[]);
+expect('9. the Ollama address is this computer',(/\nconst OLLAMA_BASE=[^\n]*/.exec(script)||[''])[0].trim(),"const OLLAMA_BASE='http://localhost:11434';");
+expect('9. the model list is Groq\'s',(/\nvar GROQ_CATALOG_URL\s*=[^\n]*/.exec(script)||[''])[0].trim().replace(/\s*=\s*/,'='),"var GROQ_CATALOG_URL='https://api.groq.com/openai/v1/models';");
+var download=extractFn('downloadApp');
+expect('9. the one fetch(url) is DOWNLOAD, and its address is the page\'s own without its query',
+  [targets.filter(function(t){return t==='url';}).length,download.indexOf("const url=window.location.href.split('?')[0].split('#')[0];")>=0,/\bfetch\(url\)/.test(download)],[1,true,true]);
+var ROADS=[['a script fetched while it runs',/\bimport\s*\(/],['fetch under another name',/[=(,:]\s*(?:(?:window|self|globalThis)\.)?fetch\s*[;,)]|\[\s*['"]fetch/],
+  ['a beacon',/sendBeacon/],['XMLHttpRequest',/XMLHttpRequest/],['a socket',/WebSocket|RTCPeerConnection|RTCDataChannel/],['an event stream',/EventSource/],
+  ['a worker',/importScripts|new\s+(Shared)?Worker|serviceWorker/],['a form',/<form\b|\.submit\s*\(|\bformaction=/i],['a frame',/<i?frame\b|<object\b|<embed\b/i],
+  ['a script from an address',/<script\b[^>]*\bsrc\s*=/i],['an image or media element',/<(img|picture|video|audio|source|track)\b/i],['a src set by the script',/\.src\s*=|setAttribute\(\s*['"]src['"]/],
+  ['a link element that is not the page\'s own icon',/<link\b(?![^>]*\bhref="data:)/i],['an imported stylesheet',/@import/i],['a style that names an address',/url\(\s*['"]?(https?:)?\/\//i],
+  ['a window opened on an address',/window\.open\(\s*(?!''\s*,)/],['a move to another address',/location\.(assign|replace)\s*\(|location(\.href)?\s*=[^=]/]];
+expect('9. other roads out of the page',ROADS.filter(function(r){return r[1].test(html);}).map(function(r){return r[0];}),[]);
+// The known calls are the only ones. Each known address is fetched as often as
+// today, the word fetch stands in the code only where the page calls it, the
+// two addresses are set once, and a link the script fills leads to a file the
+// page made itself.
+expect('9. each known address is fetched as often as before',targets.slice().sort(),
+  ['GROQ_CATALOG_URL',"'https://api.groq.com/openai/v1/chat/completions'","'https://api.groq.com/openai/v1/chat/completions'","'https://api.groq.com/openai/v1/chat/completions'",'`${OLLAMA_BASE}/api/chat`','`${OLLAMA_BASE}/api/tags`','url'].sort());
+expect('9. the word fetch outside a call and outside a comment line',
+  (html.split('\n').filter(function(l){return !/^\s*\/\//.test(l);}).join('\n').match(/\bfetch\b(?!\s*\()/g)||[]).length,0);
+expect('9. the Groq list address and the Ollama address are each set once',
+  [(html.match(/\bGROQ_CATALOG_URL\s*=[^=]/g)||[]).length,(html.match(/\bOLLAMA_BASE\s*=[^=]/g)||[]).length],[1,1]);
+var hrefs=[], hre=/\.href\s*=\s*([^;\n]+)/g, hm;
+while((hm=hre.exec(script)))hrefs.push(hm[1].trim());
+expect('9. a link the script fills leads to a file the page made',hrefs.filter(function(h){return h!=='url'&&h!=='blobUrl';}),[]);
+var MORE=[['a window opened without the word window',/(^|[^.\w])open\s*\(/],['a transport',/WebTransport/],['a request object',/\bnew\s+Request\b/],['a link that pings',/\bping\s*=/i]];
+expect('9. more roads out of the page',MORE.filter(function(r){return r[1].test(html);}).map(function(r){return r[0];}),[]);
+// A link's address: a name is no proof. Every url or blobUrl the script sets is a file the page made
+// (URL.createObjectURL) or DOWNLOAD's own address, as often as today.
+// Red on: a variable named url or blobUrl that holds a mail or web address; DOWNLOAD's address given the draft.
+var urlSets=(script.match(/\b(?:blobUrl|url)\s*=[^=][^;,\n]*/g)||[]).map(function(s){return s.replace(/\s+/g,'');}).sort();
+expect('9. every url the script sets is a file the page made, or the page\'s own address',urlSets,
+  ['blobUrl=URL.createObjectURL(blob)','url=URL.createObjectURL(blob)','url=URL.createObjectURL(blob)',"url=window.location.href.split('?')[0].split('#')[0]"].sort());
+// The script clicks a link for the person three times, each a file it made: the session file, DOWNLOAD, the text file.
+// Red on: any new link the script fills and clicks, however it was filled.
+expect('9. the script clicks a link as often as before',(script.match(/\.click\s*\(\s*\)/g)||[]).length,3);
+// The page fills no attribute by name. gmail.html in this repository fills its links with setAttribute("href", ...).
+// Red on: a link filled with setAttribute('href', ...), single or double quotes.
+expect('9. attributes filled by name',(html.match(/\bsetAttribute\s*\(/g)||[]).length,0);
+// The script writes no link of its own into the page: no <a in its text, and href= only in the three known lines.
+// Red on: a link in markup the script writes, with the draft in its address.
+expect('9. links the script writes into the page',[(script.match(/<a[\s>]/g)||[]).length,(script.match(/\bhref\s*=/g)||[]).length],[0,3]);
+// Four more refused forms. The first two reach the page's own host, which stands under Learning Producers' name.
+var LAST=[['the page\'s own address given a new part',/location\.(search|hash|pathname|host|hostname|port|protocol)\s*=[^=]/],['a cookie',/document\.cookie/],
+  ['the share sheet',/navigator\.(share|canShare)/],['a srcset set by the script',/\.srcset\s*=|['"]srcset['"]/]];
+expect('9. last roads out of the page',LAST.filter(function(r){return r[1].test(html);}).map(function(r){return r[0];}),[]);
+
+// 10. The phone.
+expect('10. under max-width:800px, font-size of .groq-key-input',phoneValues('.groq-key-input','font-size'),['16px']);
+['button','.hbtn','.groq-toggle'].forEach(function(sel){
+  expect('10. under max-width:800px, min-height and min-width of '+sel,[phoneValues(sel,'min-height'),phoneValues(sel,'min-width')],[['24px'],['24px']]);
+});
+expect('10. under max-width:800px, min-width of a small button beside a text box',phoneValues('.stage-card .fa > .btn-icon','min-width'),['24px']);
+var barLayers=values('#tab-nav','background').filter(function(b){return /gradient/.test(b);}).join(',').split(/,\s*(?=linear-gradient)/);
+expect('10. the tab bar: covers that move with the tabs, and edges that stay',
+  [barLayers.filter(function(l){return /\blocal\b/.test(l);}).length,barLayers.filter(function(l){return /\bscroll\b/.test(l);}).length],[2,2]);
+
+// 11. The first step is the crew's: offline mode hides it.
+expect('11. in offline mode, display of the first-step line',values('body.ollama-mode #first-step','display'),['none']);
 
 finished=true;
 if(failures.length){
