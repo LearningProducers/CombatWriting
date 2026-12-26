@@ -1551,6 +1551,9 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 .groq-key-status.ok { color:var(--signal); }
 .groq-key-status.err { color:var(--red); }
 .groq-key-warning { font-size:calc(12px * var(--text-scale, 1)); color:#d4a843; letter-spacing:0.4px; line-height:1.65; padding:10px 12px; background:#d4a8430f; border:1px solid #d4a84344; border-radius:3px; margin-bottom:12px; } /* v40.8 — 9px→12px; v41.1 — brightened color #d4a84399 → #d4a843 (full opacity), bg 08→0f, border 22→44 for legibility */
+/* v41.27 — where a draft goes: one paragraph under the key warning, outside both folds */
+.groq-where-note { font-size:calc(12px * var(--text-scale, 1)); color:var(--text); letter-spacing:0.4px; line-height:1.65; padding:10px 12px; background:#7c6af70a; border:1px solid #7c6af733; border-radius:3px; margin-bottom:12px; }
+.groq-where-note strong { color:var(--text-bright); }
 .groq-slots-label { font-size:calc(11px * var(--text-scale, 1)); font-weight:700; letter-spacing:2px; color:#cc005788; margin-bottom:8px; } /* v40.8 — 9px→11px */
 .groq-slot-row { display:flex; align-items:center; gap:10px; margin-bottom:6px; padding:10px 12px; background:#0a0714; border:1px solid #cc005722; border-radius:4px; } /* v40.8 — padding 8/10→10/12 to match larger text */
 .groq-slot-info { font-size:calc(13px * var(--text-scale, 1)); color:#ffffff; flex:1; letter-spacing:0.5px; } /* v40.8 — 10px→13px */
@@ -1800,6 +1803,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
       </ol>
     </div>
     <div class="groq-key-warning">⚠ Never share your API key with anyone. It gives full access to your Groq account. It is never exported with your session.</div>
+    <div class="groq-where-note"><strong>Where your draft goes:</strong> a crew round can send Groq your draft, your brief and your question together, under your own key. With SESSION MEMORY on, a follow-up round also sends the crew's short notes from earlier rounds. With OFFLINE AI on, no round goes to Groq. Read aloud uses your browser's voice, and some voices send the text to their maker. Learning Producers receives none of it.</div>
     <div class="groq-key-row">
       <input class="groq-key-input" id="groq-key-input" type="password" placeholder="Paste your Groq API key (gsk_...)" autocomplete="off" spellcheck="false">
       <button class="groq-save-btn" id="groq-save-btn" onclick="saveGroqKey()">SAVE KEY</button>

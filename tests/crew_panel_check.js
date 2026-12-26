@@ -22,8 +22,17 @@
 //      #groq-toggle-b input carries checked.
 //   7. On a phone the key row wraps: a rule under max-width:800px gives
 //      .groq-key-row flex-wrap:wrap, so REMOVE KEY cannot run off the edge.
+//   8. The panel says where a draft goes: one paragraph, outside any
+//      <details>, under the key warning, word for word.
+//   9. That paragraph stays true. Every fetch in the page goes to a known
+//      address: the Groq chat address, the Groq model list, the Ollama of
+//      this computer, or the page's own address without its query (DOWNLOAD).
+//      The page has no other road out: no beacon, no XMLHttpRequest, no
+//      socket, no event stream, no worker, no form, no frame, and no script,
+//      image, media, stylesheet or font from another address.
 //
-// What it does not pin: how the page looks. Sizes, colors and whether the
+// What it does not pin: how the page looks. Nor what a browser's own voice
+// does with a text read aloud, or what Groq does with what it receives. Sizes, colors and whether the
 // last line of the open panel can be scrolled into view are measured in a
 // browser, not here.
 //
@@ -221,6 +230,36 @@ expect('6. the #groq-toggle-b input carries checked',toggleB?/\schecked\b/.test(
 
 // 7. The key row wraps on a phone.
 expect('7. under max-width:800px, flex-wrap of .groq-key-row',phoneValues('.groq-key-row','flex-wrap'),['wrap']);
+
+// 8. The panel says where a draft goes.
+var WHERE='Where your draft goes: a crew round can send Groq your draft, your brief and your question together, under your own key. '+
+  'With SESSION MEMORY on, a follow-up round also sends the crew\'s short notes from earlier rounds. '+
+  'With OFFLINE AI on, no round goes to Groq. '+
+  'Read aloud uses your browser\'s voice, and some voices send the text to their maker. '+
+  'Learning Producers receives none of it.';
+expect('8. the panel says where a draft goes, word for word',panelText.indexOf(WHERE)>=0,true);
+expect('8. that paragraph',placeOf(/class="groq-where-note"/),'outside');
+expect('8. it stands under the key warning and above the key row',
+  [panel.indexOf('class="groq-key-warning"')<panel.indexOf('class="groq-where-note"'),panel.indexOf('class="groq-where-note"')<panel.indexOf('class="groq-key-row"')],[true,true]);
+
+// 9. The paragraph stays true: every road out of the page is a known one.
+var script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));
+var targets=[], fre=/\bfetch\s*\(\s*([^,)]+)/g, fm;
+while((fm=fre.exec(script)))targets.push(fm[1].trim());
+var KNOWN=['`${OLLAMA_BASE}/api/tags`','`${OLLAMA_BASE}/api/chat`','GROQ_CATALOG_URL',"'https://api.groq.com/openai/v1/chat/completions'",'url'];
+expect('9. the page fetches',targets.length>0,true);
+expect('9. fetch targets that are not known ones',targets.filter(function(t){return KNOWN.indexOf(t)<0;}),[]);
+expect('9. the Ollama address is this computer',(/\nconst OLLAMA_BASE=[^\n]*/.exec(script)||[''])[0].trim(),"const OLLAMA_BASE='http://localhost:11434';");
+expect('9. the model list is Groq\'s',(/\nvar GROQ_CATALOG_URL\s*=[^\n]*/.exec(script)||[''])[0].trim().replace(/\s*=\s*/,'='),"var GROQ_CATALOG_URL='https://api.groq.com/openai/v1/models';");
+var download=extractFn('downloadApp');
+expect('9. the one fetch(url) is DOWNLOAD, and its address is the page\'s own without its query',
+  [targets.filter(function(t){return t==='url';}).length,download.indexOf("const url=window.location.href.split('?')[0].split('#')[0];")>=0,/\bfetch\(url\)/.test(download)],[1,true,true]);
+var ROADS=[['a beacon',/sendBeacon/],['XMLHttpRequest',/XMLHttpRequest/],['a socket',/WebSocket|RTCPeerConnection|RTCDataChannel/],['an event stream',/EventSource/],
+  ['a worker',/importScripts|new\s+(Shared)?Worker|serviceWorker/],['a form',/<form\b|\.submit\s*\(|\bformaction=/i],['a frame',/<i?frame\b|<object\b|<embed\b/i],
+  ['a script from an address',/<script\b[^>]*\bsrc\s*=/i],['an image or media element',/<(img|picture|video|audio|source|track)\b/i],['a src set by the script',/\.src\s*=|setAttribute\(\s*['"]src['"]/],
+  ['a link element that is not the page\'s own icon',/<link\b(?![^>]*\bhref="data:)/i],['an imported stylesheet',/@import/i],['a style that names an address',/url\(\s*['"]?(https?:)?\/\//i],
+  ['a window opened on an address',/window\.open\(\s*(?!''\s*,)/],['a move to another address',/location\.(assign|replace)\s*\(|location(\.href)?\s*=[^=]/]];
+expect('9. other roads out of the page',ROADS.filter(function(r){return r[1].test(html);}).map(function(r){return r[0];}),[]);
 
 finished=true;
 if(failures.length){
