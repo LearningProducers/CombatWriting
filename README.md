@@ -42,9 +42,12 @@ your browser's storage and is never exported with a session.
 
 **Offline AI.** Run the crew's judging locally with Ollama and the Dolphin3
 model (8B). Desktop only. The setup drawer walks you through it: install
-Ollama, `ollama pull dolphin3` once, then start it with
-`OLLAMA_ORIGINS=* ollama serve` and leave that terminal open for the
-session. The page looks for Ollama once you open that drawer with `?`, and
+Ollama, `ollama pull dolphin3` once, then start it with the command the
+drawer shows and leave that terminal open for the session. On the site that
+is `OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve`,
+which lets this site reach your Ollama and no other; a copy opened from your
+disk shows `OLLAMA_ORIGINS=* ollama serve`, because a browser names no origin
+for a file. The page looks for Ollama once you open that drawer with `?`, and
 at every load once it has found Ollama in that browser; if the browser asks
 whether the site may reach your local network, allow it.
 Nothing leaves your machine; responses take minutes, not seconds.

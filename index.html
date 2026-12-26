@@ -1769,7 +1769,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 
 <div id="restore-banner">⚡ SESSION RESTORED FROM LAST SAVE</div>
 <div id="ollama-mode-banner">⬤ OFFLINE AI ACTIVE — SINGLE MODEL</div>
-<div id="ollama-cors-note">⚠ <span id="ollama-cors-name">Dolphin3</span> not responding? Restart Ollama with: <strong>OLLAMA_ORIGINS=* ollama serve</strong></div>
+<div id="ollama-cors-note">⚠ <span id="ollama-cors-name">Dolphin3</span> not responding? Restart Ollama with: <strong id="ollama-cors-cmd">OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve</strong></div>
 <div id="ollama-capability-disclosure">⚠ <strong>Dolphin3 (8B local model)</strong> is reliable for structural critique, S/N analysis, red flag checks, and gauntlet decisions. For factual claims, named entities, and substantive content production, verify against the Groq crew or external sources.</div>
 
 <!-- OLLAMA SETUP DRAWER -->
@@ -1796,7 +1796,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
         <div class="setup-step-num">STEP 2 — RUN THIS COMMAND</div>
         <div class="setup-step-text">Paste into Terminal and press Enter. <strong>Leave the Terminal window open</strong> for the entire session.</div>
         <div class="setup-cmd-block">
-          <span class="setup-cmd">OLLAMA_ORIGINS=* ollama serve</span>
+          <span class="setup-cmd" id="ollama-serve-cmd">OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve</span>
           <button class="setup-cmd-copy" onclick="copyCmd(this)">COPY</button>
         </div>
       </div>
@@ -3161,8 +3161,24 @@ function toggleSetupDrawer(forceState){
   if(shouldOpen)startOllamaPoll();
 }
 
+// v41.28 — The command that starts Ollama for this page. Ollama answers a web
+// page only from an origin it was told to allow. On a site that is the site's
+// own address, and no other site is let in. A copy opened from a disk has no
+// origin a browser will name, so there the command allows every origin, as it
+// did for everyone before. One function gives the command to its five places:
+// the note at the switch to offline and the setup (showOllamaCommand), COPY,
+// and the two lines shown when Ollama cannot be reached.
+function ollamaServeCommand(){
+  const at=window.location;
+  const here=at&&/^https?:$/.test(at.protocol)&&at.origin&&at.origin!=='null'?at.origin:'*';
+  return 'OLLAMA_ORIGINS='+here+' ollama serve';
+}
+function showOllamaCommand(){
+  ['ollama-cors-cmd','ollama-serve-cmd'].forEach(id=>{const el=g(id);if(el)el.textContent=ollamaServeCommand();});
+}
+
 function copyCmd(btn){
-  const cmd='OLLAMA_ORIGINS=* ollama serve';
+  const cmd=ollamaServeCommand();
   cwText(cmd).then(()=>{
     const o=btn.textContent;btn.textContent='✓ COPIED';btn.classList.add('copied');
     setTimeout(()=>{btn.textContent=o;btn.classList.remove('copied');},2000);
@@ -3495,7 +3511,7 @@ async function fireOllamaCall(systemPrompt,userPrompt,respEl,btn,stage,onStart,f
     if(e.name==='SyntaxError'){
       userMsg='The answer could not be read.';
     } else if(e.name==='TypeError'){
-      userMsg='Cannot reach Ollama.\n\nMost likely fix:\n1. Quit Ollama from the menu bar (top-right of screen)\n2. Open Terminal\n3. Paste and run: OLLAMA_ORIGINS=* ollama serve\n4. Leave Terminal open and try again';
+      userMsg='Cannot reach Ollama.\n\nMost likely fix:\n1. Quit Ollama from the menu bar (top-right of screen)\n2. Open Terminal\n3. Paste and run: '+ollamaServeCommand()+'\n4. Leave Terminal open and try again';
     } else if(e.message && e.message.startsWith('HTTP 404')){
       const other=run.model&&!isDolphin3(run.model)?run.model:'';
       userMsg=(other||'Dolphin3 model')+' not found.\n\nFix: open Terminal and run: ollama pull '+(other||'dolphin3')+'\nThen try again.';
@@ -3529,7 +3545,7 @@ function fireSparring(){
       btn.innerHTML='<span class="spin">⟳</span>&nbsp;ANALYZING...';
     },
     null,
-    err=>`${err}\n\nTroubleshoot:\n1. Is Ollama running? Run: ollama serve\n2. Is OLLAMA_ORIGINS set? Run: OLLAMA_ORIGINS=* ollama serve\n3. Is a model loaded? Run: ollama pull dolphin3`
+    err=>`${err}\n\nTroubleshoot:\n1. Is Ollama running? Run: ollama serve\n2. Is OLLAMA_ORIGINS set? Run: ${ollamaServeCommand()}\n3. Is a model loaded? Run: ollama pull dolphin3`
   );
 }
 
@@ -5683,6 +5699,7 @@ function downloadTxtSummary(){
   isRestoring=true;
   isMobile=detectMobile();
   updateOllamaBtn();
+  showOllamaCommand();
 
   // v41.27 — look for Ollama at load only where this browser has found it before
   if(ollamaSeenBefore())startOllamaPoll();
