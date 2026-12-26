@@ -31,7 +31,10 @@
 //      road out: no fetch under another name, no script fetched while it
 //      runs, no beacon, no XMLHttpRequest, no socket, no event stream, no
 //      worker, no form, no frame, and no script, image, media, stylesheet or
-//      font from another address.
+//      font from another address. Each known address is fetched as often as
+//      today, the word fetch stands only where the page calls it, the two
+//      addresses are set once, and a link the script fills leads to a file
+//      the page made itself.
 //  11. The first-step line is hidden in offline mode.
 //  10. The phone, as the stylesheet states it. Under max-width:800px the key
 //      field is 16px, the size under which an iPhone zooms the page on a tap;
@@ -42,7 +45,9 @@
 //      that stay.
 //
 // What it does not pin: how the page looks. Nor what a browser's own voice
-// does with a text read aloud, or what Groq does with what it receives. Sizes, colors and whether the
+// does with a text read aloud, or what Groq does with what it receives.
+// Group 9 pins where a request goes, never what a round carries, and a road
+// built from pieces of text passes it. Sizes, colors and whether the
 // last line of the open panel can be scrolled into view are measured in a
 // browser, not here.
 //
@@ -278,6 +283,21 @@ var ROADS=[['a script fetched while it runs',/\bimport\s*\(/],['fetch under anot
   ['a link element that is not the page\'s own icon',/<link\b(?![^>]*\bhref="data:)/i],['an imported stylesheet',/@import/i],['a style that names an address',/url\(\s*['"]?(https?:)?\/\//i],
   ['a window opened on an address',/window\.open\(\s*(?!''\s*,)/],['a move to another address',/location\.(assign|replace)\s*\(|location(\.href)?\s*=[^=]/]];
 expect('9. other roads out of the page',ROADS.filter(function(r){return r[1].test(html);}).map(function(r){return r[0];}),[]);
+// The known calls are the only ones. Each known address is fetched as often as
+// today, the word fetch stands in the code only where the page calls it, the
+// two addresses are set once, and a link the script fills leads to a file the
+// page made itself.
+expect('9. each known address is fetched as often as before',targets.slice().sort(),
+  ['GROQ_CATALOG_URL',"'https://api.groq.com/openai/v1/chat/completions'","'https://api.groq.com/openai/v1/chat/completions'","'https://api.groq.com/openai/v1/chat/completions'",'`${OLLAMA_BASE}/api/chat`','`${OLLAMA_BASE}/api/tags`','url'].sort());
+expect('9. the word fetch outside a call and outside a comment line',
+  (html.split('\n').filter(function(l){return !/^\s*\/\//.test(l);}).join('\n').match(/\bfetch\b(?!\s*\()/g)||[]).length,0);
+expect('9. the Groq list address and the Ollama address are each set once',
+  [(html.match(/\bGROQ_CATALOG_URL\s*=[^=]/g)||[]).length,(html.match(/\bOLLAMA_BASE\s*=[^=]/g)||[]).length],[1,1]);
+var hrefs=[], hre=/\.href\s*=\s*([^;\n]+)/g, hm;
+while((hm=hre.exec(script)))hrefs.push(hm[1].trim());
+expect('9. a link the script fills leads to a file the page made',hrefs.filter(function(h){return h!=='url'&&h!=='blobUrl';}),[]);
+var MORE=[['a window opened without the word window',/(^|[^.\w])open\s*\(/],['a transport',/WebTransport/],['a request object',/\bnew\s+Request\b/],['a link that pings',/\bping\s*=/i]];
+expect('9. more roads out of the page',MORE.filter(function(r){return r[1].test(html);}).map(function(r){return r[0];}),[]);
 
 // 10. The phone.
 expect('10. under max-width:800px, font-size of .groq-key-input',phoneValues('.groq-key-input','font-size'),['16px']);
