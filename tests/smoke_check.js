@@ -30,6 +30,11 @@
 //      catalog, then the round; the fake crew answers both) and no host
 //      other than that one and the local Ollama address, which is refused as
 //      on a machine without Ollama.
+//   6. The first step. With no key, the Strategy card opens with one line
+//      that says where to begin, and its button opens the AI crew setup and
+//      brings the page to its top, where the setup stands. With a key saved
+//      and the crew not armed, the line says so and its button arms the crew.
+//      With the crew armed the line is gone.
 //   5. The page looks for Ollama only when asked. On a first visit no request
 //      goes to the local Ollama address, at load or through the whole round.
 //      The first one goes when the offline setup is opened with "?". The head
@@ -312,7 +317,10 @@ var CATALOG=[
 var REPLY='Rating: 4/10\n\nFixture verdict: the draft states the change and hides what it costs the reader.';
 var SOURCE='Fixture draft: the ferry now leaves at dawn, and the notice on the pier still says noon.';
 var BRIEF='Fixture brief: a notice for riders; nobody may be left on the pier.';
-var requests=[], alerts=[], store={};
+var requests=[], alerts=[], store={}, scrolls=[];
+var STEP_KEY='START HERE: paste your draft below. Then set up the crew: one free Groq key gives you two AI readers.';
+var STEP_ARM='Your key is saved. Arm the crew, then open SPARRING and press \u25b6 A or \u25b6 B.';
+function firstStep(){var e=el('first-step');return e?[e.style.display,text('first-step-text'),text('first-step-btn')]:null;}
 function answer(status,data){return Promise.resolve({status:status,ok:status>=200&&status<300,json:function(){return Promise.resolve(data);}});}
 function fakeFetch(url,opts){
   url=String(url);
@@ -334,7 +342,7 @@ var win={
   navigator:{userAgent:'smoke fixture (desktop)'},
   location:{protocol:'https:',href:'https://fixture.invalid/'},
   innerWidth:1280,
-  scrollTo:function(){},
+  scrollTo:function(x,y){scrolls.push([x,y]);},
   addEventListener:function(type,fn){(listeners[type]=listeners[type]||[]).push(fn);},
   alert:function(m){alerts.push(String(m));},
   fetch:fakeFetch,
@@ -451,6 +459,17 @@ async function visit(){
   });
   expect('3. stages marked done once Strategy holds text',doneStages(),['STRATEGY']);
   expect('3. display of ARM GROQ CREW before a key is saved',el('groq-arm-btn')?el('groq-arm-btn').style.display:null,'none');
+  expect('6. with no key, the first-step line (display, text, button)',firstStep(),['',STEP_KEY,'SET UP THE CREW']);
+  expect('6. the first-step line is the first thing in the Strategy card',
+    (function(){var b=el('card-STRATEGY').querySelector('.card-body'),k=b.childNodes.filter(function(n){return n.nodeType===1;})[0];return k?k.id:null;})(),'first-step');
+  scrolls.length=0;
+  step('6. press the first-step button',function(){click('first-step-btn');});
+  expect('6. the first-step button opens the AI crew setup',has('groq-config-drawer','open'),true);
+  expect('6. and brings the page to its top, where the setup stands',scrolls,[[0,0]]);
+  step('6. press it again',function(){click('first-step-btn');});
+  expect('6. a second press leaves the setup open',has('groq-config-drawer','open'),true);
+  step('6. close the setup with AI CREW',function(){click('groq-help-btn');});
+  expect('6. the setup is closed',has('groq-config-drawer','open'),false);
 
   step('3. open the AI crew setup, type the key, press SAVE KEY',function(){
     click('groq-help-btn'); type('groq-key-input',KEY); click('groq-save-btn');
@@ -461,11 +480,13 @@ async function visit(){
   expect('3. the key is stored',store.cw_groq_key,KEY);
   expect('3. slot A shows the first invented model',value('groq-model-a'),CATALOG[0].id);
   expect('3. slot B shows the second invented model',value('groq-model-b'),CATALOG[1].id);
+  expect('6. with a key saved and the crew not armed, the first-step line',firstStep(),['',STEP_ARM,'ARM GROQ']);
   advance(1500);
   expect('3. the setup is still open 1.5 seconds after the save',has('groq-config-drawer','open'),false);
 
   step('3. open Sparring, press ARM GROQ CREW',function(){click('tn-stage-SPARRING'); click('groq-arm-btn');});
   expect('3. the Sparring card is armed',has('card-SPARRING','groq-armed'),true);
+  expect('6. with the crew armed, the first-step line is gone',firstStep()&&firstStep()[0],'none');
   expect('3. slot A\'s answer box before the round',value('r-x1'),'');
   expect('3. rounds sent before the fire',sent('/chat/completions').length,0);
 
@@ -493,6 +514,10 @@ async function visit(){
   });
   expect('3. the autosave stored the reply beside the source material',kept.length>0,true);
   expect('3. alerts during the round',alerts,[]);
+  step('6. disarm the crew from Sparring, open Strategy',function(){click('groq-arm-btn'); click('tn-stage-STRATEGY');});
+  expect('6. disarmed, the first-step line is back',firstStep(),['',STEP_ARM,'ARM GROQ']);
+  step('6. press the first-step button',function(){click('first-step-btn');});
+  expect('6. the first-step button arms the crew',[has('card-SPARRING','groq-armed'),store.cw_groq_armed,firstStep()&&firstStep()[0]],[true,'1','none']);
 
   // 5. The page looks for Ollama only when asked.
   advance(12000);
