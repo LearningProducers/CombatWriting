@@ -34,7 +34,11 @@
 //      font from another address. Each known address is fetched as often as
 //      today, the word fetch stands only where the page calls it, the two
 //      addresses are set once, and a link the script fills leads to a file
-//      the page made itself.
+//      the page made itself: every url the script sets is such a file or the
+//      page's own address, the script clicks a link as often as today, fills
+//      no attribute by name and writes no link of its own into the page. No
+//      new part of the page's own address, no cookie, no share sheet and no
+//      srcset set by the script.
 //  11. The first-step line is hidden in offline mode.
 //  12. A long line beside an answer shows that it scrolls: the line's
 //      background holds two covers that move with the text and two edges
@@ -304,6 +308,25 @@ while((hm=hre.exec(script)))hrefs.push(hm[1].trim());
 expect('9. a link the script fills leads to a file the page made',hrefs.filter(function(h){return h!=='url'&&h!=='blobUrl';}),[]);
 var MORE=[['a window opened without the word window',/(^|[^.\w])open\s*\(/],['a transport',/WebTransport/],['a request object',/\bnew\s+Request\b/],['a link that pings',/\bping\s*=/i]];
 expect('9. more roads out of the page',MORE.filter(function(r){return r[1].test(html);}).map(function(r){return r[0];}),[]);
+// A link's address: a name is no proof. Every url or blobUrl the script sets is a file the page made
+// (URL.createObjectURL) or DOWNLOAD's own address, as often as today.
+// Red on: a variable named url or blobUrl that holds a mail or web address; DOWNLOAD's address given the draft.
+var urlSets=(script.match(/\b(?:blobUrl|url)\s*=[^=][^;,\n]*/g)||[]).map(function(s){return s.replace(/\s+/g,'');}).sort();
+expect('9. every url the script sets is a file the page made, or the page\'s own address',urlSets,
+  ['blobUrl=URL.createObjectURL(blob)','url=URL.createObjectURL(blob)','url=URL.createObjectURL(blob)',"url=window.location.href.split('?')[0].split('#')[0]"].sort());
+// The script clicks a link for the person three times, each a file it made: the session file, DOWNLOAD, the text file.
+// Red on: any new link the script fills and clicks, however it was filled.
+expect('9. the script clicks a link as often as before',(script.match(/\.click\s*\(\s*\)/g)||[]).length,3);
+// The page fills no attribute by name. gmail.html in this repository fills its links with setAttribute("href", ...).
+// Red on: a link filled with setAttribute('href', ...), single or double quotes.
+expect('9. attributes filled by name',(html.match(/\bsetAttribute\s*\(/g)||[]).length,0);
+// The script writes no link of its own into the page: no <a in its text, and href= only in the three known lines.
+// Red on: a link in markup the script writes, with the draft in its address.
+expect('9. links the script writes into the page',[(script.match(/<a[\s>]/g)||[]).length,(script.match(/\bhref\s*=/g)||[]).length],[0,3]);
+// Four more refused forms. The first two reach the page's own host, which stands under Learning Producers' name.
+var LAST=[['the page\'s own address given a new part',/location\.(search|hash|pathname|host|hostname|port|protocol)\s*=[^=]/],['a cookie',/document\.cookie/],
+  ['the share sheet',/navigator\.(share|canShare)/],['a srcset set by the script',/\.srcset\s*=|['"]srcset['"]/]];
+expect('9. last roads out of the page',LAST.filter(function(r){return r[1].test(html);}).map(function(r){return r[0];}),[]);
 
 // 10. The phone.
 expect('10. under max-width:800px, font-size of .groq-key-input',phoneValues('.groq-key-input','font-size'),['16px']);
