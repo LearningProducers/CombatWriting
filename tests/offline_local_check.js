@@ -29,6 +29,9 @@
 //      COPY button, and the two lines shown when Ollama cannot be reached.
 //      As written, the page and the README name the site's own address,
 //      the one in CNAME. Neither command was run against a real Ollama.
+//   6. Where the model runs. The setup and the waiting line say this
+//      computer, or a Mac, and neither says CPU: Ollama also uses the
+//      graphics chip.
 //
 // What it does not pin: a real Ollama, a real browser's voices, and whether a
 // voice marked as local really is.
@@ -234,6 +237,14 @@ async function used(models){var t=await open(models);t.app.fireSparring();await 
   expect('5. as written, the note and the setup name the site\'s own address',
     [/<strong id="ollama-cors-cmd">([^<]*)</.exec(html),/<span class="setup-cmd" id="ollama-serve-cmd">([^<]*)</.exec(html)].map(function(m){return m?m[1]:null;}),[OURS,OURS]);
   expect('5. the README names that command, and the one of a copy on a disk',[readme.indexOf('`'+OURS+'`')>=0,readme.indexOf('`OLLAMA_ORIGINS=* ollama serve`')>=0],[true,true]);
+
+  // 6. Where the model runs.
+  await group('6. where the model runs',async function(){
+    var tab=await open([DOLPHIN]); tab.app.fireSparring(); await tab.settle();
+    var waiting=tab.el('ollama-sparring-resp').value;
+    expect('6. the waiting line says a Mac, and no CPU',[/Typical: 2–5 minutes on a Mac\./.test(waiting),/CPU/.test(waiting)],[true,false]);
+    expect('6. the setup says this computer, and no CPU',[setup.indexOf('the model runs on this computer')>=0,/CPU/.test(setup)],[true,false]);
+  });
 
   finished=true;
   console.log('offline_local_check: '+(failures.length?'FAIL ('+failures.length+')':'PASS')+' ('+htmlPath+')');

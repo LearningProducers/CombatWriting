@@ -259,7 +259,7 @@ var PANEL=[
   ['Per-slot memory.',['separate']],
   ['Slot A and Slot B keep separate notes.',['separate']],
   ['Sparring and Battle share them within the same slot letter.',['shared']],
-  ['Each completed round stores one short note: its stage, the rating the reply states if the round asks for one, the opening of the reply (120 words at most, cut at a sentence end) and the version number of the draft it read.',['shape','rating','cut']],
+  ['Each completed round stores one short note: its stage, the rating the reply states if the round asks for one, the opening of the reply (all of it up to 120 words; a longer one is cut at the last sentence end within 120, or at 120 with "…") and the version number of the draft it read.',['shape','rating','cut']],
   ['A note read by another model is named as that model\'s.',['named']],
   ['A slot keeps its last 4 notes.',['cap']],
   ['The first text a slot reads is version 1, a different text is the next number, and a text it has read before keeps its number.',['drafts']],
