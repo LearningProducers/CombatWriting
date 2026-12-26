@@ -7,8 +7,9 @@
 //      no line range. A line range is hand-kept and moves on every change.
 //   2. The map is still a map: the sections it names that have a mark in the
 //      file stand in the file in the order the map gives them.
-//   3. Neither page points at a file that is not in this repository: no
-//      private repository's name and no runbook file name.
+//   3. Neither page points at a file that is not in this repository: every
+//      .md file a page names stands at the top of this repository, and
+//      neither names the private repository.
 //   4. Slot C stays in the slot map while its boxes are among the page's
 //      saved fields: a project saved long ago may hold text there, and the
 //      print and the .txt show it.
@@ -59,9 +60,11 @@ function rising(list){return list.every(function(x,i){return i===0||x>list[i-1];
 expect('2. the map names them in the order they stand in the file',[rising(inMap),rising(inFile)],[true,true]);
 
 // 3. No pointer to a file that is not here.
-var POINTERS=[['a private repository',/lpi-ops/i],['a runbook file',/RUNBOOK\.md/],['a private notes file',/SECRETARY\.md|HANDOFF\.md/]];
+var here=fs.readdirSync(path.join(__dirname,'..'));
 [['index.html',html],['gmail.html',mail]].forEach(function(page){
-  expect('3. '+page[0]+' points at',POINTERS.filter(function(p){return p[1].test(page[1]);}).map(function(p){return p[0];}),[]);
+  var named=(page[1].match(/[\w.\/-]*\w\.md\b/g)||[]).filter(function(f,i,all){return all.indexOf(f)===i;});
+  expect('3. '+page[0]+' names a notes file that is not in this repository',named.filter(function(f){return here.indexOf(f)<0;}),[]);
+  expect('3. '+page[0]+' names the private repository',/lpi-ops/i.test(page[1]),false);
 });
 
 // 4. Slot C stays while its boxes are saved fields.
