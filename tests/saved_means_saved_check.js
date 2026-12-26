@@ -26,6 +26,10 @@
 //   7. Vault and Canon in two tabs: an edit, an add, a copy and a delete act
 //      on the entry they were pressed on.
 //   8. Projects, entries and export files from v41.13 open.
+//   9. One label at a time. After a new session or a clear, a label that
+//      comes next (IMPORTED) is not written over by the older label's timer,
+//      and the label after CLEARED is not written over by the timer of a
+//      SAVED before it.
 //
 // What it does not pin: a real browser, its real storage limit, and two tabs
 // that write at the very same instant.
@@ -340,6 +344,35 @@ group('4. an exit with no room',function(){
     tab.app.openSlotsOverlay(); tab.app.deleteSlot(i);
     expect('5. a delete of slot '+(i+1)+', not open: the open project stays',[sm(tab),tab.app.getActiveSlot(),kept(store)],[FIVE[at],at,want]);
   });
+});
+
+// 9. One label at a time.
+group('9. a new session, then an import',function(){
+  var tab=open(storeOf(['One',null,null]));
+  tab.app.newSession(); var first=label(tab);
+  tab.advance(1000); imported(tab,{vault:[]}); var second=label(tab);
+  tab.advance(1600);
+  expect('9. a new session, an import one second later: the labels, and the label 2.6 seconds after the new session',[first,second,label(tab)],['NEW SESSION','IMPORTED','IMPORTED']);
+  tab.advance(1500);
+  expect('9. and IMPORTED gives way after its own three seconds',label(tab)==='IMPORTED',false);
+});
+group('9. a clear, then an import',function(){
+  var tab=open(storeOf(['One',null,null]));
+  tab.app.clearSession(); var first=label(tab);
+  tab.advance(500); imported(tab,{vault:[]}); var second=label(tab);
+  tab.advance(1600);
+  expect('9. a clear, an import half a second later: the labels, and the label 2.1 seconds after the clear',[first,second,label(tab)],['CLEARED','IMPORTED','IMPORTED']);
+});
+group('9. a save, then a clear',function(){
+  var tab=open(storeOf(['One',null,null]));
+  type(tab,'One, edited'); tab.advance(500); var first=label(tab);
+  tab.app.clearSession(); var second=label(tab);
+  tab.advance(1900);
+  expect('9. a save, then a clear at once: the labels, and the label 1.9 seconds after the clear',[first,second,label(tab)],['SAVED','CLEARED','CLEARED']);
+  tab.advance(200);
+  expect('9. and CLEARED gives way after its own two seconds',label(tab),'READY');
+  tab.advance(1000);
+  expect('9. the timer of the SAVED before it writes nothing over that',label(tab),'READY');
 });
 
 finishTabs();

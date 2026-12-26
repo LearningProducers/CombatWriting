@@ -62,7 +62,7 @@ async function group(label,fn){
 }
 process.on('unhandledRejection',function(e){fail('a promise the page left unhandled',String(e&&e.message||e));});
 
-var NAMES=['fireSparring','fireSparringHP','fireBattle','toggleOllamaMode','tts','ttsOverlay','openFieldOverlay','toggleSetupDrawer','showOllamaCommand','copyCmd'];
+var NAMES=['fireSparring','fireSparringHP','fireBattle','toggleOllamaMode','tts','ttsOverlay','openFieldOverlay','toggleSetupDrawer','copyCmd'];
 // This browser has found Ollama before, so the page looks for it at load.
 var SEEN='cw_ollama_seen';
 function seen(){var store={};store[SEEN]='1';return store;}
@@ -71,8 +71,8 @@ function local(name,more){return Object.assign({name:name,model:name,size:400000
 var DOLPHIN=local('dolphin3:latest'), LLAMA=local('llama3.2:3b'), GEMMA=local('gemma3:4b');
 var REMOTE=local('invented-big:480b',{remote_host:'https://ollama.example.com:443',remote_model:'invented-big:480b',size:380});
 var EMBED=local('invented-embed:latest',{capabilities:['embedding']});
-async function open(models){
-  var tab=lift.whole(html,seen(),NAMES);
+async function open(models,at){
+  var tab=lift.whole(html,seen(),NAMES,undefined,at);
   tab.requests.forEach(function(r){r.answer(200,{models:models});}); await tab.settle();
   tab.requests.length=0;
   tab.app.toggleOllamaMode();
@@ -218,8 +218,8 @@ async function used(models){var t=await open(models);t.app.fireSparring();await 
     setup.indexOf('If your browser asks whether this site may reach your local network, allow it. That is how the page finds Ollama.')>=0,true);
 
   // 5. The command that starts Ollama.
+  // The note and the setup are read as the page left them at load.
   async function commands(tab){
-    tab.app.showOllamaCommand();
     tab.app.copyCmd(tab.el('a button')); await tab.settle();
     tab.app.fireSparring(); await tab.settle(); chats(tab)[0].fail(new TypeError('invented: refused')); await tab.settle();
     var lines=tab.el('reply-note-ollama-sparring-resp').textContent.match(/OLLAMA_ORIGINS=\S+ ollama serve/g)||[];
@@ -229,7 +229,7 @@ async function used(models){var t=await open(models);t.app.fireSparring();await 
     var ON_SITE='OLLAMA_ORIGINS=https://fixture.invalid ollama serve', FROM_FILE='OLLAMA_ORIGINS=* ollama serve';
     var tab=await open([DOLPHIN]);
     expect('5. on a site, the five places allow that site alone',await commands(tab),[ON_SITE,ON_SITE,ON_SITE,ON_SITE,ON_SITE]);
-    tab=await open([DOLPHIN]); tab.location.protocol='file:'; tab.location.origin='null'; tab.location.href='file:///invented/CombatWriting.html';
+    tab=await open([DOLPHIN],{protocol:'file:',origin:'null',href:'file:///invented/CombatWriting.html'});
     expect('5. in a copy opened from a disk, the five places allow every origin',await commands(tab),[FROM_FILE,FROM_FILE,FROM_FILE,FROM_FILE,FROM_FILE]);
   });
   var site=fs.readFileSync(path.join(__dirname,'..','CNAME'),'utf8').trim(), readme=fs.readFileSync(path.join(__dirname,'..','README.md'),'utf8');

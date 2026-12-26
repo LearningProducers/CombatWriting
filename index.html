@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.28 · The page says what is true: limit, offline command (2026-12-25)    ║
+║  v41.29 · Small things: one label timer, a map with no numbers (2026-12-25)  ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -18,75 +18,69 @@
 ║  modular source it held no longer exists, there is nothing to re-run, and    ║
 ║  nothing to replay a diff into.                                              ║
 ║                                                                              ║
-║  The line ranges below date from the last generated build and are hand-      ║
-║  recomputed on later ships; they drift, and the source is authoritative      ║
-║  where they disagree (doctrine 81).                                          ║
-║                                                                              ║
-║  THIS FILE IS THE SOLE CANON AND THE SOLE EDIT SURFACE. v41.2 was hand-      ║
-║  edited directly here and the JS line numbers below were recomputed by hand, ║
-║  not regenerated, so treat them as a map and not an index: navigate by       ║
-║  symbol name, never by line number. Do not go looking for cw_source/.        ║
-║  See CW_QA_RUNBOOK.md §0.1 (canonical doctrine; lives in the lpi-ops repo).  ║
+║  THIS FILE IS THE SOLE CANON AND THE SOLE EDIT SURFACE. The map below names  ║
+║  its sections in the order they stand. It carries no line numbers: find a    ║
+║  section by a symbol in it. Do not go looking for cw_source/.                ║
 ║                                                                              ║
 ║  ── HEAD ────────────────────────────────────────────────────────────────    ║
-║  L    1–  111  Copyright, FILE MAP, <html><head>, meta, title                ║
+║  · Copyright, FILE MAP, <html><head>, meta, title                            ║
 ║                                                                              ║
 ║  ── CSS ─────────────────────────────────────────────────────────────────    ║
-║  L  112–  129  Typography tokens, --text-scale                               ║
-║  L  130–  188  Mobile Safari zoom-on-load guard (v34.10), base body styles   ║
-║  L  189–  212  Stage tabs nav (v40.3 restructure)                            ║
-║  L  213–  224  Mode banners, Dolphin3 capability disclosure banner (v38)     ║
-║  L  225–  337  Grid, mobile @media blocks, mobile text-scale lock (v40.1)    ║
-║  L  338–  621  Stage cards, R—Crew Rounds rows, field overlay, focus mode    ║
-║  L  622–  783  *** SPARRING focused — v40.4 EarthInfra council port ***      ║
-║  L  784–  994  *** BATTLE focused — v40.6 council + equal-size ***           ║
-║  L  995– 1298  Extra crew, methodology, tab brightness, drawers, slots       ║
-║  L 1299– 1489  Synthesis FD toggle, CLEAR ALL, cap modal, Slot C, Groq armed ║
-║  L 1490– 1567  AI CREW button, Groq drawer (v40.8 type bump), its folds      ║
-║  L 1568– 1720  Crew memory, mem badges, MEMORY SENT fold (v41.12), offline   ║
+║  · Typography tokens, --text-scale                                           ║
+║  · Mobile Safari zoom-on-load guard (v34.10), base body styles               ║
+║  · Stage tabs nav (v40.3 restructure)                                        ║
+║  · Mode banners, Dolphin3 capability disclosure banner (v38)                 ║
+║  · Grid, mobile @media blocks, mobile text-scale lock (v40.1)                ║
+║  · Stage cards, R—Crew Rounds rows, field overlay, focus mode                ║
+║  · *** SPARRING focused — v40.4 EarthInfra council port ***                  ║
+║  · *** BATTLE focused — v40.6 council + equal-size ***                       ║
+║  · Extra crew, methodology, tab brightness, drawers, slots                   ║
+║  · Synthesis FD toggle, CLEAR ALL, cap modal, Slot C, Groq armed             ║
+║  · AI CREW button, Groq drawer (v40.8 type bump), its folds                  ║
+║  · Crew memory, mem badges, MEMORY SENT fold (v41.12), offline               ║
 ║                                                                              ║
 ║  ── HTML BODY ───────────────────────────────────────────────────────────    ║
-║  L 1721– 1728  </head><body>, restore banner, Ollama mode/CORS/disclosure    ║
-║  L 1729– 1769  OLLAMA SETUP DRAWER                                           ║
-║  L 1770– 1819  GROQ CONFIG DRAWER (v40.8 larger text; memory text v41.12)    ║
-║  L 1820– 1858  Header, stage-nav, tab-nav (v40.3 stage tabs left)            ║
-║  L 1859– 1862  tab-session open, grid open                                   ║
-║  L 1863– 1879  STRATEGY card (SM, Context Brief)                             ║
-║  L 1880– 1960  SPARRING card (R—Crew Rounds, HP, Groq slots, memory folds)   ║
-║  L 1961– 2208  BATTLE card (Final Draft, S/N, Red Flag, FQ/SFQ/N/SN, folds)  ║
-║  L 2209– 2255  CHAMPION card                                                 ║
-║  L 2256– 2260  </grid> </tab-session>                                        ║
-║  L 2261– 2294  Slots overlay, field overlay                                  ║
-║  L 2295– 2336  FLOWCHART tab                                                 ║
-║  L 2337– 2405  METHODOLOGY tab                                               ║
-║  L 2406– 2422  INSIGHT VAULT tab                                             ║
-║  L 2423– 2435  CANON tab                                                     ║
-║  L 2436– 2469  Footer, offline version banner, cap modal                     ║
+║  · </head><body>, restore banner, Ollama mode/CORS/disclosure                ║
+║  · OLLAMA SETUP DRAWER                                                       ║
+║  · GROQ CONFIG DRAWER (v40.8 larger text; memory text v41.12)                ║
+║  · Header, stage-nav, tab-nav (v40.3 stage tabs left)                        ║
+║  · tab-session open, grid open                                               ║
+║  · STRATEGY card (SM, Context Brief)                                         ║
+║  · SPARRING card (R—Crew Rounds, HP, Groq slots, memory folds)               ║
+║  · BATTLE card (Final Draft, S/N, Red Flag, FQ/SFQ/N/SN, folds)              ║
+║  · CHAMPION card                                                             ║
+║  · </grid> </tab-session>                                                    ║
+║  · Slots overlay, field overlay                                              ║
+║  · FLOWCHART tab                                                             ║
+║  · METHODOLOGY tab                                                           ║
+║  · INSIGHT VAULT tab                                                         ║
+║  · CANON tab                                                                 ║
+║  · Footer, offline version banner, cap modal                                 ║
 ║                                                                              ║
 ║  ── JS ──────────────────────────────────────────────────────────────────    ║
-║  L 2497– 2550  APP_VERSION, FIELDS array, constants                          ║
-║  L 2551– 2888  Ollama state, open requests (v41.14), cwText, paste, mobile   ║
-║  L 2889– 2968  Field overlay open/close/copy/clear                           ║
-║  L 2969– 3117  *** Focus mode: collapseAllStages (v40.6), exitFocusMode ***  ║
-║  L 3118– 3273  Ollama drawer toggle, mode toggle, poll, capability banner    ║
-║  L 3274– 3602  buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires ║
-║  L 3603– 3820  Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave   ║
-║  L 3821– 3975  exportAll, importState, clearSession                          ║
-║  L 3976– 4109  Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*    ║
-║  L 4110– 4265  Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay    ║
-║  L 4266– 4337  Battle prefixes, labels, counters, cpBattle                   ║
-║  L 4338– 4678  Slot manager: load/save/switch/render, newSession             ║
-║  L 4679– 4725  clearSynthesisRounds, clearSparringStage, clearBattleStage    ║
-║  L 4726– 4838  Insight Vault load/save/render/edit                           ║
-║  L 4839– 4897  Canon load/save/render/publish                                ║
-║  L 4898– 4935  downloadApp (9-site version sync gate)                        ║
-║  L 4936– 5390  *** Print Path Provenance (v36.0): printSummary ***           ║
-║  L 5391– 5683  Plain-text summary export; INIT (session restore at boot)     ║
-║  L 5684– 6128  *** v41.8 registry from Groq's catalog + slot resolution ***  ║
-║  L 6129– 6661  getMaxTokens, crew memory v41.12: notes, block, load rule     ║
-║  L 6662– 6890  Groq core: slot families, key/slot mgmt, syncGroqLabels, arm  ║
-║  L 6891– 7222  Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle     ║
-║  L 7223– 7306  initGroq (v41.8 catalog first, boot memory restore), inits    ║
+║  · APP_VERSION, FIELDS array, constants                                      ║
+║  · Ollama state, open requests (v41.14), cwText, paste, mobile               ║
+║  · Field overlay open/close/copy/clear                                       ║
+║  · *** Focus mode: collapseAllStages (v40.6), exitFocusMode ***              ║
+║  · Ollama drawer toggle, mode toggle, poll, capability banner                ║
+║  · buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires             ║
+║  · Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave               ║
+║  · exportAll, importState, clearSession                                      ║
+║  · Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*                ║
+║  · Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay                ║
+║  · Battle prefixes, labels, counters, cpBattle                               ║
+║  · Slot manager: load/save/switch/render, newSession                         ║
+║  · clearSynthesisRounds, clearSparringStage, clearBattleStage                ║
+║  · Insight Vault load/save/render/edit                                       ║
+║  · Canon load/save/render/publish                                            ║
+║  · downloadApp (9-site version sync gate)                                    ║
+║  · *** Print Path Provenance (v36.0): printSummary ***                       ║
+║  · Plain-text summary export; INIT (session restore at boot)                 ║
+║  · *** v41.8 registry from Groq's catalog + slot resolution ***              ║
+║  · getMaxTokens, crew memory v41.12: notes, block, load rule                 ║
+║  · Groq core: slot families, key/slot mgmt, syncGroqLabels, arm              ║
+║  · Groq fire chain: fireGroq, fireGroqCustom, fireGroqBattle                 ║
+║  · initGroq (v41.8 catalog first, boot memory restore), inits                ║
 ║                                                                              ║
 ║  ── DOCTRINE LOCK ───────────────────────────────────────────────────────    ║
 ║  · Always run pre-deploy parser check (new Function(scriptBody)) before push ║
@@ -94,12 +88,9 @@
 ║    FILE MAP header line was never counted — it is a site, bump it too)       ║
 ║  · Mobile UI changes require @media(max-width:800px) review                  ║
 ║  · CSS-only ships are green-light; DOM moves require explicit scope          ║
-║  · See CW_QA_RUNBOOK.md, canonical doctrine, in the lpi-ops repo,            ║
-║    for the full arc: 83 locked doctrines, 33 regression entries, the brace   ║
-║    ladder, the 9 version sites, and the gauntlet ship gate.                  ║
-║    The v41.1 baseline was maintained outside this repo through May 14 2026;  ║
+║  · The v41.1 baseline was maintained outside this repo through May 14 2026;  ║
 ║    it was recovered and INTEGRATED in full at v41.2. Nothing was left behind ║
-║    and nothing was reconstructed. Navigate it by symbol, not line number.    ║
+║    and nothing was reconstructed.                                            ║
 ║                                                                              ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 -->
@@ -757,7 +748,7 @@ body.ollama-mode .battle-prompt-static.battle-crew-armed-only { display:flex !im
   align-items: center;
   gap: 6px;
   padding: 12px 14px;
-  flex: 1;
+  flex: 0 0 auto; /* v41.29 — its own height: with flex 1 the slot with the shorter line pushed its buttons down to the taller slot's foot */
   width: 100%;
 }
 #grid.focus-mode #card-SPARRING.focused.groq-armed .extra-crew-body.open .crew-row .crew-row-top textarea {
@@ -1628,6 +1619,16 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 /* v41.18 — the line beside an answer box: what became of the last round when
    it brought no reply. Hidden while empty. */
 .reply-note { display:none; margin-top:4px; min-width:0; max-width:100%; box-sizing:border-box; padding:6px 9px; border:1px solid #d4a84355; border-left-width:3px; border-radius:3px; background:#d4a8430d; color:var(--text); font-size:calc(11px * var(--text-scale, 1)); line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; max-height:30vh; overflow-y:auto; }
+/* v41.29 — a long line shows that it scrolls. Two covers move with the text and
+   two gold edges stay: an edge shows on the side where more text waits. The
+   ground is the old see-through gold over the card, as one solid color, so a
+   cover can hide an edge. */
+.reply-note { background:
+  linear-gradient(#14161c 40%, transparent) top/100% 26px no-repeat local,
+  linear-gradient(to top, #14161c 40%, transparent) bottom/100% 26px no-repeat local,
+  linear-gradient(#d4a84399, transparent) top/100% 10px no-repeat scroll,
+  linear-gradient(to top, #d4a84399, transparent) bottom/100% 10px no-repeat scroll,
+  #14161c; }
 .reply-note.show { display:block; }
 /* v41.22 — a slot's own line speaks of its model, so it shows only with the crew armed. */
 #card-SPARRING:not(.groq-armed) .slot-note { display:none; }
@@ -1869,7 +1870,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.28</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.29</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1878,7 +1879,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.28</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.29</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -2512,7 +2513,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.28</span>
+    <span class="ovb-label">Combat Writing v41.29</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2544,7 +2545,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.28';
+const APP_VERSION='v41.29';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -4049,7 +4050,10 @@ function clearSession(){
   nothingPending();
   checkComplete();
   g('save-dot').className='save-dot';g('save-lbl').textContent='CLEARED';
-  setTimeout(()=>restSaveLabel('READY'),2000);
+  // v41.29 — one label timer: the older label's timer ends, and a label that
+  // comes next ends this one (showSaveState).
+  if(saveStateTimer)clearTimeout(saveStateTimer);
+  saveStateTimer=setTimeout(()=>restSaveLabel('READY'),2000);
   if(changed)alert('Another tab changed slot '+(was+1)+'. Its version is kept.');
 }
 
@@ -4753,7 +4757,9 @@ function newSession() {
   closeSlotsOverlay();
   g('save-dot').className = 'save-dot';
   g('save-lbl').textContent = 'NEW SESSION';
-  setTimeout(() => restSaveLabel('READY'), 2500);
+  // v41.29 — one label timer, as in clearSession
+  if (saveStateTimer) clearTimeout(saveStateTimer);
+  saveStateTimer = setTimeout(() => restSaveLabel('READY'), 2500);
 }
 
 function clearSynthesisRounds(){
@@ -4990,12 +4996,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download=got[1]===APP_VERSION?'CombatWriting_v41.28.html':`CombatWriting_${got[1]}.html`;
+    a.download=got[1]===APP_VERSION?'CombatWriting_v41.29.html':`CombatWriting_${got[1]}.html`;
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.28.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.29.html to your device.');
   }
 }
 
@@ -5319,7 +5325,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.28']
+    ['App','Combat Writing v41.29']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5636,7 +5642,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.28\n`;
+  out+=`App:               Combat Writing v41.29\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
@@ -6782,6 +6788,9 @@ var GROQ_SLOT_MAP = {
   b: { outputField:'r-x2', labelField:'label-x2', dropdownId:'groq-model-b', rowId:'groq-slot-row-b',
        family:GROQ_FAMILY_B, defaultLabel:'Groq-B',
        enabledKey:'cw_groq_slot_b_enabled', modelKey:'cw_groq_slot_b_model' },
+  // Slot C stays, switched off unless a person switches it on. Its boxes are
+  // among the saved fields (FIELDS), so a project saved long ago may hold text
+  // there, and the print and the .txt show it.
   c: { outputField:'r-x3', labelField:'label-x3', dropdownId:'groq-model-c', rowId:'groq-slot-row-c',
        family:GROQ_FAMILY_B, defaultLabel:'Groq-C',
        enabledKey:'cw_groq_slot_c_enabled', modelKey:'cw_groq_slot_c_model' }
