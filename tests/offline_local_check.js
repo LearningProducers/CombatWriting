@@ -29,6 +29,8 @@
 //      COPY button, and the two lines shown when Ollama cannot be reached.
 //      As written, the page and the README name the site's own address,
 //      the one in CNAME. Neither command was run against a real Ollama.
+//      The site's command is one long word: the stylesheet lets it break
+//      inside its box and keeps the setup's two columns even.
 //   6. Where the model runs. The setup and the waiting line say this
 //      computer, or a Mac, and neither says CPU: Ollama also uses the
 //      graphics chip.
@@ -237,6 +239,11 @@ async function used(models){var t=await open(models);t.app.fireSparring();await 
   expect('5. as written, the note and the setup name the site\'s own address',
     [/<strong id="ollama-cors-cmd">([^<]*)</.exec(html),/<span class="setup-cmd" id="ollama-serve-cmd">([^<]*)</.exec(html)].map(function(m){return m?m[1]:null;}),[OURS,OURS]);
   expect('5. the README names that command, and the one of a copy on a disk',[readme.indexOf('`'+OURS+'`')>=0,readme.indexOf('`OLLAMA_ORIGINS=* ollama serve`')>=0],[true,true]);
+
+  var sheet=(html.match(/<style[^>]*>[\s\S]*?<\/style>/)||[''])[0].replace(/\/\*[\s\S]*?\*\//g,'');
+  function rule(selector){var m=new RegExp('(?:^|\\n|\\})\\s*'+selector.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*\\{([^}]*)\\}').exec(sheet);return m?m[1].replace(/\s+/g,''):null;}
+  expect('5. the long command may break inside its box',/overflow-wrap:anywhere/.test(rule('.setup-cmd')||''),true);
+  expect('5. and it cannot push the setup\'s two columns apart',/grid-template-columns:minmax\(0,1fr\)minmax\(0,1fr\)/.test(rule('.setup-steps')||''),true);
 
   // 6. Where the model runs.
   await group('6. where the model runs',async function(){

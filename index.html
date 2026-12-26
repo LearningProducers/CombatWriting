@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.27 · A first visit: the first step, and no call to Ollama (2026-12-25)  ║
+║  v41.28 · The page says what is true: limit, offline command (2026-12-25)    ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -1179,11 +1179,12 @@ body.ollama-mode .battle-prompt-static.battle-crew-armed-only { display:flex !im
 } /* v40.9 — 10px→12px */
 .setup-steps {
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr); /* v41.28 — a long command cannot widen a column */
   gap:10px;
   margin-bottom:14px;
 }
-@media(max-width:600px){ .setup-steps{grid-template-columns:1fr;} }
+@media(max-width:600px){ .setup-steps{grid-template-columns:minmax(0,1fr);} }
+.setup-step-wide { grid-column:1 / -1; } /* v41.28 — the step with the long command takes the full row */
 .setup-step {
   background:#0a1410;
   border:1px solid #22c55e1a;
@@ -1218,8 +1219,10 @@ body.ollama-mode .battle-prompt-static.battle-crew-armed-only { display:flex !im
   color:#22c55e;
   letter-spacing:0.5px;
   flex:1;
+  min-width:0;
+  overflow-wrap:anywhere;
   font-family:'Courier New',monospace;
-} /* v40.9 — 11px→13px to match groq-key-input */
+} /* v40.9 — 11px→13px to match groq-key-input. v41.28 — the site's command is one long word: it breaks inside its box */
 .setup-cmd-copy {
   font-family:'Courier New',monospace;
   font-size:calc(11px * var(--text-scale, 1));
@@ -1792,7 +1795,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
         <div class="setup-step-num">STEP 1 — BEFORE STARTING</div>
         <div class="setup-step-text">Quit the Ollama app from the <strong>menu bar</strong> (top-right of screen). Click the Ollama icon → <strong>Quit</strong>. Then open Terminal.</div>
       </div>
-      <div class="setup-step">
+      <div class="setup-step setup-step-wide">
         <div class="setup-step-num">STEP 2 — RUN THIS COMMAND</div>
         <div class="setup-step-text">Paste into Terminal and press Enter. <strong>Leave the Terminal window open</strong> for the entire session.</div>
         <div class="setup-cmd-block">
@@ -1866,7 +1869,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.27</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.28</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1875,7 +1878,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.27</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.28</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -2509,7 +2512,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.27</span>
+    <span class="ovb-label">Combat Writing v41.28</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2541,7 +2544,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.27';
+const APP_VERSION='v41.28';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -4987,12 +4990,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download=got[1]===APP_VERSION?'CombatWriting_v41.27.html':`CombatWriting_${got[1]}.html`;
+    a.download=got[1]===APP_VERSION?'CombatWriting_v41.28.html':`CombatWriting_${got[1]}.html`;
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.27.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.28.html to your device.');
   }
 }
 
@@ -5316,7 +5319,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.27']
+    ['App','Combat Writing v41.28']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5633,7 +5636,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.27\n`;
+  out+=`App:               Combat Writing v41.28\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
