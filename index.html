@@ -4040,7 +4040,10 @@ function clearSession(){
   nothingPending();
   checkComplete();
   g('save-dot').className='save-dot';g('save-lbl').textContent='CLEARED';
-  setTimeout(()=>restSaveLabel('READY'),2000);
+  // v41.29 — one label timer: the older label's timer ends, and a label that
+  // comes next ends this one (showSaveState).
+  if(saveStateTimer)clearTimeout(saveStateTimer);
+  saveStateTimer=setTimeout(()=>restSaveLabel('READY'),2000);
   if(changed)alert('Another tab changed slot '+(was+1)+'. Its version is kept.');
 }
 
@@ -4744,7 +4747,9 @@ function newSession() {
   closeSlotsOverlay();
   g('save-dot').className = 'save-dot';
   g('save-lbl').textContent = 'NEW SESSION';
-  setTimeout(() => restSaveLabel('READY'), 2500);
+  // v41.29 — one label timer, as in clearSession
+  if (saveStateTimer) clearTimeout(saveStateTimer);
+  saveStateTimer = setTimeout(() => restSaveLabel('READY'), 2500);
 }
 
 function clearSynthesisRounds(){
