@@ -59,6 +59,8 @@ function model(id,owner,made){return {id:id,object:'model',created:made,owned_by
 var A=model('openai/gpt-oss-120b','OpenAI',3), A2=model('openai/gpt-oss-20b','OpenAI',2), B=model('qwen/fixture-9b','Qwen',1), MODELS=[A,A2,B];
 var GOOD='Invented good reply, long enough to be edited in one small place.';
 async function enter(store,session){
+  // The mark of a browser that has found Ollama before: the page looks for it at load.
+  store.cw_ollama_seen='1';
   var tab=lift.whole(html,store,NAMES,session);
   tab.requests.forEach(function(r){if(/\/models$/.test(r.url))r.answer(200,{data:MODELS});else r.answer(200,{models:[{name:'fixture-offline:8b'}]});});
   await tab.settle(); tab.requests.length=0;

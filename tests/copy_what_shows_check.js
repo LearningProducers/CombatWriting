@@ -46,7 +46,8 @@ var BOXES=['sm','context','r-claude','r-grok','r-perp','r-x1','r-x2','r-x3','hum
   'ollama-ext-snratio','ollama-resp-snratio','ollama-ext-redflag','ollama-resp-redflag','battle-groq-x1','battle-groq-x2','battle-groq-x3'];
 var MARK='(not shown in this mode)';
 async function open(mode,boxes){
-  var tab=lift.whole(html,{},NAMES);
+  // The mark of a browser that has found Ollama before: the page looks for it at load.
+  var tab=lift.whole(html,{cw_ollama_seen:'1'},NAMES);
   tab.requests.forEach(function(r){r.answer(200,{models:[{name:'dolphin3:latest'}]});}); await tab.settle();
   if(mode==='armed')tab.app.armGroq(); if(mode==='offline')tab.app.toggleOllamaMode();
   (boxes||BOXES).forEach(function(id){tab.el(id).value='text of '+id+'.';});

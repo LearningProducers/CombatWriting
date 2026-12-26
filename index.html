@@ -109,6 +109,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
 <meta name="description" content="Combat Writing — single-file title-fight infrastructure for high-stakes authorship. Reading is Peace. Writing is War.">
 <title>Combat Writing — Session Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23060911'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Courier New,monospace' font-size='17' font-weight='700' fill='%2300c9a7'%3ECW%3C/text%3E%3C/svg%3E">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -1768,7 +1769,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
       </div>
       <div class="setup-step">
         <div class="setup-step-num">STEP 3 — DURING THE SESSION</div>
-        <div class="setup-step-text">The button turns <strong>green within 5 seconds</strong>. Click it to activate Offline AI mode. <strong>Fan noise is normal</strong> — the model runs entirely on your CPU. Response time is <strong>typically 2–5 minutes</strong>; heavy Source Material can take <strong>5–8 minutes</strong>. Do not close Terminal.</div>
+        <div class="setup-step-text">The button turns <strong>green within 5 seconds</strong>. Click it to activate Offline AI mode. If your browser asks whether this site may reach your local network, allow it. That is how the page finds Ollama. <strong>Fan noise is normal</strong> — the model runs entirely on your CPU. Response time is <strong>typically 2–5 minutes</strong>; heavy Source Material can take <strong>5–8 minutes</strong>. Do not close Terminal.</div>
       </div>
       <div class="setup-step">
         <div class="setup-step-num">STEP 4 — ENDING THE SESSION</div>
@@ -3120,6 +3121,7 @@ function toggleSetupDrawer(forceState){
   const isOpen=drawer.classList.contains('open');
   const shouldOpen=(forceState!==undefined)?forceState:!isOpen;
   drawer.classList.toggle('open',shouldOpen);
+  if(shouldOpen)startOllamaPoll();
 }
 
 function copyCmd(btn){
@@ -3154,6 +3156,26 @@ function hasOllamaModel(){return ollamaModel!==OLLAMA_NONE&&ollamaModel!==OLLAMA
 // What the offline model is called on the page and in its own prompt.
 function ollamaName(){return ollamaModel&&hasOllamaModel()&&!isDolphin3(ollamaModel)?ollamaModel:'Dolphin3';}
 
+// v41.27 — The page looks for Ollama only once a person asks for offline AI.
+// A call to this computer from a web page can make the browser ask the person
+// for leave, so a first visit sends none. The look starts when the offline
+// setup is opened, and at load in a browser that has found Ollama before
+// (the mark OLLAMA_SEEN, kept by pollOllama on its first good answer). It
+// starts once: every four seconds while the page shows, none while hidden.
+const OLLAMA_SEEN='cw_ollama_seen';
+let ollamaPollStarted=false;
+function ollamaSeenBefore(){try{return localStorage.getItem(OLLAMA_SEEN)==='1';}catch(_){return false;}}
+function startOllamaPoll(){
+  if(isMobile||ollamaPollStarted)return;
+  ollamaPollStarted=true;
+  pollOllama();
+  pollTimer=setInterval(pollOllama,4000);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){clearInterval(pollTimer);pollTimer=null;}
+    else if(!pollTimer){pollOllama();pollTimer=setInterval(pollOllama,4000);}
+  });
+}
+
 async function pollOllama(){
   if(isMobile)return;
   const controller=new AbortController();
@@ -3163,6 +3185,7 @@ async function pollOllama(){
     clearTimeout(timeout);
     if(r.ok){
       const data=await r.json();
+      try{localStorage.setItem(OLLAMA_SEEN,'1');}catch(_){}
       const model=pickOllamaModel(data.models);
       if(!ollamaAvailable||model!==ollamaModel){
         ollamaAvailable=true;
@@ -5623,15 +5646,8 @@ function downloadTxtSummary(){
   isMobile=detectMobile();
   updateOllamaBtn();
 
-  // Start polling Ollama every 4 seconds
-  if(!isMobile){
-    pollOllama();
-    pollTimer=setInterval(pollOllama,4000);
-    document.addEventListener('visibilitychange',()=>{
-      if(document.hidden){clearInterval(pollTimer);pollTimer=null;}
-      else if(!isMobile){pollOllama();pollTimer=setInterval(pollOllama,4000);}
-    });
-  }
+  // v41.27 — look for Ollama at load only where this browser has found it before
+  if(ollamaSeenBefore())startOllamaPoll();
 
   // Restore session — try slots first, then legacy v6/v5
   try{

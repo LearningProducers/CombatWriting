@@ -137,7 +137,8 @@ function drawer(tab,slot){return tab.el('groq-drawer-model-'+slot).textContent;}
 
   // 4. Offline.
   async function offline(){
-    var tab=lift.whole(html,{cw_groq_key:KEY},NAMES);
+    // The mark of a browser that has found Ollama before: the page looks for it at load.
+    var tab=lift.whole(html,{cw_groq_key:KEY,cw_ollama_seen:'1'},NAMES);
     tab.requests.forEach(function(r){r.answer(200,/api\.groq/.test(r.url)?{data:[A,B]}:{models:[{name:'dolphin3:latest'}]});}); await tab.settle(); tab.requests.length=0;
     ['sm','context','final-draft','human-notes','fq','sfq','nav','sn'].forEach(function(id){tab.el(id).value='Invented text.';});
     return tab;

@@ -30,6 +30,10 @@
 //      catalog, then the round; the fake crew answers both) and no host
 //      other than that one and the local Ollama address, which is refused as
 //      on a machine without Ollama.
+//   5. The page looks for Ollama only when asked. On a first visit no request
+//      goes to the local Ollama address, at load or through the whole round.
+//      The first one goes when the offline setup is opened with "?". The head
+//      names the page's own icon, so a browser asks for no /favicon.ico.
 //
 // What it does not pin:
 //   - How the page looks. The stylesheet is not applied: "shown" and "folded"
@@ -403,6 +407,7 @@ function withClass(cls){return STAGES.filter(function(s){return has('card-'+s,cl
 function doneStages(){return STAGES.filter(function(s){var p=pill(s);return !!p&&p.classList.contains('done-'+s);});}
 function groqCalls(){return requests.filter(function(r){return r.url.indexOf(GROQ)===0;});}
 function sent(suffix){return groqCalls().filter(function(r){return r.url.slice(-suffix.length)===suffix;});}
+function ollamaCalls(){return requests.filter(function(r){return r.url.indexOf('http://localhost:11434/')===0;});}
 
 async function visit(){
   // 1. The page boots.
@@ -414,6 +419,8 @@ async function visit(){
   });
   await settle();
   expect('1. alerts at boot',alerts,[]);
+  expect('5. requests to the local Ollama address at load, on a first visit',ollamaCalls().length,0);
+  expect('5. the head names the page\'s own icon',/<head>[\s\S]*<link rel="icon" href="data:image\/svg\+xml,[\s\S]*<\/head>/.test(html),true);
 
   // 2. The four stages render.
   STAGES.forEach(function(s){
@@ -486,6 +493,14 @@ async function visit(){
   });
   expect('3. the autosave stored the reply beside the source material',kept.length>0,true);
   expect('3. alerts during the round',alerts,[]);
+
+  // 5. The page looks for Ollama only when asked.
+  advance(12000);
+  expect('5. requests to the local Ollama address before the offline setup is opened',ollamaCalls().length,0);
+  step('5. press "?" beside OFFLINE AI',function(){click('ollama-help-btn');});
+  expect('5. the offline setup is open',has('ollama-setup-drawer','open'),true);
+  expect('5. the page looks for Ollama once the setup is opened',ollamaCalls().length>0,true);
+  await settle();
 
   // 4. Nothing left the fixture.
   expect('4. what the page asked the Groq API, in order',

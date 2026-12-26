@@ -14,6 +14,12 @@
 //   3. Reading aloud, offline: a voice marked as local comes first. With none,
 //      the page asks before another voice reads, and no answer means no sound.
 //      Online nothing changes.
+//   4. The look for Ollama. On a first visit the page sends nothing to the
+//      local Ollama address. It starts to look when the offline setup is
+//      opened, once, and keeps looking every four seconds. The first good
+//      answer leaves a mark in this browser, and with that mark the page
+//      looks at load. A look that fails leaves no mark. The setup tells the
+//      person what to answer when the browser asks about the local network.
 //
 // What it does not pin: a real Ollama, a real browser's voices, and whether a
 // voice marked as local really is.
@@ -42,13 +48,17 @@ async function group(label,fn){
 }
 process.on('unhandledRejection',function(e){fail('a promise the page left unhandled',String(e&&e.message||e));});
 
-var NAMES=['fireSparring','fireSparringHP','fireBattle','toggleOllamaMode','tts','ttsOverlay','openFieldOverlay'];
+var NAMES=['fireSparring','fireSparringHP','fireBattle','toggleOllamaMode','tts','ttsOverlay','openFieldOverlay','toggleSetupDrawer'];
+// This browser has found Ollama before, so the page looks for it at load.
+var SEEN='cw_ollama_seen';
+function seen(){var store={};store[SEEN]='1';return store;}
+function looks(tab){return tab.requests.filter(function(r){return /^http:\/\/localhost:11434\/api\/tags$/.test(r.url);});}
 function local(name,more){return Object.assign({name:name,model:name,size:4000000000,digest:'x'},more);}
 var DOLPHIN=local('dolphin3:latest'), LLAMA=local('llama3.2:3b'), GEMMA=local('gemma3:4b');
 var REMOTE=local('invented-big:480b',{remote_host:'https://ollama.example.com:443',remote_model:'invented-big:480b',size:380});
 var EMBED=local('invented-embed:latest',{capabilities:['embedding']});
 async function open(models){
-  var tab=lift.whole(html,{},NAMES);
+  var tab=lift.whole(html,seen(),NAMES);
   tab.requests.forEach(function(r){r.answer(200,{models:models});}); await tab.settle();
   tab.requests.length=0;
   tab.app.toggleOllamaMode();
@@ -148,6 +158,39 @@ async function used(models){var t=await open(models);t.app.fireSparring();await 
     tab.app.toggleOllamaMode(); tab.spoken.length=0; tab.voices=[FAR,NEAR];
     expect('3. '+how+': a voice used online is not carried into offline',speak(tab,how),['Invented Near']);
   });
+
+  // 4. The look for Ollama.
+  await group('4. a first visit',async function(){
+    var tab=lift.whole(html,{},NAMES);
+    tab.advance(12000); await tab.settle();
+    expect('4. a first visit: nothing goes to the local Ollama address, at load or after',looks(tab).length,0);
+    tab.app.toggleSetupDrawer();
+    expect('4. opening the offline setup starts the look',looks(tab).length,1);
+    expect('4. no mark before Ollama answers',tab.store[SEEN],undefined);
+    looks(tab)[0].answer(200,{models:[DOLPHIN]}); await tab.settle();
+    expect('4. the first good answer leaves the mark',tab.store[SEEN],'1');
+    tab.advance(4000);
+    expect('4. the page keeps looking, every four seconds',looks(tab).length,2);
+    tab.app.toggleSetupDrawer(); tab.app.toggleSetupDrawer(); tab.advance(4000);
+    expect('4. closing and opening the setup again starts no second look',looks(tab).length,3);
+  });
+  await group('4. a look that fails',async function(){
+    var tab=lift.whole(html,{},NAMES);
+    tab.app.toggleSetupDrawer(); looks(tab)[0].fail(new TypeError('invented: refused')); await tab.settle();
+    expect('4. a look that fails leaves no mark',tab.store[SEEN],undefined);
+    tab=lift.whole(html,{},NAMES);
+    tab.app.toggleSetupDrawer(); looks(tab)[0].answer(500,{}); await tab.settle();
+    expect('4. nor does an answer that is not a good one',tab.store[SEEN],undefined);
+  });
+  await group('4. a browser that has found Ollama before',async function(){
+    var tab=lift.whole(html,seen(),NAMES);
+    expect('4. with the mark, the page looks at load',looks(tab).length,1);
+    tab.app.toggleSetupDrawer(); tab.advance(4000);
+    expect('4. and opening the setup starts no second look',looks(tab).length,2);
+  });
+  var setup=html.slice(html.indexOf('<div id="ollama-setup-drawer"'),html.indexOf('<!-- GROQ CONFIG DRAWER -->')).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');
+  expect('4. the offline setup says what to answer when the browser asks about the local network',
+    setup.indexOf('If your browser asks whether this site may reach your local network, allow it. That is how the page finds Ollama.')>=0,true);
 
   finished=true;
   console.log('offline_local_check: '+(failures.length?'FAIL ('+failures.length+')':'PASS')+' ('+htmlPath+')');
