@@ -5,7 +5,7 @@
 Combat Writing is a single HTML file that battle-tests your communications.
 You bring the draft and the context; a crew of AI models attacks it from
 several angles; the weak parts get exposed and the strong parts survive.
-This README describes v41.27.
+This README describes v41.28.
 
 ## What it does
 
@@ -42,9 +42,12 @@ your browser's storage and is never exported with a session.
 
 **Offline AI.** Run the crew's judging locally with Ollama and the Dolphin3
 model (8B). Desktop only. The setup drawer walks you through it: install
-Ollama, `ollama pull dolphin3` once, then start it with
-`OLLAMA_ORIGINS=* ollama serve` and leave that terminal open for the
-session. The page looks for Ollama once you open that drawer with `?`, and
+Ollama, `ollama pull dolphin3` once, then start it with the command the
+drawer shows and leave that terminal open for the session. On the site that
+is `OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve`,
+which lets this site reach your Ollama and no other; a copy opened from your
+disk shows `OLLAMA_ORIGINS=* ollama serve`, because a browser names no origin
+for a file. The page looks for Ollama once you open that drawer with `?`, and
 at every load once it has found Ollama in that browser; if the browser asks
 whether the site may reach your local network, allow it.
 Nothing leaves your machine; responses take minutes, not seconds.
@@ -56,14 +59,14 @@ seconds what the local model is reliable for and what it is not.
 Open [combatwriting.learningproducers.com](https://combatwriting.learningproducers.com).
 
 Or press DOWNLOAD in the header, save the file it offers
-(`CombatWriting_v41.27.html`), and open it from your disk: the app runs from a
+(`CombatWriting_v41.28.html`), and open it from your disk: the app runs from a
 file, works offline once you have a copy, and keeps your session in the
 browser's own storage. No build, no server, no dependencies. The page has a
 phone layout; offline AI needs a desktop with Ollama.
 
 For Claude Code there is the [Combat Writing plugin for Claude Code](https://github.com/LearningProducers/CombatWriting-Plugin); its README describes Combat Writing as "a 19-step method in four stages, Strategy, Sparring, Battle, Champion, in which a draft is attacked by several AI models, rated against written rules, and the record shows what was caught."
 
-## What changed at v41.8, v41.9, v41.10, v41.11, v41.12, v41.13, v41.14, v41.15, v41.16, v41.17, v41.18, v41.19, v41.20, v41.21, v41.22, v41.23, v41.24, v41.25, v41.26 and v41.27
+## What changed at v41.8, v41.9, v41.10, v41.11, v41.12, v41.13, v41.14, v41.15, v41.16, v41.17, v41.18, v41.19, v41.20, v41.21, v41.22, v41.23, v41.24, v41.25, v41.26, v41.27 and v41.28
 
 The previous README was born with the v41.7 public source and had its crew
 sentence updated at v41.8; everything else on this page is new.
@@ -188,6 +191,14 @@ sentence updated at v41.8; everything else on this page is new.
   update before the button turns green. On a phone the key field no longer
   zooms the page, buttons are at least 24px, and the tab bar shows that it
   scrolls. The SESSION tab reads ALL STAGES.
+- **v41.28.** The page says what is true. A draft and brief too long for one
+  round, or a Final Draft, show a line with both numbers before the round is
+  spent; before, the notice came with the reply. The command that starts
+  Ollama lets in the site's own address and no other site, where it used to
+  allow every site; a copy opened from a disk keeps `*`. Neither command was
+  run against a real Ollama for this change. The memory note in the AI crew
+  setup names every case of how a note is cut, and the offline texts no
+  longer say the model runs on the CPU.
 
 The repository also carries `gmail.html`, a separate one-page tool that
 opens a prefilled Gmail compose from a link. It is not part of Combat

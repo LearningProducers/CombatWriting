@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.27 · A first visit: the first step, and no call to Ollama (2026-12-25)  ║
+║  v41.28 · The page says what is true: limit, offline command (2026-12-25)    ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -357,6 +357,11 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
 #first-step-btn { flex:0 0 auto; padding:7px 12px; background:#7c6af733; border:1px solid var(--purple); color:#fff; white-space:nowrap; }
 #first-step-btn:hover { background:#7c6af755; }
 body.ollama-mode #first-step { display:none !important; }
+/* v41.28 — a text too long for one round: one line under the Context Brief and
+   one under the Final Draft, shown by showDraftLimits only while the text is
+   over the limit. The cut is the crew's, so offline mode hides both. */
+.draft-limit { margin-top:6px; font-size:calc(12px * var(--text-scale, 1)); line-height:1.55; letter-spacing:0.3px; color:var(--gold); }
+body.ollama-mode .draft-limit { display:none !important; }
 .field { margin-bottom:14px; }
 .field:last-child { margin-bottom:0; }
 .field-header { display:flex; justify-content:flex-start; align-items:baseline; gap:8px; margin-bottom:4px; }
@@ -1174,11 +1179,12 @@ body.ollama-mode .battle-prompt-static.battle-crew-armed-only { display:flex !im
 } /* v40.9 — 10px→12px */
 .setup-steps {
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr); /* v41.28 — a long command cannot widen a column */
   gap:10px;
   margin-bottom:14px;
 }
-@media(max-width:600px){ .setup-steps{grid-template-columns:1fr;} }
+@media(max-width:600px){ .setup-steps{grid-template-columns:minmax(0,1fr);} }
+.setup-step-wide { grid-column:1 / -1; } /* v41.28 — the step with the long command takes the full row */
 .setup-step {
   background:#0a1410;
   border:1px solid #22c55e1a;
@@ -1213,8 +1219,10 @@ body.ollama-mode .battle-prompt-static.battle-crew-armed-only { display:flex !im
   color:#22c55e;
   letter-spacing:0.5px;
   flex:1;
+  min-width:0;
+  overflow-wrap:anywhere;
   font-family:'Courier New',monospace;
-} /* v40.9 — 11px→13px to match groq-key-input */
+} /* v40.9 — 11px→13px to match groq-key-input. v41.28 — the site's command is one long word: it breaks inside its box */
 .setup-cmd-copy {
   font-family:'Courier New',monospace;
   font-size:calc(11px * var(--text-scale, 1));
@@ -1764,7 +1772,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 
 <div id="restore-banner">⚡ SESSION RESTORED FROM LAST SAVE</div>
 <div id="ollama-mode-banner">⬤ OFFLINE AI ACTIVE — SINGLE MODEL</div>
-<div id="ollama-cors-note">⚠ <span id="ollama-cors-name">Dolphin3</span> not responding? Restart Ollama with: <strong>OLLAMA_ORIGINS=* ollama serve</strong></div>
+<div id="ollama-cors-note">⚠ <span id="ollama-cors-name">Dolphin3</span> not responding? Restart Ollama with: <strong id="ollama-cors-cmd">OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve</strong></div>
 <div id="ollama-capability-disclosure">⚠ <strong>Dolphin3 (8B local model)</strong> is reliable for structural critique, S/N analysis, red flag checks, and gauntlet decisions. For factual claims, named entities, and substantive content production, verify against the Groq crew or external sources.</div>
 
 <!-- OLLAMA SETUP DRAWER -->
@@ -1787,17 +1795,17 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
         <div class="setup-step-num">STEP 1 — BEFORE STARTING</div>
         <div class="setup-step-text">Quit the Ollama app from the <strong>menu bar</strong> (top-right of screen). Click the Ollama icon → <strong>Quit</strong>. Then open Terminal.</div>
       </div>
-      <div class="setup-step">
+      <div class="setup-step setup-step-wide">
         <div class="setup-step-num">STEP 2 — RUN THIS COMMAND</div>
         <div class="setup-step-text">Paste into Terminal and press Enter. <strong>Leave the Terminal window open</strong> for the entire session.</div>
         <div class="setup-cmd-block">
-          <span class="setup-cmd">OLLAMA_ORIGINS=* ollama serve</span>
+          <span class="setup-cmd" id="ollama-serve-cmd">OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve</span>
           <button class="setup-cmd-copy" onclick="copyCmd(this)">COPY</button>
         </div>
       </div>
       <div class="setup-step">
         <div class="setup-step-num">STEP 3 — DURING THE SESSION</div>
-        <div class="setup-step-text">The button turns <strong>green within 5 seconds</strong>. Click it to activate Offline AI mode. If your browser asks whether this site may reach your local network, allow it. That is how the page finds Ollama. <strong>Fan noise is normal</strong> — the model runs entirely on your CPU. Response time is <strong>typically 2–5 minutes</strong>; heavy Source Material can take <strong>5–8 minutes</strong>. Do not close Terminal.</div>
+        <div class="setup-step-text">The button turns <strong>green within 5 seconds</strong>. Click it to activate Offline AI mode. If your browser asks whether this site may reach your local network, allow it. That is how the page finds Ollama. <strong>Fan noise is normal</strong> — the model runs on this computer. Response time is <strong>typically 2–5 minutes</strong>; heavy Source Material can take <strong>5–8 minutes</strong>. Do not close Terminal.</div>
       </div>
       <div class="setup-step">
         <div class="setup-step-num">STEP 4 — ENDING THE SESSION</div>
@@ -1854,14 +1862,14 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
           <div class="groq-slot-info"><strong>SESSION MEMORY</strong> &nbsp;·&nbsp; <span class="slot-model">Up to 4 notes per slot · sent on follow-up rounds only</span></div>
           <label class="groq-toggle"><input type="checkbox" id="groq-memory-toggle" checked onchange="saveGroqMemoryToggle(this.checked)"><span class="groq-toggle-track"></span></label>
         </div>
-        <div class="groq-mem-note"><strong>Per-slot memory.</strong> Slot A and Slot B keep separate notes. Sparring and Battle share them within the same slot letter. Each completed round stores one short note: its stage, the rating the reply states if the round asks for one, the opening of the reply (120 words at most, cut at a sentence end) and the version number of the draft it read. A note read by another model is named as that model's. A slot keeps its last 4 notes. The first text a slot reads is version 1, a different text is the next number, and a text it has read before keeps its number. Notes are sent only on a follow-up round: SFQ, N, SN or a Human Processing prompt. A fresh read sends none: the Sparring rating round, the context acknowledgment, the S/N Ratio check, the Red Flag check and FQ. After a round, MEMORY SENT beside the slot's answer holds the exact text that went out, or says that no memory was sent. Memory starts fresh at v41.12: exchanges stored by an earlier version are discarded when a session loads, and the rest of the session loads whole. The MEM badge counts stored notes, not sent ones. A long round can send fewer notes than are stored: the model is told, and MEMORY SENT shows it. Switching SESSION MEMORY off stops sending and recording and does not erase what is stored. Clearing the session or deleting the active slot erases the notes, and CLEAR ALL on a stage does not. Notes travel with EXPORT ALL and come back on import. Notes from an imported file go out as quoted text, marked as imported, never as the model's own earlier reads.<ul style="margin:6px 0 0 0;padding-left:18px;"><li><strong>Slot A:</strong> the workhorse family (OpenAI's open-weight line). Fire it first on anything substantial.</li><li><strong>Slot B:</strong> a different model family (Alibaba's Qwen line, whichever is newest on Groq): a genuinely second perspective, not a smaller copy of Slot A. Fire after A, or alone on short docs.</li><li><strong>The roster is read live.</strong> Both slots pick their model from Groq's own catalog when you save a key and again whenever a model disappears, and the slot label always names what is running. If no second family is left, Slot B says NO SECOND VOICE instead of copying Slot A.</li><li><strong><code style="background:#1a1a1a;padding:1px 4px;border-radius:2px;color:#e06060;">413</code>:</strong> per-request cap OR TPM rolling window hit. Trim FD/SM/C if it's a size cap; wait 60s if it's the window. Error body tells you which.</li></ul></div>
+        <div class="groq-mem-note"><strong>Per-slot memory.</strong> Slot A and Slot B keep separate notes. Sparring and Battle share them within the same slot letter. Each completed round stores one short note: its stage, the rating the reply states if the round asks for one, the opening of the reply (all of it up to 120 words; a longer one is cut at the last sentence end within 120, or at 120 with "…") and the version number of the draft it read. A note read by another model is named as that model's. A slot keeps its last 4 notes. The first text a slot reads is version 1, a different text is the next number, and a text it has read before keeps its number. Notes are sent only on a follow-up round: SFQ, N, SN or a Human Processing prompt. A fresh read sends none: the Sparring rating round, the context acknowledgment, the S/N Ratio check, the Red Flag check and FQ. After a round, MEMORY SENT beside the slot's answer holds the exact text that went out, or says that no memory was sent. Memory starts fresh at v41.12: exchanges stored by an earlier version are discarded when a session loads, and the rest of the session loads whole. The MEM badge counts stored notes, not sent ones. A long round can send fewer notes than are stored: the model is told, and MEMORY SENT shows it. Switching SESSION MEMORY off stops sending and recording and does not erase what is stored. Clearing the session or deleting the active slot erases the notes, and CLEAR ALL on a stage does not. Notes travel with EXPORT ALL and come back on import. Notes from an imported file go out as quoted text, marked as imported, never as the model's own earlier reads.<ul style="margin:6px 0 0 0;padding-left:18px;"><li><strong>Slot A:</strong> the workhorse family (OpenAI's open-weight line). Fire it first on anything substantial.</li><li><strong>Slot B:</strong> a different model family (Alibaba's Qwen line, whichever is newest on Groq): a genuinely second perspective, not a smaller copy of Slot A. Fire after A, or alone on short docs.</li><li><strong>The roster is read live.</strong> Both slots pick their model from Groq's own catalog when you save a key and again whenever a model disappears, and the slot label always names what is running. If no second family is left, Slot B says NO SECOND VOICE instead of copying Slot A.</li><li><strong><code style="background:#1a1a1a;padding:1px 4px;border-radius:2px;color:#e06060;">413</code>:</strong> per-request cap OR TPM rolling window hit. Trim FD/SM/C if it's a size cap; wait 60s if it's the window. Error body tells you which.</li></ul></div>
       </div>
     </details>
   </div>
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.27</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.28</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1870,7 +1878,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.27</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.28</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -1916,6 +1924,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
         <div class="field">
           <div class="field-header"><div class="field-label">C — CONTEXT BRIEF</div><div class="field-sub">Who / Purpose / Stakes</div><button class="field-expand-btn" onclick="openFieldOverlay('context','C — CONTEXT BRIEF')" title="Expand">⛶</button></div>
           <div class="fa"><textarea id="context" rows="3" placeholder="Who you are, what this piece must accomplish, the stakes..." oninput="onFC()"></textarea><button class="btn-icon" onclick="cpf('context',this)" title="Copy">📋</button><button class="btn-icon" onclick="tts('context',this)" title="Read">🔊</button></div>
+          <div class="draft-limit" id="draft-limit-strategy" style="display:none"></div>
         </div>
       </div>
     </div>
@@ -2016,6 +2025,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
           <div class="field-header"><div class="field-label">FINAL DRAFT</div><button class="field-expand-btn" onclick="openFieldOverlay('final-draft','FINAL DRAFT')" title="Expand">⛶</button></div>
           <div style="font-size:11px;color:#888;margin-bottom:6px;">Plain text only. Decorative lines and borders eat tokens.</div>
           <div class="fa"><textarea id="final-draft" rows="4" placeholder="Final draft — after all synthesis rounds..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearFieldConfirm('final-draft','Final Draft')" title="Clear">✕</button><button class="btn-icon" onclick="cpf('final-draft',this)">📋</button><button class="btn-icon" onclick="tts('final-draft',this)">🔊</button></div>
+          <div class="draft-limit" id="draft-limit-battle" style="display:none"></div>
         </div>
 
         <!-- S/N RATIO -->
@@ -2502,7 +2512,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.27</span>
+    <span class="ovb-label">Combat Writing v41.28</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2534,7 +2544,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.27';
+const APP_VERSION='v41.28';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -3154,8 +3164,24 @@ function toggleSetupDrawer(forceState){
   if(shouldOpen)startOllamaPoll();
 }
 
+// v41.28 — The command that starts Ollama for this page. Ollama answers a web
+// page only from an origin it was told to allow. On a site that is the site's
+// own address, and no other site is let in. A copy opened from a disk has no
+// origin a browser will name, so there the command allows every origin, as it
+// did for everyone before. One function gives the command to its five places:
+// the note at the switch to offline and the setup (showOllamaCommand), COPY,
+// and the two lines shown when Ollama cannot be reached.
+function ollamaServeCommand(){
+  const at=window.location;
+  const here=at&&/^https?:$/.test(at.protocol)&&at.origin&&at.origin!=='null'?at.origin:'*';
+  return 'OLLAMA_ORIGINS='+here+' ollama serve';
+}
+function showOllamaCommand(){
+  ['ollama-cors-cmd','ollama-serve-cmd'].forEach(id=>{const el=g(id);if(el)el.textContent=ollamaServeCommand();});
+}
+
 function copyCmd(btn){
-  const cmd='OLLAMA_ORIGINS=* ollama serve';
+  const cmd=ollamaServeCommand();
   cwText(cmd).then(()=>{
     const o=btn.textContent;btn.textContent='✓ COPIED';btn.classList.add('copied');
     setTimeout(()=>{btn.textContent=o;btn.classList.remove('copied');},2000);
@@ -3446,7 +3472,7 @@ async function fireOllamaCall(systemPrompt,userPrompt,respEl,btn,stage,onStart,f
   // brief (~3000-token SM) showed v37.4.1's "1-3 minutes" estimate was wrong:
   // typical is 2-5 minutes, heavy SM hits 5-8 minutes. Wrong estimates erode
   // founder trust as fast as broken fires — locked doctrine.
-  showModelWaiting(run,'⬤ '+ollamaName().toUpperCase()+' IS GENERATING\n\nTypical: 2–5 minutes on Mac CPU.\nHeavy Source Material: 5–8 minutes.\n\nDo not close this window. Output appears here when ready.\nKeep Terminal open — closing it stops Ollama.');
+  showModelWaiting(run,'⬤ '+ollamaName().toUpperCase()+' IS GENERATING\n\nTypical: 2–5 minutes on a Mac.\nHeavy Source Material: 5–8 minutes.\n\nDo not close this window. Output appears here when ready.\nKeep Terminal open — closing it stops Ollama.');
   try{
     const r=await fetch(`${OLLAMA_BASE}/api/chat`,{
       method:'POST',
@@ -3488,7 +3514,7 @@ async function fireOllamaCall(systemPrompt,userPrompt,respEl,btn,stage,onStart,f
     if(e.name==='SyntaxError'){
       userMsg='The answer could not be read.';
     } else if(e.name==='TypeError'){
-      userMsg='Cannot reach Ollama.\n\nMost likely fix:\n1. Quit Ollama from the menu bar (top-right of screen)\n2. Open Terminal\n3. Paste and run: OLLAMA_ORIGINS=* ollama serve\n4. Leave Terminal open and try again';
+      userMsg='Cannot reach Ollama.\n\nMost likely fix:\n1. Quit Ollama from the menu bar (top-right of screen)\n2. Open Terminal\n3. Paste and run: '+ollamaServeCommand()+'\n4. Leave Terminal open and try again';
     } else if(e.message && e.message.startsWith('HTTP 404')){
       const other=run.model&&!isDolphin3(run.model)?run.model:'';
       userMsg=(other||'Dolphin3 model')+' not found.\n\nFix: open Terminal and run: ollama pull '+(other||'dolphin3')+'\nThen try again.';
@@ -3522,7 +3548,7 @@ function fireSparring(){
       btn.innerHTML='<span class="spin">⟳</span>&nbsp;ANALYZING...';
     },
     null,
-    err=>`${err}\n\nTroubleshoot:\n1. Is Ollama running? Run: ollama serve\n2. Is OLLAMA_ORIGINS set? Run: OLLAMA_ORIGINS=* ollama serve\n3. Is a model loaded? Run: ollama pull dolphin3`
+    err=>`${err}\n\nTroubleshoot:\n1. Is Ollama running? Run: ollama serve\n2. Is OLLAMA_ORIGINS set? Run: ${ollamaServeCommand()}\n3. Is a model loaded? Run: ollama pull dolphin3`
   );
 }
 
@@ -3691,6 +3717,7 @@ function checkComplete(){
   // Print Summary + Publish to Canon buttons stand on their own.
   const st=g('export-status');
   if(st){st.textContent='';st.style.color='';}
+  showDraftLimits();
 }
 
 function toggleCollapse(bodyId, toggle) {
@@ -4963,12 +4990,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download=got[1]===APP_VERSION?'CombatWriting_v41.27.html':`CombatWriting_${got[1]}.html`;
+    a.download=got[1]===APP_VERSION?'CombatWriting_v41.28.html':`CombatWriting_${got[1]}.html`;
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.27.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.28.html to your device.');
   }
 }
 
@@ -5292,7 +5319,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.27']
+    ['App','Combat Writing v41.28']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5609,7 +5636,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.27\n`;
+  out+=`App:               Combat Writing v41.28\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
@@ -5675,6 +5702,7 @@ function downloadTxtSummary(){
   isRestoring=true;
   isMobile=detectMobile();
   updateOllamaBtn();
+  showOllamaCommand();
 
   // v41.27 — look for Ollama at load only where this browser has found it before
   if(ollamaSeenBefore())startOllamaPoll();
@@ -6101,6 +6129,7 @@ function showGroqVoices(){
     var line=g('slot-note-'+where);
     if(line){ line.textContent=text; line.classList.toggle('show',!!text); }
   });
+  showDraftLimits();
 }
 
 // v41.8: a 404 on a fire means the id left Groq's catalog. Re-read, let the
@@ -6166,6 +6195,40 @@ function getModelLabelUpper(model){
 // model left in localStorage cannot select a budget for a model we no longer run.
 function getFDBudget(slot){
   return getSlotConfig(slot).fdCharBudget;
+}
+
+// v41.28 — The limit, said before the round. A round reads the draft and the
+// brief up to the slot's character budget (truncateSparringContext), and the
+// Final Draft up to the same (fireGroqBattle). The number shown is the
+// smallest budget among the slots that are switched on and have a model: the
+// first cut a person would meet. With no such slot it is the budget of the
+// two families a new key brings, never the row kept for an unmeasured vendor.
+function draftBudgetNow(){
+  var budgets=[];
+  ['a','b','c'].forEach(function(slot){
+    var stored=localStorage.getItem(GROQ_SLOT_MAP[slot].enabledKey);
+    var enabled=(stored!==null?stored:(slot==='c'?'0':'1'))==='1';
+    if(enabled&&getSlotModel(slot))budgets.push(getFDBudget(slot));
+  });
+  if(!budgets.length)budgets=[VENDOR_BUDGET.openai.fdCharBudget,VENDOR_BUDGET.qwen.fdCharBudget];
+  return Math.min.apply(null,budgets);
+}
+// Called wherever the text or the crew changes: checkComplete, showGroqVoices,
+// saveGroqSlotEnabled and the end of initGroq. Before the crew's tables exist
+// (the first checkComplete of start-up) it does nothing.
+function showDraftLimits(){
+  if(!GROQ_SLOT_MAP||!MODEL_CONFIG||!VENDOR_BUDGET)return;
+  var budget=draftBudgetNow();
+  var count=function(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');};
+  var show=function(id,over,text){
+    var line=g(id);
+    if(!line)return;
+    line.textContent=over?text:'';
+    line.style.display=over?'':'none';
+  };
+  var both=v('sm').length+v('context').length, fd=v('final-draft').length;
+  show('draft-limit-strategy',both>budget,'Too long for one round: the draft and the brief hold '+count(both)+' characters together, and the crew reads '+count(budget)+'. Each is cut at its end.');
+  show('draft-limit-battle',fd>budget,'Too long for one round: the Final Draft holds '+count(fd)+' characters, and the crew reads the first '+count(budget)+'.');
 }
 
 function getMemTokenBudget(slot){
@@ -6783,6 +6846,7 @@ function saveGroqSlotEnabled(slot,enabled){
   localStorage.removeItem(cfg.enabledKey+'_by_page');
   if(!enabled) stopGroqRuns(slot);
   updateGroqSlotUI(slot);
+  showDraftLimits();
 }
 
 function saveGroqSlotModel(slot,modelId){
@@ -7322,6 +7386,7 @@ function initGroq(){
   var savedKey=localStorage.getItem('cw_groq_key')||'';
   var savedArmed=localStorage.getItem('cw_groq_armed');
   if(savedArmed==='1'&&savedKey) armGroq();
+  showDraftLimits();
 }
 
 // Initialize after all declarations

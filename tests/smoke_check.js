@@ -340,7 +340,7 @@ var win={
   localStorage:{getItem:function(k){return Object.prototype.hasOwnProperty.call(store,k)?store[k]:null;},
                 setItem:function(k,x){store[k]=String(x);},removeItem:function(k){delete store[k];}},
   navigator:{userAgent:'smoke fixture (desktop)'},
-  location:{protocol:'https:',href:'https://fixture.invalid/'},
+  location:{protocol:'https:',origin:'https://fixture.invalid',href:'https://fixture.invalid/'},
   innerWidth:1280,
   scrollTo:function(x,y){scrolls.push([x,y]);},
   addEventListener:function(type,fn){(listeners[type]=listeners[type]||[]).push(fn);},

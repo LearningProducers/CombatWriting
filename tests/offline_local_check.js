@@ -22,6 +22,18 @@
 //      hidden the look rests, and it goes on when the page shows again. The
 //      setup tells the person what to answer when the browser asks about the
 //      local network.
+//   5. The command that starts Ollama. On a site it allows that site alone;
+//      in a copy opened from a disk it allows every origin, because a browser
+//      names no origin for a file. The five places that give the command
+//      give the same one: the note at the switch to offline, the setup, its
+//      COPY button, and the two lines shown when Ollama cannot be reached.
+//      As written, the page and the README name the site's own address,
+//      the one in CNAME. Neither command was run against a real Ollama.
+//      The site's command is one long word: the stylesheet lets it break
+//      inside its box and keeps the setup's two columns even.
+//   6. Where the model runs. The setup and the waiting line say this
+//      computer, or a Mac, and neither says CPU: Ollama also uses the
+//      graphics chip.
 //
 // What it does not pin: a real Ollama, a real browser's voices, and whether a
 // voice marked as local really is.
@@ -50,7 +62,7 @@ async function group(label,fn){
 }
 process.on('unhandledRejection',function(e){fail('a promise the page left unhandled',String(e&&e.message||e));});
 
-var NAMES=['fireSparring','fireSparringHP','fireBattle','toggleOllamaMode','tts','ttsOverlay','openFieldOverlay','toggleSetupDrawer'];
+var NAMES=['fireSparring','fireSparringHP','fireBattle','toggleOllamaMode','tts','ttsOverlay','openFieldOverlay','toggleSetupDrawer','showOllamaCommand','copyCmd'];
 // This browser has found Ollama before, so the page looks for it at load.
 var SEEN='cw_ollama_seen';
 function seen(){var store={};store[SEEN]='1';return store;}
@@ -204,6 +216,42 @@ async function used(models){var t=await open(models);t.app.fireSparring();await 
   var setup=html.slice(html.indexOf('<div id="ollama-setup-drawer"'),html.indexOf('<!-- GROQ CONFIG DRAWER -->')).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');
   expect('4. the offline setup says what to answer when the browser asks about the local network',
     setup.indexOf('If your browser asks whether this site may reach your local network, allow it. That is how the page finds Ollama.')>=0,true);
+
+  // 5. The command that starts Ollama.
+  async function commands(tab){
+    tab.app.showOllamaCommand();
+    tab.app.copyCmd(tab.el('a button')); await tab.settle();
+    tab.app.fireSparring(); await tab.settle(); chats(tab)[0].fail(new TypeError('invented: refused')); await tab.settle();
+    var lines=tab.el('reply-note-ollama-sparring-resp').textContent.match(/OLLAMA_ORIGINS=\S+ ollama serve/g)||[];
+    return [tab.el('ollama-cors-cmd').textContent,tab.el('ollama-serve-cmd').textContent,tab.copied].concat(lines);
+  }
+  await group('5. the command',async function(){
+    var ON_SITE='OLLAMA_ORIGINS=https://fixture.invalid ollama serve', FROM_FILE='OLLAMA_ORIGINS=* ollama serve';
+    var tab=await open([DOLPHIN]);
+    expect('5. on a site, the five places allow that site alone',await commands(tab),[ON_SITE,ON_SITE,ON_SITE,ON_SITE,ON_SITE]);
+    tab=await open([DOLPHIN]); tab.location.protocol='file:'; tab.location.origin='null'; tab.location.href='file:///invented/CombatWriting.html';
+    expect('5. in a copy opened from a disk, the five places allow every origin',await commands(tab),[FROM_FILE,FROM_FILE,FROM_FILE,FROM_FILE,FROM_FILE]);
+  });
+  var site=fs.readFileSync(path.join(__dirname,'..','CNAME'),'utf8').trim(), readme=fs.readFileSync(path.join(__dirname,'..','README.md'),'utf8');
+  var OURS='OLLAMA_ORIGINS=https://'+site+' ollama serve';
+  expect('5. the address in CNAME',site,'combatwriting.learningproducers.com');
+  expect('5. as written, the page gives the star nowhere',html.split('OLLAMA_ORIGINS=*').length-1,0);
+  expect('5. as written, the note and the setup name the site\'s own address',
+    [/<strong id="ollama-cors-cmd">([^<]*)</.exec(html),/<span class="setup-cmd" id="ollama-serve-cmd">([^<]*)</.exec(html)].map(function(m){return m?m[1]:null;}),[OURS,OURS]);
+  expect('5. the README names that command, and the one of a copy on a disk',[readme.indexOf('`'+OURS+'`')>=0,readme.indexOf('`OLLAMA_ORIGINS=* ollama serve`')>=0],[true,true]);
+
+  var sheet=(html.match(/<style[^>]*>[\s\S]*?<\/style>/)||[''])[0].replace(/\/\*[\s\S]*?\*\//g,'');
+  function rule(selector){var m=new RegExp('(?:^|\\n|\\})\\s*'+selector.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*\\{([^}]*)\\}').exec(sheet);return m?m[1].replace(/\s+/g,''):null;}
+  expect('5. the long command may break inside its box',/overflow-wrap:anywhere/.test(rule('.setup-cmd')||''),true);
+  expect('5. and it cannot push the setup\'s two columns apart',/grid-template-columns:minmax\(0,1fr\)minmax\(0,1fr\)/.test(rule('.setup-steps')||''),true);
+
+  // 6. Where the model runs.
+  await group('6. where the model runs',async function(){
+    var tab=await open([DOLPHIN]); tab.app.fireSparring(); await tab.settle();
+    var waiting=tab.el('ollama-sparring-resp').value;
+    expect('6. the waiting line says a Mac, and no CPU',[/Typical: 2–5 minutes on a Mac\./.test(waiting),/CPU/.test(waiting)],[true,false]);
+    expect('6. the setup says this computer, and no CPU',[setup.indexOf('the model runs on this computer')>=0,/CPU/.test(setup)],[true,false]);
+  });
 
   finished=true;
   console.log('offline_local_check: '+(failures.length?'FAIL ('+failures.length+')':'PASS')+' ('+htmlPath+')');

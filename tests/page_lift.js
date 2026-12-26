@@ -112,6 +112,7 @@ function run(page,code){
 //   tab.copied       the last text the page put on the clipboard
 //   tab.advance(ms)  moves the clock; a timer runs only then
 //   tab.fire(type,more)   runs the window and document listeners of that type
+//   tab.location     the page's address: protocol, origin and href
 // tab.deaf=true makes fetch ignore an abort, as when the answer is already in.
 // tab.full, a function, says which keys localStorage has no room for.
 // session is the tab's own storage: pass tab.session again to reload that tab.
@@ -119,6 +120,9 @@ function run(page,code){
 // tab.confirms holds the answers the next confirm boxes get; none left is yes.
 function whole(html,store,names,session){
   var tab={session:session||{},full:null,requests:[],alerts:[],asked:[],confirms:[],voices:[],spoken:[],blobs:[],deaf:false,store:store};
+  // Where the page stands. A check may change it: a copy opened from a disk is
+  // protocol 'file:' and origin 'null'.
+  tab.location={protocol:'https:',origin:'https://fixture.invalid',href:'https://fixture.invalid/'};
   var now=0,timers=[],seq=0,listeners={};
   var texts={}, values={}, written={};
   html.replace(/<button\b[^>]*\bid="([^"]+)"[^>]*>([^<]*)</g,function(m,id,text){texts[id]=text;return m;});
@@ -234,7 +238,7 @@ function whole(html,store,names,session){
   var speech={cancel:function(){},pause:function(){},resume:function(){},getVoices:function(){return tab.voices;},speak:function(u){tab.spoken.push({text:u.text,voice:u.voice?u.voice.name:null});},addEventListener:function(){}};
   page.SpeechSynthesisUtterance=function(text){this.text=text;};
   page.speechSynthesis=speech;
-  page.window={document:document,speechSynthesis:speech,innerWidth:1280,location:{protocol:'https:',href:'https://fixture.invalid/'},addEventListener:listen,removeEventListener:function(){},scrollTo:function(){},
+  page.window={document:document,speechSynthesis:speech,innerWidth:1280,location:tab.location,addEventListener:listen,removeEventListener:function(){},scrollTo:function(){},
     localStorage:page.localStorage,sessionStorage:page.sessionStorage};
   page.addEventListener=listen;
   var script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));

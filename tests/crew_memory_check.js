@@ -42,7 +42,7 @@
 //   7. The panel. Every sentence of the memory text in the AI crew setup is
 //      on a list here, and each one is tied to checks above or run beside it.
 //      A sentence added to the panel without a check fails.
-//   8. The version. APP_VERSION is v41.27.
+//   8. The version. APP_VERSION is v41.28.
 //
 // What it does not pin: what a real model does with the block (the gauntlet,
 // a ship gate run outside this page's tests), how the folds look (measured in
@@ -259,7 +259,7 @@ var PANEL=[
   ['Per-slot memory.',['separate']],
   ['Slot A and Slot B keep separate notes.',['separate']],
   ['Sparring and Battle share them within the same slot letter.',['shared']],
-  ['Each completed round stores one short note: its stage, the rating the reply states if the round asks for one, the opening of the reply (120 words at most, cut at a sentence end) and the version number of the draft it read.',['shape','rating','cut']],
+  ['Each completed round stores one short note: its stage, the rating the reply states if the round asks for one, the opening of the reply (all of it up to 120 words; a longer one is cut at the last sentence end within 120, or at 120 with "…") and the version number of the draft it read.',['shape','rating','cut']],
   ['A note read by another model is named as that model\'s.',['named']],
   ['A slot keeps its last 4 notes.',['cap']],
   ['The first text a slot reads is version 1, a different text is the next number, and a text it has read before keeps its number.',['drafts']],
@@ -696,8 +696,8 @@ var PANEL=[
 
   // 8. The version (read before the panel, which names it).
   var version=(/\nconst APP_VERSION='([^']*)'/.exec(html)||[])[1];
-  expect('8. APP_VERSION',version,'v41.27');
-  hold('version',version==='v41.27');
+  expect('8. APP_VERSION',version,'v41.28');
+  hold('version',version==='v41.28');
 
   // 7. The panel: every sentence, each held to the checks named beside it.
   await group('7. the panel',async function(){
