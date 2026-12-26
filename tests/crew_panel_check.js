@@ -24,12 +24,15 @@
 //      .groq-key-row flex-wrap:wrap, so REMOVE KEY cannot run off the edge.
 //   8. The panel says where a draft goes: one paragraph, outside any
 //      <details>, under the key warning, word for word.
-//   9. That paragraph stays true. Every fetch in the page goes to a known
-//      address: the Groq chat address, the Groq model list, the Ollama of
-//      this computer, or the page's own address without its query (DOWNLOAD).
-//      The page has no other road out: no beacon, no XMLHttpRequest, no
-//      socket, no event stream, no worker, no form, no frame, and no script,
-//      image, media, stylesheet or font from another address.
+//   9. That paragraph stays true. Every fetch in the page, in the script or
+//      in a button's own handler, goes to a known address: the Groq chat
+//      address, the Groq model list, the Ollama of this computer, or the
+//      page's own address without its query (DOWNLOAD). The page has no other
+//      road out: no fetch under another name, no script fetched while it
+//      runs, no beacon, no XMLHttpRequest, no socket, no event stream, no
+//      worker, no form, no frame, and no script, image, media, stylesheet or
+//      font from another address.
+//  11. The first-step line is hidden in offline mode.
 //  10. The phone, as the stylesheet states it. Under max-width:800px the key
 //      field is 16px, the size under which an iPhone zooms the page on a tap;
 //      a button, a header button and a switch are at least 24px high and
@@ -259,7 +262,7 @@ expect('8. it stands under the key warning and above the key row',
 // 9. The paragraph stays true: every road out of the page is a known one.
 var script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));
 var targets=[], fre=/\bfetch\s*\(\s*([^,)]+)/g, fm;
-while((fm=fre.exec(script)))targets.push(fm[1].trim());
+while((fm=fre.exec(html)))targets.push(fm[1].trim());
 var KNOWN=['`${OLLAMA_BASE}/api/tags`','`${OLLAMA_BASE}/api/chat`','GROQ_CATALOG_URL',"'https://api.groq.com/openai/v1/chat/completions'",'url'];
 expect('9. the page fetches',targets.length>0,true);
 expect('9. fetch targets that are not known ones',targets.filter(function(t){return KNOWN.indexOf(t)<0;}),[]);
@@ -268,7 +271,8 @@ expect('9. the model list is Groq\'s',(/\nvar GROQ_CATALOG_URL\s*=[^\n]*/.exec(s
 var download=extractFn('downloadApp');
 expect('9. the one fetch(url) is DOWNLOAD, and its address is the page\'s own without its query',
   [targets.filter(function(t){return t==='url';}).length,download.indexOf("const url=window.location.href.split('?')[0].split('#')[0];")>=0,/\bfetch\(url\)/.test(download)],[1,true,true]);
-var ROADS=[['a beacon',/sendBeacon/],['XMLHttpRequest',/XMLHttpRequest/],['a socket',/WebSocket|RTCPeerConnection|RTCDataChannel/],['an event stream',/EventSource/],
+var ROADS=[['a script fetched while it runs',/\bimport\s*\(/],['fetch under another name',/[=(,:]\s*(?:(?:window|self|globalThis)\.)?fetch\s*[;,)]|\[\s*['"]fetch/],
+  ['a beacon',/sendBeacon/],['XMLHttpRequest',/XMLHttpRequest/],['a socket',/WebSocket|RTCPeerConnection|RTCDataChannel/],['an event stream',/EventSource/],
   ['a worker',/importScripts|new\s+(Shared)?Worker|serviceWorker/],['a form',/<form\b|\.submit\s*\(|\bformaction=/i],['a frame',/<i?frame\b|<object\b|<embed\b/i],
   ['a script from an address',/<script\b[^>]*\bsrc\s*=/i],['an image or media element',/<(img|picture|video|audio|source|track)\b/i],['a src set by the script',/\.src\s*=|setAttribute\(\s*['"]src['"]/],
   ['a link element that is not the page\'s own icon',/<link\b(?![^>]*\bhref="data:)/i],['an imported stylesheet',/@import/i],['a style that names an address',/url\(\s*['"]?(https?:)?\/\//i],
@@ -284,6 +288,9 @@ expect('10. under max-width:800px, min-width of a small button beside a text box
 var barLayers=values('#tab-nav','background').filter(function(b){return /gradient/.test(b);}).join(',').split(/,\s*(?=linear-gradient)/);
 expect('10. the tab bar: covers that move with the tabs, and edges that stay',
   [barLayers.filter(function(l){return /\blocal\b/.test(l);}).length,barLayers.filter(function(l){return /\bscroll\b/.test(l);}).length],[2,2]);
+
+// 11. The first step is the crew's: offline mode hides it.
+expect('11. in offline mode, display of the first-step line',values('body.ollama-mode #first-step','display'),['none']);
 
 finished=true;
 if(failures.length){

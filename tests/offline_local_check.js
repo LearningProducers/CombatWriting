@@ -18,8 +18,10 @@
 //      local Ollama address. It starts to look when the offline setup is
 //      opened, once, and keeps looking every four seconds. The first good
 //      answer leaves a mark in this browser, and with that mark the page
-//      looks at load. A look that fails leaves no mark. The setup tells the
-//      person what to answer when the browser asks about the local network.
+//      looks at load. A look that fails leaves no mark. While the page is
+//      hidden the look rests, and it goes on when the page shows again. The
+//      setup tells the person what to answer when the browser asks about the
+//      local network.
 //
 // What it does not pin: a real Ollama, a real browser's voices, and whether a
 // voice marked as local really is.
@@ -173,6 +175,17 @@ async function used(models){var t=await open(models);t.app.fireSparring();await 
     expect('4. the page keeps looking, every four seconds',looks(tab).length,2);
     tab.app.toggleSetupDrawer(); tab.app.toggleSetupDrawer(); tab.advance(4000);
     expect('4. closing and opening the setup again starts no second look',looks(tab).length,3);
+  });
+  await group('4. a hidden page',async function(){
+    var tab=lift.whole(html,seen(),NAMES);
+    looks(tab)[0].answer(200,{models:[DOLPHIN]}); await tab.settle();
+    var page=tab.read('document');
+    page.hidden=true; tab.fire('visibilitychange'); tab.advance(12000);
+    expect('4. while the page is hidden the look rests',looks(tab).length,1);
+    page.hidden=false; tab.fire('visibilitychange');
+    expect('4. it looks again when the page shows',looks(tab).length,2);
+    tab.fire('visibilitychange'); tab.advance(4000);
+    expect('4. and a second "shown" starts no second look',looks(tab).length,3);
   });
   await group('4. a look that fails',async function(){
     var tab=lift.whole(html,{},NAMES);

@@ -45,8 +45,8 @@ model (8B). Desktop only. The setup drawer walks you through it: install
 Ollama, `ollama pull dolphin3` once, then start it with
 `OLLAMA_ORIGINS=* ollama serve` and leave that terminal open for the
 session. The page looks for Ollama once you open that drawer with `?`, and
-from then on at every load in that browser; if the browser asks whether the
-site may reach your local network, allow it.
+at every load once it has found Ollama in that browser; if the browser asks
+whether the site may reach your local network, allow it.
 Nothing leaves your machine; responses take minutes, not seconds.
 When you switch offline mode on, a banner above the drawer says for a few
 seconds what the local model is reliable for and what it is not.
