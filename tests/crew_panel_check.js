@@ -55,6 +55,24 @@
 //      rule held at no width. The tab bar shows that it scrolls: its
 //      background holds two covers that move with the tabs and two edges
 //      that stay.
+//  14. SAVE KEY can be seen on a phone. The button reads SAVE KEY, calls
+//      saveGroqKey(), sits inside the panel and outside any <details>, and
+//      has no inline style that hides it. No style rule, at any screen width,
+//      hides the button, the key field or their row: display:none,
+//      visibility:hidden, opacity:0, or a zero height, width, max-height or
+//      max-width. It reads every rule whose selector names groq-save-btn,
+//      groq-key-input or groq-key-row, and every rule for the bare button
+//      element. The rule that dims a disabled button to opacity:0.5 passes.
+//      Planted copies of the stylesheet and of the panel, one for each way of
+//      hiding and each selector, stay in the check, and it must refuse each.
+//
+// What group 14 does not see: it reads the stylesheet and not a browser, so a
+// button covered by something else passes, and so does a rule that hides the
+// whole panel around it. So does a rule that reaches the button by another
+// name (*, another class, "#some-panel button"), a rule written inside another
+// rule, any way of hiding not listed above, such as a move off the screen, a
+// hidden attribute, an inline style on the field or the row, and anything the
+// script does while the page runs.
 //
 // What it does not pin: how the page looks. Nor what a browser's own voice
 // does with a text read aloud, or what Groq does with what it receives.
@@ -362,6 +380,79 @@ expect('12. the last layer is a ground with no see-through part',/,\s*#[0-9a-f]{
 // 13. The armed, focused Sparring row takes its own height.
 expect('13. flex of a slot\'s top row, armed and in focus',
   values('#grid.focus-mode #card-SPARRING.focused.groq-armed .extra-crew-body.open .crew-row .crew-row-top','flex'),['0 0 auto']);
+
+// 14. SAVE KEY can be seen on a phone.
+// The ways of hiding that one block of declarations holds, each as 'property:value'.
+function hidings(body){
+  var out=[];
+  [['display',function(x){return x==='none';}],['visibility',function(x){return x==='hidden';}],['opacity',function(x){return parseFloat(x)<=0;}]]
+    .concat(['height','width','max-height','max-width'].map(function(p){return [p,function(x){return parseFloat(x)===0;}];}))
+    .forEach(function(way){
+      declarations(body,way[0]).forEach(function(d){
+        var value=d.split('!')[0].trim();
+        if(way[1](value))out.push(way[0]+':'+value);
+      });
+    });
+  return out;
+}
+// The rules group 14 reads: those that name the button, the field or the row, and those for the bare button element.
+var KEY_NAMES=/groq-(save-btn|key-input|key-row)(?![\w-])/, BARE_BUTTON=/^button(?![\w-])[^\s>+~.#]*$/i;
+function keyRules(sheet){
+  return cssRules(sheet).filter(function(r){
+    return r.selectors.some(function(s){return KEY_NAMES.test(s)||BARE_BUTTON.test(s);});
+  });
+}
+function hidingRules(sheet){
+  var out=[];
+  keyRules(sheet).forEach(function(r){
+    hidings(r.body).forEach(function(h){out.push((r.within+' '+r.selectors.join(',')+' '+h).trim());});
+  });
+  return out;
+}
+// The button as a piece of markup holds it: its text, what it calls, where it sits, and what its inline style hides.
+function saveKeyButton(source){
+  var m=/<button\b[^>]*\bid="groq-save-btn"[^>]*>([\s\S]*?)<\/button>/.exec(source);
+  if(!m)return 'missing';
+  var before=source.slice(0,m.index), tag=m[0].slice(0,m[0].indexOf('>')+1);
+  var count=function(re){return (before.match(re)||[]).length;};
+  var style=/\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(tag);
+  return {text:m[1].trim(),calls:(/\sonclick="([^"]*)"/.exec(tag)||[])[1],
+    place:before.lastIndexOf('<!--')>before.lastIndexOf('-->')?'inside a comment':
+      count(/<details\b/g)>count(/<\/details>/g)?'inside a <details>':'outside',
+    hiddenBy:style?hidings(style[1]||style[2]||''):[]};
+}
+var SAVE_KEY={text:'SAVE KEY',calls:'saveGroqKey()',place:'outside',hiddenBy:[]};
+expect('14. the SAVE KEY button inside the panel',saveKeyButton(panel),SAVE_KEY);
+expect('14. rules that hide the button, the key field or their row',hidingRules(css),[]);
+expect('14. the rule that dims a disabled button is read, and passes',
+  keyRules(css).filter(function(r){return r.selectors.indexOf('.groq-save-btn:disabled')>=0;}).map(function(r){return [declarations(r.body,'opacity'),hidings(r.body)];}),
+  [[['0.5'],[]]]);
+
+// Planted faults: the page's own stylesheet with one rule added. The check must name that rule and no other.
+[['@media(max-width:430px){.groq-save-btn{display:none}}','@media(max-width:430px) .groq-save-btn display:none'],
+ // each other way of hiding
+ ['@media(max-width:430px){.groq-save-btn{visibility:hidden}}','@media(max-width:430px) .groq-save-btn visibility:hidden'],
+ ['@media(max-width:430px){.groq-save-btn{opacity:0}}','@media(max-width:430px) .groq-save-btn opacity:0'],
+ ['@media(max-width:430px){.groq-save-btn{height:0}}','@media(max-width:430px) .groq-save-btn height:0'],
+ ['@media(max-width:430px){.groq-save-btn{width:0px}}','@media(max-width:430px) .groq-save-btn width:0px'],
+ ['@media(max-width:430px){.groq-save-btn{max-height:0 !important}}','@media(max-width:430px) .groq-save-btn max-height:0'],
+ ['@media(max-width:430px){.groq-save-btn{max-width:0}}','@media(max-width:430px) .groq-save-btn max-width:0'],
+ // each other selector, by class and by id, and one rule at every width
+ ['#groq-save-btn{display:none}','#groq-save-btn display:none'],
+ ['@media(max-width:430px){.groq-key-input{display:none}}','@media(max-width:430px) .groq-key-input display:none'],
+ ['@media(max-width:430px){#groq-key-input{display:none}}','@media(max-width:430px) #groq-key-input display:none'],
+ ['@media(max-width:430px){.groq-key-row{display:none}}','@media(max-width:430px) .groq-key-row display:none'],
+ ['@media(max-width:430px){button{display:none}}','@media(max-width:430px) button display:none']
+].forEach(function(plant){
+  expect('14. refused, planted in the stylesheet: '+plant[0],hidingRules(css+'\n'+plant[0]),[plant[1]]);
+});
+
+// Planted faults in the panel: the button moved into its first <details>, and the button with a hiding inline style.
+var saveTag=(/<button\b[^>]*\bid="groq-save-btn"[^>]*>[\s\S]*?<\/button>/.exec(panel)||[''])[0];
+var folded=panel.split(saveTag).join('').replace('</details>',function(end){return saveTag+end;});
+expect('14. refused, planted in the panel: the button inside a <details>',saveKeyButton(folded).place,'inside a <details>');
+var styled=panel.replace('id="groq-save-btn"','id="groq-save-btn" style="display:none"');
+expect('14. refused, planted in the panel: the button with style="display:none"',saveKeyButton(styled).hiddenBy,['display:none']);
 
 finished=true;
 if(failures.length){
