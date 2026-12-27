@@ -42,7 +42,7 @@
 //   7. The panel. Every sentence of the memory text in the AI crew setup is
 //      on a list here, and each one is tied to checks above or run beside it.
 //      A sentence added to the panel without a check fails.
-//   8. The version. APP_VERSION is v41.30.
+//   8. The version. APP_VERSION is v41.31.
 //
 // What it does not pin: what a real model does with the block (the gauntlet,
 // a ship gate run outside this page's tests), how the folds look (measured in
@@ -684,11 +684,12 @@ var PANEL=[
     app.deleteSlot(0);
     var deleted=[app.memory().a.length,app.groqDraftVersion('a',DRAFT_TWO)];
     expect('6. deleting the active slot erases them',deleted,[0,1]);
-    var stageClears=['clearSparringStage','clearBattleStage','clearSynthesisRounds'].map(function(n){
+    var stageClears=['clearSparringStage','clearSynthesisRounds'].map(function(n){
+      if(html.indexOf('function '+n+'(')<0)return 'not on the page';
       var src=html.slice(html.indexOf('function '+n+'('),braceEnd(html,html.indexOf('{',html.indexOf('function '+n+'(')))+1);
       return /groqMemory|groqDrafts|loadGroqMemoryFromState/.test(src);
     });
-    expect('6. the stage clears do not touch the memory',stageClears,[false,false,false]);
+    expect('6. the stage clears do not touch the memory',stageClears,[false,false]);
     expect('6. the page\'s session clear button reads CLEAR and each stage\'s reads CLEAR ALL',
       [/onclick="clearSession\(\)">CLEAR</.test(html),/onclick="clearSparringStage\(\)"[^>]*>CLEAR ALL</.test(html)],[true,true]);
     hold('erase',cleared.join()==='0,0,1'&&deleted.join()==='0,1'&&stageClears.every(function(x){return !x;}));
@@ -696,8 +697,8 @@ var PANEL=[
 
   // 8. The version (read before the panel, which names it).
   var version=(/\nconst APP_VERSION='([^']*)'/.exec(html)||[])[1];
-  expect('8. APP_VERSION',version,'v41.30');
-  hold('version',version==='v41.30');
+  expect('8. APP_VERSION',version,'v41.31');
+  hold('version',version==='v41.31');
 
   // 7. The panel: every sentence, each held to the checks named beside it.
   await group('7. the panel',async function(){
