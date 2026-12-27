@@ -16,6 +16,8 @@
 //      each closed and each with a <summary>. The console.groq.com link, the
 //      key input and both slot toggles sit outside any <details>.
 //   4. Nothing was deleted: five phrases of the old panel are still inside it.
+//      The Sparring line of HOW IT WORKS is held word for word, and the two
+//      buttons it names, ▶ A and ▶ B, stand beside Human Processing.
 //   5. No string in the file tells the reader to use "?" for Groq setup.
 //   6. The slot default. With nothing stored, rows a and b are enabled and
 //      row c is disabled. With '0' stored for slot b, row b is disabled. The
@@ -247,6 +249,15 @@ expect('3. the Slot B toggle',placeOf(/id="groq-toggle-b"/),'outside');
 ['One key covers both slots','Per-slot memory','The roster is read live','413','Never share your API key'].forEach(function(p){
   expect('4. the panel still says "'+p+'"',panelText.indexOf(p)>=0,true);
 });
+
+// The Sparring line names two buttons, and both are on the page.
+var sparringLine=(/<div\b[^>]*>⚔️ (<strong\b[^>]*>Sparring:<\/strong>[\s\S]*?)<\/div>/.exec(panel)||['',''])[1];
+expect('4. the Sparring line, word for word',sparringLine.replace(/<[^>]*>/g,''),
+  'Sparring: Groq Crew automatically reads your Source Material and Context Brief. Fire individual slots, or write a prompt in Human Processing and press ▶ A or ▶ B beside it for a custom round.');
+var hpAt=html.indexOf('<textarea id="human-notes"'), hpRow=hpAt<0?'':html.slice(hpAt,html.indexOf('</div>',hpAt));
+expect('4. the buttons beside Human Processing that read ▶ A and ▶ B, and what each calls',
+  (hpRow.match(/<button\b[^>]*>▶ [AB]<\/button>/g)||[]).map(function(b){return [b.replace(/<[^>]*>/g,''),(/onclick="([^"]*)"/.exec(b)||[])[1]];}),
+  [['▶ A',"fireGroqCustomPrompt('a')"],['▶ B',"fireGroqCustomPrompt('b')"]]);
 
 // 5. Nothing points the reader at a "?".
 expect('5. occurrences of "click ?" in the file',html.split('click ?').length-1,0);
