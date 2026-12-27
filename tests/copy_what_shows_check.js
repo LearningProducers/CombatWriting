@@ -15,6 +15,9 @@
 //      Everything else stays letter for letter.
 //   5. The line under the export buttons, word for word, and that the saved
 //      key and the key box are in neither the .txt nor the print.
+//   6. The line that opens the Sparring part of the print and of the .txt,
+//      word for word, and that it is true: an answer pasted by hand, with no
+//      round fired, is shown there, and no empty box is.
 //
 // What it does not pin: a real clipboard, a real phone, and that the style
 // sheet hides what hiddenInMode says; section 4 reads the rules it stands on.
@@ -56,6 +59,13 @@ async function open(mode,boxes){
   return tab;
 }
 function took(tab,fn){tab.copied=null;tab.app[fn](tab.el('a button'));return BOXES.filter(function(id){return String(tab.copied).indexOf('text of '+id+'.')>=0;});}
+// Both files as the two buttons make them.
+function files(tab){
+  var printed='';
+  tab.read('window').open=function(){return {document:{write:function(t){printed+=t;},close:function(){}},focus:function(){},print:function(){}};};
+  tab.app.downloadTxtSummary(); tab.app.printSummary();
+  return [['the .txt',String(tab.blobs[tab.blobs.length-1])],['the print',printed]];
+}
 function line(tab,which){return tab.el('reply-note-'+which).textContent;}
 
 (async function(){
@@ -139,12 +149,41 @@ function line(tab,which){return tab.el('reply-note-'+which).textContent;}
     var at=html.indexOf('<div class="export-transparency">');
     expect('5. the line under the export buttons, word for word',html.slice(at,html.indexOf('</div>',at)).replace(/^<div[^>]*>/,'').trim(),
       '<strong>PRINT SUMMARY and DOWNLOAD .TXT include every filled text box in the four stages, even one you can\'t see right now.</strong> A box this mode hides is marked (not shown in this mode). Cleared text and the crew\'s memory notes are not included.');
-    var KEY='fixture-key-not-real', tab=await open('armed'), printed='';
+    var KEY='fixture-key-not-real', tab=await open('armed');
     tab.store.cw_groq_key=KEY; tab.el('groq-key-input').value=KEY;
-    tab.read('window').open=function(){return {document:{write:function(t){printed+=t;},close:function(){}},focus:function(){},print:function(){}};};
-    tab.app.downloadTxtSummary(); tab.app.printSummary();
-    [['the .txt',tab.blobs[0]],['the print',printed]].forEach(function(o){
-      expect('5. '+o[0]+' holds the draft, and not the key',[String(o[1]).indexOf('text of final-draft.')>=0,String(o[1]).indexOf(KEY)>=0],[true,false]);
+    files(tab).forEach(function(o){
+      expect('5. '+o[0]+' holds the draft, and not the key',[o[1].indexOf('text of final-draft.')>=0,o[1].indexOf(KEY)>=0],[true,false]);
+    });
+  });
+
+  // 6. The line that opens the Sparring part, and that what it says is true.
+  var LINE='Crew responses, ratings, and discourse from the Sparring stage. Only boxes with text are shown.', OLD='Only what fired.';
+  // The Sparring part of a file: its opening line, and what stands under it.
+  function sparring(name,out){
+    var print=name==='the print', head=print?'<h2 class="cw-section-head">\u00a7 6 \u2014 SPARRING</h2><p class="cw-section-sub">':'\n\u00a7 6 \u2014 SPARRING\n';
+    var at=out.indexOf(head); if(at<0)throw new Error(name+' has no Sparring part');
+    var part=out.slice(at+head.length), end=part.indexOf(print?'<div class="cw-section':'\n\u00a7 '), cut;
+    if(end<0)throw new Error(name+': the Sparring part has no end');
+    part=part.slice(0,end); cut=part.indexOf(print?'</p>':'\n');
+    var under=part.slice(cut);
+    return {line:part.slice(0,cut),under:under,cards:print?under.split('<div class="cw-resp">').length-1:under.split('\n').filter(Boolean).length/2};
+  }
+  await group('6. the Sparring line',async function(){
+    files(await open('manual')).forEach(function(o){
+      expect('6. '+o[0]+': the line that opens Sparring, word for word',sparring(o[0],o[1]).line,LINE);
+      expect('6. '+o[0]+': the old line is gone',o[1].indexOf(OLD),-1);
+    });
+    expect('6. the old line is nowhere in the page',html.indexOf(OLD),-1);
+  });
+  for(const id of ['r-claude','r-grok','r-perp','r-x1','r-x2'])await group('6. pasted by hand into '+id,async function(){
+    var tab=await open('manual',[]), box=tab.el(id), TEXT='The ferry leaves at dawn, pasted by hand.';
+    if(!tab.fire('paste',{target:box,clipboardData:{getData:function(){return TEXT;}}}).stopped)box.value=TEXT;
+    tab.fire('input',{target:box});
+    files(tab).forEach(function(o){
+      var part=sparring(o[0],o[1]);
+      // The new line, the pasted answer, one answer in all, and no round sent.
+      expect('6. '+o[0]+': "Only boxes with text are shown" holds for an answer pasted into '+id+' with no round fired',
+        [part.line===LINE,part.under.indexOf(TEXT)>=0,part.cards,tab.requests.filter(function(r){return /chat/.test(r.url);}).length],[true,true,1,0]);
     });
   });
 

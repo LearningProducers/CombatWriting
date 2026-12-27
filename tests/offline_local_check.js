@@ -8,7 +8,9 @@
 //   1. The model. Dolphin3 is used when it is installed, else a model that
 //      runs on this computer. A model that Ollama marks as remote
 //      (remote_host, remote_model, or a cloud name) is never used: with only
-//      those installed the page says so and sends nothing.
+//      those installed the page says so and sends nothing. The README's
+//      promise on offline AI leans on Ollama keeping those marks
+//      (remote_host, remote_model, or a cloud name).
 //   2. The name. The page and the prompt name the model that runs, and only
 //      Dolphin3 is called Dolphin3.
 //   3. Reading aloud, offline: a voice marked as local comes first. With none,
