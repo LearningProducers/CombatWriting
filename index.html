@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.29 · Small things: one label timer, a map with no numbers (2026-12-25)  ║
+║  v41.30 · Four sentences now say what the page does (2026-12-26)             ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -1431,7 +1431,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 #ollama-help-btn:hover { background:#22c55e1a; border-color:#22c55e88; }
 
 /* ── GROQ ARMED MODE ────────────────────────── */
-/* Prompt Groq Crew button — only shows when armed */
+/* The ▶ A and ▶ B buttons beside Human Processing: shown only when armed */
 .groq-prompt-btn { display:none; font-family:var(--font); font-size:calc(9px * var(--text-scale, 1)); font-weight:700; letter-spacing:1px; padding:3px 7px; border-radius:3px; cursor:pointer; background:transparent; border:1px solid #7c6af755; color:var(--purple); transition:all 0.2s; text-transform:uppercase; white-space:nowrap; flex-shrink:0; margin-top:7px; margin-left:14px; }
 .groq-prompt-btn:hover { background:#7c6af711; border-color:var(--purple); }
 #card-SPARRING.groq-armed .groq-prompt-btn { display:inline-block; }
@@ -1851,8 +1851,8 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
       <summary>HOW IT WORKS</summary>
       <div class="groq-fold-body">
         <div style="margin-bottom:6px;">🎛 Toggle on how many open-source AI models you want active below — these become your <strong style="color:#ffffff;">Groq Crew</strong>. One key covers both slots.</div>
-        <div style="margin-bottom:6px;">⚔️ <strong style="color:#ffffff;">Sparring:</strong> Groq Crew automatically reads your Source Material and Context Brief. Fire individual slots or use <em style="color:#ffffff;">▶ Prompt Groq Crew</em> from Human Processing for a custom round.</div>
-        <div>🥊 <strong style="color:#ffffff;">Battle:</strong> S/N Ratio and Red Flag checks read the Final Draft automatically. Synthesis rounds (FQ, SFQ, N, SN) answer what you put in the field — toggle <strong>INCLUDE FD IN SYNTHESIS</strong> on to auto-append the Final Draft, or mention it in your question.</div>
+        <div style="margin-bottom:6px;">⚔️ <strong style="color:#ffffff;">Sparring:</strong> Groq Crew automatically reads your Source Material and Context Brief. Fire individual slots, or write a prompt in Human Processing and press <em style="color:#ffffff;">▶ A</em> or <em style="color:#ffffff;">▶ B</em> beside it for a custom round.</div>
+        <div>🥊 <strong style="color:#ffffff;">Battle:</strong> S/N Ratio and Red Flag checks read the Final Draft automatically. Synthesis rounds (FQ, SFQ, N, SN) answer what you put in the field. To send the Final Draft too, turn on <strong>INCLUDE FD IN SYNTHESIS</strong>. Mentioning the draft in your question does not send it.</div>
       </div>
     </details>
     <details class="groq-fold">
@@ -1870,7 +1870,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.29</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.30</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1879,7 +1879,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.29</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.30</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -2155,7 +2155,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
           <div class="battle-sep-line"></div>
           <button class="battle-sep-clear" onclick="clearSynthesisRounds()" title="Clear FQ, SFQ, N, SN fields">CLEAR SYNTHESIS ROUNDS</button>
           <button id="prefix-toggle-btn" class="prefix-toggle on" onclick="toggleBattlePrefixes()" title="Toggle prefixes on copied Battle fields">PREFIX LABELS ●</button>
-          <label class="battle-sep-fdtoggle" id="synth-fd-toggle-label" title="When ON, Final Draft rides with synthesis round fires (FQ, SFQ, N, SN). When OFF (default), synthesis fires send only the field content — keeps FD-independent rounds lean and prevents token ceiling hits on long drafts."><input type="checkbox" id="synth-fd-toggle" onchange="saveSynthFdToggle(this.checked)">INCLUDE FD IN SYNTHESIS</label>
+          <label class="battle-sep-fdtoggle" id="synth-fd-toggle-label" title="When ON, the Final Draft goes out with FQ, SFQ, N and SN. When OFF (default), it does not. Either way, a crew SFQ, N or SN round can also send the crew's short notes from earlier rounds while SESSION MEMORY is on, and an OFFLINE AI round also reads what you put in its external analyses box. OFF keeps rounds smaller when the draft is long."><input type="checkbox" id="synth-fd-toggle" onchange="saveSynthFdToggle(this.checked)">INCLUDE FD IN SYNTHESIS</label>
           <div class="battle-sep-line"></div>
         </div>
 
@@ -2316,7 +2316,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
              the export controls. Moved here from above the bar in v37.0
              post-smoke fix: above reads as a wall, below reads as a footnote. -->
         <div class="export-transparency">
-          <strong>Export captures only what is visible right now.</strong> Cleared fields and content that lives in Groq crew memory will not appear in the .txt or PDF.
+          <strong>PRINT SUMMARY and DOWNLOAD .TXT include every filled text box in the four stages, even one you can't see right now.</strong> A box this mode hides is marked (not shown in this mode). Cleared text and the crew's memory notes are not included.
         </div>
       </div>
     </div>
@@ -2513,7 +2513,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.29</span>
+    <span class="ovb-label">Combat Writing v41.30</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2545,7 +2545,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.29';
+const APP_VERSION='v41.30';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -4996,12 +4996,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download=got[1]===APP_VERSION?'CombatWriting_v41.29.html':`CombatWriting_${got[1]}.html`;
+    a.download=got[1]===APP_VERSION?'CombatWriting_v41.30.html':`CombatWriting_${got[1]}.html`;
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.29.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.30.html to your device.');
   }
 }
 
@@ -5325,7 +5325,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.29']
+    ['App','Combat Writing v41.30']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5642,7 +5642,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.29\n`;
+  out+=`App:               Combat Writing v41.30\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
@@ -6987,7 +6987,7 @@ function armGroq(){
   ['a','b','c'].forEach(function(slot){ updateGroqSlotUI(slot); });
   // v34.2 — sync label inputs to model names via single source of truth
   syncGroqLabels();
-  // HP label stays as-is — Prompt Groq Crew button handles that flow
+  // The Human Processing label stays as it is: the ▶ A and ▶ B buttons beside it handle that flow
   // v34 — refresh memory badges now that Sparring card is armed
   updateMemoryBadges();
 }

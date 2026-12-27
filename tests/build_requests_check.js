@@ -22,6 +22,8 @@
 //   3. A sparring-hp body holds the Source Material and the Context Brief. A
 //      battle-fq body holds the Final Draft only when the page's INCLUDE FD IN
 //      SYNTHESIS setting would send it, and that setting is off by default.
+//      A question that names the draft does not send it. The two texts that
+//      explain the setting are held word for word.
 //   4. A fresh page: a round not asked warm carries no stored memory and no
 //      MEMORY NOTICE, also when an earlier round of the same run was on the
 //      same slot.
@@ -342,6 +344,19 @@ async function referenceBody(catalog,round,seed){
     expect('3. so a battle-fq body does not hold the Final Draft it was given',said(bodyOf(good,0)).indexOf(DRAFT),-1);
     var withFd=await referenceBody(CATALOG,ROUNDS[0],function(ref){ref.app.saveSynthFdToggle(true);});
     expect('3. the real fire function sends that draft once the setting is on',[user(withFd).indexOf(DRAFT)>0,user(withFd)===user(bodyOf(good,0))],[true,false]);
+    // A question that names the draft does not send it: FQ, SFQ, N and SN, the setting off and then on.
+    var NAMED='Read my final draft: does it hold?', sent={off:[],on:[]};
+    for(const field of ['fq','sfq','nav','sn'])for(const on of [false,true]){
+      var b=await referenceBody(CATALOG,{id:'ferry-named-'+field,path:'battle-'+field,slot:'a',question:NAMED,draft:DRAFT},on?function(ref){ref.app.saveSynthFdToggle(true);}:null);
+      sent[on?'on':'off'].push([said(b).indexOf(NAMED)>=0,said(b).indexOf(DRAFT)>=0]);
+    }
+    expect('3. a question that names the draft, the setting off: FQ, SFQ, N and SN hold the question and no draft',sent.off,[[true,false],[true,false],[true,false],[true,false]]);
+    expect('3. the same question, the setting on: each holds the draft too',sent.on,[[true,true],[true,true],[true,true],[true,true]]);
+    var setup=(/<div>🥊 <strong[^>]*>Battle:<\/strong>([\s\S]*?)<\/div>/.exec(html)||[])[1];
+    expect('3. the Battle line of the AI crew setup, word for word',String(setup).trim(),
+      'S/N Ratio and Red Flag checks read the Final Draft automatically. Synthesis rounds (FQ, SFQ, N, SN) answer what you put in the field. To send the Final Draft too, turn on <strong>INCLUDE FD IN SYNTHESIS</strong>. Mentioning the draft in your question does not send it.');
+    expect('3. the setting\'s own note, word for word',(/<label\b[^>]*\bid="synth-fd-toggle-label" title="([^"]*)"/.exec(html)||[])[1],
+      'When ON, the Final Draft goes out with FQ, SFQ, N and SN. When OFF (default), it does not. Either way, a crew SFQ, N or SN round can also send the crew\'s short notes from earlier rounds while SESSION MEMORY is on, and an OFFLINE AI round also reads what you put in its external analyses box. OFF keeps rounds smaller when the draft is long.');
     var bare={id:'ferry-bare',path:'battle-fq',slot:'a',question:Q1};
     var r=run({catalog:CATALOG,rounds:[bare]});
     expect('3. with the setting off, a round given a draft and one given none send the same body',bodyOf(r,0),bodyOf(good,0));

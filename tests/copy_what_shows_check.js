@@ -13,6 +13,8 @@
 //      the metrics and the insights are in them at every status.
 //   3. A field changes only where the app's own copied text came back encoded.
 //      Everything else stays letter for letter.
+//   5. The line under the export buttons, word for word, and that the saved
+//      key and the key box are in neither the .txt nor the print.
 //
 // What it does not pin: a real clipboard, a real phone, and that the style
 // sheet hides what hiddenInMode says; section 4 reads the rules it stands on.
@@ -39,7 +41,7 @@ function expect(label,got,want){
 async function group(label,fn){
   try{await fn();}catch(e){fail(label,'stopped: '+String(e&&e.message||e));}
 }
-var NAMES=['copyAllCrew','copyAllBattle','downloadTxtSummary','armGroq','disarmGroq','toggleOllamaMode','newSession','cwText'];
+var NAMES=['copyAllCrew','copyAllBattle','downloadTxtSummary','printSummary','armGroq','disarmGroq','toggleOllamaMode','newSession','cwText'];
 // Every box a person or a model fills, but for the title and the slot labels.
 var BOXES=['sm','context','r-claude','r-grok','r-perp','r-x1','r-x2','r-x3','human-notes','fq','sfq','nav','sn','final-draft','sn-ratio','red-flag','publish','metrics','vault-title','insights',
   'ollama-sparring-resp','ollama-sparring-hp','ollama-sparring-hp-resp','ollama-ext-fq','ollama-resp-fq','ollama-ext-sfq','ollama-resp-sfq','ollama-ext-nav','ollama-resp-nav','ollama-ext-sn','ollama-resp-sn',
@@ -130,6 +132,20 @@ function line(tab,which){return tab.el('reply-note-'+which).textContent;}
       /\.ollama-only \{ display:none; \}/.test(css),/body\.ollama-mode \.crew-only \{ display:none !important; \}/.test(css),/#card-SPARRING\.groq-armed \.crew-tier1 \{ display:none !important; \}/.test(css),
       /#card-BATTLE\.groq-armed \.battle-manual-only \{ display:none !important; \}/.test(css),/body\.ollama-mode \.battle-manual-only \{ display:none !important; \}/.test(css),/#groq-slot-row-c,[^{]*#battle-groq-x3-wrap,[^{]*\{ display:none !important; \}/.test(css),
       ['r-claude','r-grok','r-perp'].every(function(id){return /crew-only crew-tier1/.test(row(id));}),/display:none/.test(tag('battle-groq-block'))],[true,true,true,true,true,true,true,true]);
+  });
+
+  // 5. The line under the export buttons says what the two files hold.
+  await group('5. the export line',async function(){
+    var at=html.indexOf('<div class="export-transparency">');
+    expect('5. the line under the export buttons, word for word',html.slice(at,html.indexOf('</div>',at)).replace(/^<div[^>]*>/,'').trim(),
+      '<strong>PRINT SUMMARY and DOWNLOAD .TXT include every filled text box in the four stages, even one you can\'t see right now.</strong> A box this mode hides is marked (not shown in this mode). Cleared text and the crew\'s memory notes are not included.');
+    var KEY='fixture-key-not-real', tab=await open('armed'), printed='';
+    tab.store.cw_groq_key=KEY; tab.el('groq-key-input').value=KEY;
+    tab.read('window').open=function(){return {document:{write:function(t){printed+=t;},close:function(){}},focus:function(){},print:function(){}};};
+    tab.app.downloadTxtSummary(); tab.app.printSummary();
+    [['the .txt',tab.blobs[0]],['the print',printed]].forEach(function(o){
+      expect('5. '+o[0]+' holds the draft, and not the key',[String(o[1]).indexOf('text of final-draft.')>=0,String(o[1]).indexOf(KEY)>=0],[true,false]);
+    });
   });
 
   finished=true;
