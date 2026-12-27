@@ -252,11 +252,11 @@ expect('3. the Slot B toggle',placeOf(/id="groq-toggle-b"/),'outside');
 
 // The Sparring line names two buttons, and both are on the page.
 var sparringLine=(/<div\b[^>]*>⚔️ (<strong\b[^>]*>Sparring:<\/strong>[\s\S]*?)<\/div>/.exec(panel)||['',''])[1];
-expect('4. the Sparring line, word for word',sparringLine.replace(/<[^>]*>/g,''),
-  'Sparring: Groq Crew automatically reads your Source Material and Context Brief. Fire individual slots, or write a prompt in Human Processing and press ▶ A or ▶ B beside it for a custom round.');
+expect('4. the Sparring line, word for word',sparringLine,
+  '<strong style="color:#ffffff;">Sparring:</strong> Groq Crew automatically reads your Source Material and Context Brief. Fire individual slots, or write a prompt in Human Processing and press <em style="color:#ffffff;">▶ A</em> or <em style="color:#ffffff;">▶ B</em> beside it for a custom round.');
 var hpAt=html.indexOf('<textarea id="human-notes"'), hpRow=hpAt<0?'':html.slice(hpAt,html.indexOf('</div>',hpAt));
 expect('4. the buttons beside Human Processing that read ▶ A and ▶ B, and what each calls',
-  (hpRow.match(/<button\b[^>]*>▶ [AB]<\/button>/g)||[]).map(function(b){return [b.replace(/<[^>]*>/g,''),(/onclick="([^"]*)"/.exec(b)||[])[1]];}),
+  (hpRow.match(/<button\b[^>]*>▶ [AB]<\/button>/g)||[]).map(function(b){return [(/>(▶ [AB])</.exec(b)||[])[1],(/onclick="([^"]*)"/.exec(b)||[])[1]];}),
   [['▶ A',"fireGroqCustomPrompt('a')"],['▶ B',"fireGroqCustomPrompt('b')"]]);
 
 // 5. Nothing points the reader at a "?".
