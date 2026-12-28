@@ -33,6 +33,15 @@
 //  10. With the crew armed the page writes the model names into the three
 //      crew-name boxes. That is no typing: a second tab that types nothing
 //      never splits a project, whatever it writes into those boxes.
+//  11. NEW SESSION in a second tab, pressed where the page has it, in the
+//      SLOTS list, after the first tab went on with the project. A second
+//      tab that typed nothing, whose every text the slot still holds, makes
+//      no copy and says nothing: the first tab's text stands. When the slot
+//      no longer holds its text (a word changed inside, another project
+//      saved over it, the project deleted) the text on its page is kept in
+//      a slot. With every slot full, the slot the page asks to overwrite is
+//      never the one the other tab wrote, nor the one this tab's project
+//      has just gone to.
 //
 // What it does not pin: a real browser, its real storage limit, and two tabs
 // that write at the very same instant.
@@ -612,5 +621,81 @@ function twoTabs(){
     var store=storeOf(['One']), tab=open(store);
     type(tab,'My third reader','label-x1'); close(tab);
     expect('10. a crew name typed by hand is still saved, also on a close at once',JSON.parse(store[SLOTS])[0].state['label-x1'],'My third reader');
+  });
+
+  // 11. NEW SESSION in a second tab, after the first tab went on.
+  var ASK='Save current session to active slot and start a new session?', FULL='All slots full. Overwrite slot ';
+  function count(store){return kept(store).filter(function(t){return t!==null;}).length;}
+  // NEW SESSION stands in the SLOTS list: the list is opened, then it is pressed.
+  function pressNew(t){t.app.openSlotsOverlay();t.app.newSession();}
+  function told(tab){return tab.alerts.map(function(m){return /another tab/i.test(m);});}
+  [['',function(s){return s;}],[', the crew armed',armed]].forEach(function(crew){
+    function start(texts,active){return crew[1](storeOf(texts,active));}
+    [1,3,4,5].forEach(function(n){
+      var name='11. '+n+' of five slots taken'+crew[0]+', the first tab added text to the end, NEW SESSION in a second tab that typed nothing';
+      group(name,function(){
+        var store=start(FIVE.slice(0,n)), a=open(store), b=open(store,{});
+        type(a,'One, and more by A.'); a.advance(3000); b.advance(3000);
+        var projects=count(store);
+        pressNew(b);
+        expect(name+': the first tab\'s text stands, no copy is made, nothing is said about another tab, and the questions are these',
+          [kept(store)[0],count(store)-projects,a.alerts.concat(b.alerts),b.asked,sm(b),sm(open(copy(store),Object.assign({},a.session)))],
+          ['One, and more by A.',0,[],n<5?[ASK]:[ASK,FULL+'2?'],'','One, and more by A.']);
+        type(b,'New in B'); b.advance(3000); type(a,'One, and more by A. And more.'); a.advance(3000);
+        var after=FIVE.slice(0,n); after[0]='One, and more by A. And more.'; after[n<5?n:1]='New in B';
+        expect(name+': then each tab saves to its own project',[kept(store),a.alerts.concat(b.alerts)],[after,[]]);
+      });
+    });
+    // The second tab typed. Its text is saved when the list opens, or half a
+    // second after the last key, so the project has moved before NEW SESSION.
+    [['presses NEW SESSION at once',0],['presses NEW SESSION after its save',3000]].forEach(function(when){
+      var name='11. four of five slots taken'+crew[0]+', a second tab that really typed and '+when[0];
+      group(name,function(){
+        var store=start(FIVE.slice(0,4)), a=open(store), b=open(store,{});
+        type(a,'One, by A'); a.advance(3000); type(b,'One, by B'); b.advance(when[1]);
+        pressNew(b); type(b,'New in B'); b.advance(3000);
+        expect(name+': both texts are kept, the person is told once, and the question names slot 2',
+          [kept(store),told(b),b.asked],[['One, by A','New in B','Three','Four','One, by B'],[true],[ASK,FULL+'2?']]);
+      });
+    });
+    group('11. four of five slots taken'+crew[0]+', both tabs on project 4, a second tab that really typed',function(){
+      var store=start(FIVE.slice(0,4),3), a=open(store), b=open(store,{});
+      type(a,'Four, by A'); a.advance(3000); type(b,'Four, by B');
+      pressNew(b); type(b,'New in B'); b.advance(3000);
+      expect('11. four of five slots taken'+crew[0]+', both tabs on project 4, a second tab that really typed: both texts are kept, and the question names neither slot 4 nor slot 5',
+        [kept(store),told(b),b.asked],[['New in B','Two','Three','Four, by A','Four, by B'],[true],[ASK,FULL+'1?']]);
+    });
+    group('11. four of five slots taken'+crew[0]+', both tabs on project 4, the first tab changed a word inside',function(){
+      var store=start(['One','Two','Three','A red boat.'],3), a=open(store), b=open(store,{});
+      type(a,'A blue boat.'); a.advance(3000); b.advance(3000);
+      pressNew(b); type(b,'New in B'); b.advance(3000);
+      expect('11. four of five slots taken'+crew[0]+', both tabs on project 4, the first tab changed a word inside, NEW SESSION in a second tab that typed nothing: both texts are kept, and the question names neither slot 4 nor slot 5',
+        [kept(store),told(b),b.asked],[['New in B','Two','Three','A blue boat.','A red boat.'],[true],[ASK,FULL+'1?']]);
+    });
+    group('11. another project saved over the slot'+crew[0],function(){
+      var store=start(['One','Two']), a=open(store), b=open(store,{});
+      a.app.loadSlot(1); a.app.openSlotsOverlay(); a.app.saveToSlotConfirm(0);
+      pressNew(b);
+      expect('11. the first tab saved another project over the slot'+crew[0]+', NEW SESSION in a second tab that typed nothing: the text on its page is kept in a slot, and it is told',
+        [kept(store),told(b),sm(b)],[['Two','Two','One'],[true],'']);
+    });
+    group('11. the project deleted in the first tab'+crew[0],function(){
+      var store=start(['One','Two']), a=open(store), b=open(store,{});
+      a.app.openSlotsOverlay(); a.app.deleteSlot(0);
+      pressNew(b);
+      expect('11. the first tab deleted the project'+crew[0]+', NEW SESSION in a second tab that typed nothing: the text on its page is kept in a slot, and it is told',
+        [kept(store),told(b),sm(b)],[['One','Two'],[true],'']);
+    });
+    [1,4].forEach(function(n){
+      var name='11. '+n+' of five slots taken'+crew[0]+', the first tab changed a word inside, NEW SESSION in a second tab that typed nothing';
+      group(name,function(){
+        var texts=['A red boat.'].concat(FIVE.slice(1,n)), store=start(texts), a=open(store), b=open(store,{});
+        type(a,'A blue boat.'); a.advance(3000); b.advance(3000);
+        pressNew(b); type(b,'New in B'); b.advance(3000);
+        expect(name+': both texts are kept, the person is told once'+(n===4?', and the question names slot 2':''),
+          [kept(store),told(b),b.asked],
+          n===4?[['A blue boat.','New in B','Three','Four','A red boat.'],[true],[ASK,FULL+'2?']]:[['A blue boat.','A red boat.','New in B'],[true],[ASK]]);
+      });
+    });
   });
 }
