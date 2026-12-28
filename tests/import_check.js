@@ -143,7 +143,7 @@ var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','S
 var VARS=['GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','modelRuns','replyRecords','replyTexts'];
 var FNS=['sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot','esc','ldVault','svVault','ldCanon','svCanon','ldSlots','svSlots','getActiveSlot','setActiveSlot',
   'renderVault','renderCanon','renderSlotsOverlay','logVault','publishCanon','saveCurrentToSlot','captureCurrentState',
-  'exportAll','importState','settledText','stopModelRuns','leaveProject','failModelRun','endModelRun','isModelRunOpen','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqDraftHash',
+  'exportAll','importState','settledText','stopModelRuns','leaveProject','failModelRun','endModelRun','showRoundOn','isModelRunOpen','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqDraftHash',
   'putStored','putAllStored','firstEmptySlot','saveFailed','showSaveState','restSaveLabel','endSaveWarning','pageIsSaved','savePending','nothingPending','pageHasText',
   'markSaved','textWaits','noCrewNames','listDamaged','isRecord','isDamagedSlot','nextFullSlot','isEntry','damagedCard','keepTabSlot','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','ownProjectId','shownById','groqDraftHash','openProject',
   'markImportedNotes'];

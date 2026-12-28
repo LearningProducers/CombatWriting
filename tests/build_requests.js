@@ -173,7 +173,7 @@ var FNS=['g','v','groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFr
   'appendGroqMemory','sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot',
   'updateMemoryBadges','ldSlots','getActiveSlot','syncGroqLabels','updateGroqSlotUI','updateGroqBtn','showFirstSteps','saveGroqKey',
   'fireGroqCustomPrompt','fireGroqCustom','fireGroqBattle','initGroq','groqMemoryNow','groqRunMoved','markImportedNotes','groqQuotedNotes',
-  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText',
+  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','showRoundOn','stopModelRuns','settledText',
   'failModelRun','landModelRun','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqAnswer'];
 
 function oneLine(text){return String(text).replace(/\s+/g,' ').trim();}
@@ -222,7 +222,7 @@ function freshPage(html,catalogText){
     },
     alert:function(m){log.alerts.push(String(m));},
     console:{log:function(){},info:function(){},warn:function(){},error:function(){}},
-    setTimeout:function(){return 0;},
+    setTimeout:function(){return 0;}, overlaySourceId:null,
     ollamaMode:false,
     AbortController:AbortController,
     // The page's autosave. It runs after the request is built.

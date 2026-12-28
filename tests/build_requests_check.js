@@ -213,7 +213,7 @@ var FNS=['groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFromRecord
   'groqNoteLine','groqMemoryBlock','groqPartialNotice','groqEvictedNotice','planGroqMemory','buildGroqMessages',
   'groqMemorySentText','showGroqMemorySent','appendGroqMemory','updateMemoryBadges','saveSynthFdToggle',
   'fireGroqCustom','fireGroqBattle','groqMemoryNow','markImportedNotes','groqQuotedNotes',
-  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText',
+  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','showRoundOn','stopModelRuns','settledText',
   'failModelRun','landModelRun','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqAnswer'];
 // A fixture page that has read this catalog from its storage, as a returning
 // visitor's page does at load.
@@ -226,7 +226,7 @@ function referencePage(catalog){
     localStorage:lift.storage(store),
     alert:function(m){alerts.push(String(m));},
     onFC:function(){},
-    ollamaMode:false,
+    ollamaMode:false, overlaySourceId:null,
     fetch:function(url,opts){
       sends.push({url:String(url),body:JSON.parse(opts.body)});
       return Promise.resolve({status:200,json:function(){return Promise.resolve({choices:[{message:{content:state.reply}}]});}});

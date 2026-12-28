@@ -578,6 +578,7 @@ body.ollama-mode .battle-prompt-static.battle-crew-armed-only { display:flex !im
   resize:none; outline:none; line-height:1.8;
 }
 #field-overlay-textarea::placeholder { color:var(--dim); }
+#field-overlay-textarea:read-only { opacity:0.65; }
 #field-overlay-footer {
   display:flex; align-items:center; justify-content:flex-end; gap:10px;
   padding:10px 20px; border-top:1px solid var(--paper-line); flex-shrink:0;
@@ -2364,7 +2365,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   <textarea id="field-overlay-textarea" placeholder=""></textarea>
   <div id="field-overlay-footer">
     <div style="display:flex;align-items:center;justify-content:flex-end;padding:10px 20px;">
-      <span style="font-size:9px;letter-spacing:1px;color:var(--muted);">Changes sync automatically to the session field.</span>
+      <span id="field-overlay-state" style="font-size:9px;letter-spacing:1px;color:var(--muted);">Changes sync automatically to the session field.</span>
     </div>
   </div>
 </div><!-- end field-overlay -->
@@ -2674,7 +2675,14 @@ function showModelWaiting(run,line){
     showReplyNote(el.id,'');
   }
   run.waiting=line;
-  if(el)el.value=line;
+  if(el){el.value=line;showRoundOn(el);}
+}
+// v41.33 — While a round is open on an answer box nothing can be typed in the
+// box or in its expanded view: the reply would replace it. Called whenever a
+// round on the box starts, lands or ends.
+function showRoundOn(el){
+  el.readOnly=modelRuns.some(r=>r.outEl===el);
+  if(overlaySourceId===el.id)fillFieldOverlay();
 }
 // Ends a request: its field gets text (left alone when text is undefined) and
 // its buttons come back, unless another open request is on the same button.
@@ -2688,7 +2696,10 @@ function endModelRun(run,text){
     if(run.btn){run.btn.disabled=false;run.btn.textContent=run.label;}
     if(run.abortBtn)run.abortBtn.style.display='none';
   }
-  if(run.outEl&&text!==undefined)run.outEl.value=text;
+  if(run.outEl){
+    if(text!==undefined)run.outEl.value=text;
+    showRoundOn(run.outEl);
+  }
   return true;
 }
 // v41.18 — Ends a request that brought no reply: a field still on its waiting
@@ -2716,6 +2727,7 @@ function landModelRun(run,text,draft){
   if(!endModelRun(run,text))return false;
   replyRecords[run.outEl.id]={model:run.model,label:run.reader,stage:run.stage,draft:draft||null,reply:true,given:groqDraftHash(text)};
   replyTexts[run.outEl.id]=run.outEl.value;   // as the box keeps it
+  showRoundOn(run.outEl);   // the expanded view names the model that gave it
   return true;
 }
 // Stops the open requests that which(run) picks.
@@ -2971,18 +2983,16 @@ function detectMobile(){
 // ─────────────────────────────────────────────
 let overlaySourceId=null;
 let overlayOpenedText='';
+let overlayLabel='';
 
 function openFieldOverlay(fieldId, label){
   const source=g(fieldId);
   if(!source)return;
   overlaySourceId=fieldId;
+  overlayLabel=label;
   const overlay=g('field-overlay');
   const ota=g('field-overlay-textarea');
-  // v41.18 — a crew reply is shown under the name of the model that gave it
-  const reader=/^(r|battle-groq)-x/.test(fieldId)?replyReader(fieldId):'';
-  g('field-overlay-label').textContent=!reader?label:/^battle-/.test(fieldId)?reader.toUpperCase()+' — BATTLE':reader;
-  ota.value=source.value;
-  overlayOpenedText=ota.value;
+  fillFieldOverlay();
   ota.placeholder=source.placeholder||'';
   // show prefix toggle only for eligible Battle fields
   const ob=g('overlay-pfx-btn');
@@ -2999,6 +3009,21 @@ function openFieldOverlay(fieldId, label){
   };
   overlay.classList.add('open');
   ota.focus();
+}
+
+// v41.33 — Puts the field's text in the expanded view: when it opens, and when a
+// round on the field starts, lands or ends while it is open. A waiting line is
+// no text, so the view shows what the field held before the round.
+function fillFieldOverlay(){
+  const id=overlaySourceId,source=g(id),ota=g('field-overlay-textarea');
+  // v41.18 — a crew reply is shown under the name of the model that gave it
+  const reader=/^(r|battle-groq)-x/.test(id)?replyReader(id):'';
+  g('field-overlay-label').textContent=!reader?overlayLabel:/^battle-/.test(id)?reader.toUpperCase()+' — BATTLE':reader;
+  const text=settledText(source);
+  if(ota.value!==text)ota.value=text;
+  overlayOpenedText=ota.value;
+  ota.readOnly=modelRuns.some(r=>r.outEl===source);
+  g('field-overlay-state').textContent=ota.readOnly?'A round is running on this box. You can type here when it ends.':'Changes sync automatically to the session field.';
 }
 
 function closeFieldOverlay(){
@@ -3031,7 +3056,7 @@ function cpFieldOverlay(btn){
 
 function clearFieldOverlay(){
   const ota=g('field-overlay-textarea');
-  if(!ota||!ota.value.trim())return;
+  if(!ota||ota.readOnly||!ota.value.trim())return;
   const confirmFields=['sm','final-draft','insights'];
   const labels={'sm':'Source Material','final-draft':'Final Draft','insights':'Key Insights'};
   if(confirmFields.includes(overlaySourceId)){
@@ -4231,10 +4256,11 @@ function hiddenInMode(id){
 // The print and the .txt hold every filled box; a hidden one says so.
 function hiddenMark(id){return hiddenInMode(id)?' (not shown in this mode)':'';}
 // COPY ALL takes the boxes that are shown. When it leaves out a filled one, the
-// line under the button names it. boxes: [id, name]. -> the texts by id.
+// line under the button names it. A box a round is running on gives the text it
+// held before (v41.33). boxes: [id, name]. -> the texts by id.
 function takeShown(boxes,line){
   const texts={},left=[];
-  boxes.forEach(([id,name])=>{const text=v(id);if(text&&hiddenInMode(id)){left.push(name);texts[id]='';}else texts[id]=text;});
+  boxes.forEach(([id,name])=>{const text=settledText(g(id)).trim();if(text&&hiddenInMode(id)){left.push(name);texts[id]='';}else texts[id]=text;});
   showReplyNote(line,left.length?'Left out, because this mode does not show '+(left.length>1?'them':'it')+': '+left.join(', ')+'.':'');
   return texts;
 }

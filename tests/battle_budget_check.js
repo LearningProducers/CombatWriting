@@ -69,7 +69,7 @@ var page={
   },
   AbortController:AbortController,
   CW_CONTEXT:'',
-  synthFdEnabled:false,
+  synthFdEnabled:false, overlaySourceId:null,
   ollamaMode:false,
   groqMemoryEnabled:false,
   groqMemory:{a:[],b:[],c:[]},
@@ -84,7 +84,7 @@ var source=[
   'limitGroqRun','groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','readStoredSlotModel','getSlotModel',
   'getSlotConfig','getModelLabel','getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens',
   'getMaxTokens','groqBudgetError','fireGroqBattle',
-  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText','failModelRun','landModelRun','showReplyNote','groqAnswer','groqDraftHash'
+  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','showRoundOn','stopModelRuns','settledText','failModelRun','landModelRun','showReplyNote','groqAnswer','groqDraftHash'
 ].map(extractFn)).join('\n');
 var app=new Function(names.join(','),
   'var MODEL_CONFIG={};\n'+source+
