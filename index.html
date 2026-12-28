@@ -2652,7 +2652,7 @@ let pollTimer=null;
 //   waiting    the waiting line the field shows meanwhile
 //   btn, label, abortBtn   the fire button, its own text, the cancel button
 //   stop       the AbortController of its fetch
-//   timer      a staggered start's timer
+//   timer      a staggered start's timer, or a Groq request's time limit
 var modelRuns = [];
 
 function openModelRun(slot,outEl,btn,abortBtn){
@@ -2699,6 +2699,16 @@ function failModelRun(run,message){
   endModelRun(run,waits?run.before:undefined);
   if(message&&run.outEl)showReplyNote(run.outEl.id,(run.reader?run.reader+', ':'')+(GROQ_STAGE_LABELS[run.stage]||'round')+': '+message,run.key);
   return true;
+}
+// v41.33 — A Groq request has two minutes, counted until its answer has been
+// read whole: the timer goes with the run, in endModelRun. Then the request is
+// stopped, and an answer that comes later finds its run gone and is not used.
+// Called anew for each request of a round, so a retry has two of its own. The
+// offline model has no limit: its answers take minutes.
+function limitGroqRun(run){
+  if(!isModelRunOpen(run))return;
+  if(run.timer)clearTimeout(run.timer);
+  run.timer=setTimeout(()=>stopModelRuns(r=>r===run,'Groq did not answer in 2 minutes. Your text is safe. Press the button to try again.'),2*60*1000);
 }
 // Ends a request with its reply: the field gets text, and the record says who
 // gave it. draft is the version of the draft it read, or null.
@@ -6220,6 +6230,7 @@ async function healGroqSlot(slot, key, deadModel, wanted){
 // this tab or another, or no model is left.
 async function groqRunMoved(run, model, mc){
   var ended=false;
+  limitGroqRun(run);
   // Asked before the catalog is read and again before the answer is used. A
   // person who switches a slot off leaves its model in place. A slot that a
   // catalog read leaves with no model is switched off by the page: that round
@@ -7160,6 +7171,7 @@ async function fireGroq(slot,first){
   try{
     var messages=buildGroqMessages(slot,systemPrompt,prompt,stage,draftText,asked.memory);
     showGroqMemorySent(slot,messages.memory);
+    limitGroqRun(run);
     var resp=await fetch('https://api.groq.com/openai/v1/chat/completions',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
@@ -7277,6 +7289,7 @@ async function fireGroqCustom(slot,customPrompt,sm,ctx,impressionsOnly,first){
   try{
     var messages=buildGroqMessages(slot,systemPrompt,fullPrompt,stage,draftText,asked.memory);
     showGroqMemorySent(slot,messages.memory);
+    limitGroqRun(run);
     var resp=await fetch('https://api.groq.com/openai/v1/chat/completions',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
@@ -7408,6 +7421,7 @@ async function fireGroqBattle(slot,fieldId,first){
   try{
     var messages=buildGroqMessages(slot,systemPrompt,userMsg,stage,draftText,asked.memory);
     showGroqMemorySent(slot,messages.memory);
+    limitGroqRun(run);
     var resp=await fetch('https://api.groq.com/openai/v1/chat/completions',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},

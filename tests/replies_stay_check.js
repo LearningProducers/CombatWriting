@@ -28,6 +28,10 @@
 //      as validated and leaves the catalog alone.
 //   7. The waiting line is never saved as an answer, and closing the
 //      expanded field does not put it back over a reply.
+//   8. A Groq request, Sparring and Battle, that has not been answered whole
+//      after two minutes is stopped: the earlier text and the button come
+//      back, the line beside the box says so, and an answer that comes later
+//      is not used. Each request of a retried round has its own two minutes.
 //
 // What it does not pin: a real browser, the look of the page, and what Groq
 // or Ollama really answer.
@@ -366,6 +370,61 @@ function good(r){r.answer(200,{choices:[{message:{content:REPLY}}],message:{cont
     tab.el('field-overlay-textarea').value='Typed in the expanded field.';
     tab.app.closeFieldOverlay();
     expect('7. what is typed in the expanded field is kept',tab.el('r-x1').value,'Typed in the expanded field.');
+  });
+
+  // 8. A round that gets no answer ends after two minutes.
+  var LATE='Groq did not answer in 2 minutes. Your text is safe. Press the button to try again.';
+  var EARLIER='Invented earlier text.', TWO=120000;
+  var GROQ_PATHS=PATHS.slice(0,3);
+  function note(tab,id){return tab.el('reply-note-'+id).textContent;}
+  function late(tab,id){return note(tab,id).slice(-LATE.length)===LATE;}
+  for(const p of GROQ_PATHS)for(const stuck of ['no answer at all','headers and no body'])for(const deaf of [false,true]){
+    var name='8. '+p[0]+', '+stuck+(deaf?', and the answer in after all':'');
+    await group(name,async function(){
+      var tab=await open(), id=p[1], button=tab.el(p[2]), was=button.textContent;
+      tab.el(id).value=EARLIER; tab.app.onFC(); tab.advance(3000); tab.deaf=deaf;
+      p[3](tab); await tab.settle(); var r=chats(tab)[0];
+      if(stuck!=='no answer at all'){r.headers(200);await tab.settle();}
+      tab.advance(TWO-1000); await tab.settle();
+      expect(name+': it still waits a second before the limit',[WAITING.test(tab.el(id).value),button.disabled,r.aborted===true],[true,true,false]);
+      tab.advance(1000); await tab.settle();
+      expect(name+': at the limit the request is stopped, the earlier text and the button are back, and the line says so',
+        [r.aborted===true,tab.el(id).value,button.disabled,button.textContent===was,late(tab,id)],[true,EARLIER,false,true,true]);
+      if(deaf){
+        var saved=JSON.stringify([tab.read('groqMemory'),tab.store.cw_slots_v1]);
+        if(r.body)r.body({choices:[{message:{content:REPLY}}]}); else good(r);
+        await tab.settle(); tab.advance(3000);
+        expect(name+': an answer that comes later is not used',[tab.el(id).value,JSON.stringify([tab.read('groqMemory'),tab.store.cw_slots_v1])===saved,late(tab,id)],[EARLIER,true,true]);
+      }
+      tab.deaf=false; p[3](tab); await tab.settle(); good(chats(tab)[1]); await tab.settle(); tab.advance(TWO*2);
+      expect(name+': pressed again it works, and nothing stops it later',[tab.el(id).value,button.disabled,note(tab,id)],[REPLY,false,'']);
+    });
+  }
+  await group('8. a 404 on the way',async function(){
+    var tab=await open(); tab.el('r-x1').value=EARLIER;
+    tab.app.fireGroq('a'); await tab.settle(); tab.advance(TWO-1000);
+    chats(tab)[0].answer(404,{error:{message:'invented error'}}); await tab.settle();
+    tab.advance(TWO-1000); await tab.settle();
+    expect('8. after a 404 the read of the model list has two minutes of its own',WAITING.test(tab.el('r-x1').value),true);
+    tab.advance(1000); await tab.settle();
+    expect('8. and then the round ends too',[tab.el('r-x1').value,tab.el('groq-fire-a').disabled,late(tab,'r-x1')],[EARLIER,false,true]);
+    tab=await open(); tab.app.fireGroq('a'); await tab.settle(); tab.advance(TWO-1000);
+    chats(tab)[0].answer(404,{error:{message:'invented error'}}); await tab.settle();
+    catalogs(tab)[0].answer(200,{data:MODELS_AFTER}); await tab.settle(); tab.advance(TWO-1000);
+    expect('8. so has the second request, on the next model',[chats(tab).length,WAITING.test(tab.el('r-x1').value)],[2,true]);
+    tab.advance(1000); await tab.settle();
+    expect('8. which ends at its own limit',[tab.el('r-x1').value,tab.el('groq-fire-a').disabled,late(tab,'r-x1')],['',false,true]);
+  });
+  await group('8. a person cancels, or the project changes',async function(){
+    var tab=await open(); tab.app.fireGroq('a'); await tab.settle(); tab.app.abortGroq('a'); await tab.settle();
+    var said=note(tab,'r-x1'); tab.advance(TWO*2); await tab.settle();
+    expect('8. a cancelled round is not said to be late',[note(tab,'r-x1')===said,late(tab,'r-x1')],[true,false]);
+    tab=await open(); tab.app.fireGroq('a'); await tab.settle(); tab.app.newSession(); tab.advance(TWO*2); await tab.settle();
+    expect('8. nor does a round of another project speak in the new one',[tab.el('r-x1').value,note(tab,'r-x1')],['','']);
+  });
+  await group('8. the offline model has no such limit',async function(){
+    var tab=await open(); tab.app.fireSparring(); await tab.settle(); tab.advance(TWO*5); await tab.settle();
+    expect('8. an offline round, which takes minutes, is not stopped',WAITING.test(tab.el('ollama-sparring-resp').value),true);
   });
 
   finished=true;

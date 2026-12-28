@@ -109,7 +109,7 @@ function run(page,code){
 //   tab.app[name]    each page function named in names
 //   tab.read(code)   the value of an expression inside the page's script
 //   tab.el(id)       an element; an id the markup does not have gives null to the page
-//   tab.requests     each fetch, held open: {url,opts,open,answer(status,data),text(status,text),garble(status),fail(error)}
+//   tab.requests     each fetch, held open: {url,opts,open,answer(status,data),headers(status) then body(data),text(status,text),garble(status),fail(error)}
 //   tab.voices       the voices the browser offers; tab.spoken what was read aloud, and by which
 //   tab.copied       the last text the page put on the clipboard
 //   tab.advance(ms)  moves the clock; a timer runs only then
@@ -219,12 +219,21 @@ function whole(html,store,names,session,location,blocked){
           r.open=false;
           done({status:status,ok:status>=200&&status<300,json:function(){return Promise.reject(new SyntaxError('fixture: not JSON'));},text:function(){return Promise.resolve('<html>fixture</html>');}});
         };
+        // The headers arrive and the body does not, until r.body(data).
+        r.headers=function(status){
+          r.open=false;
+          var stuck=new Promise(function(ok,no){r.body=function(data){ok(data);};r.cut=no;});
+          stuck.catch(function(){});
+          done({status:status,ok:status>=200&&status<300,json:function(){return stuck;},text:function(){return stuck.then(JSON.stringify);}});
+        };
         r.fail=function(e){r.open=false;fail(e);};
         var signal=r.opts.signal;
         if(signal)signal.addEventListener('abort',function(){
           r.aborted=true;
+          var e=new Error('fixture: aborted');e.name='AbortError';
+          if(!tab.deaf&&r.cut)r.cut(e);
           if(tab.deaf||!r.open)return;
-          var e=new Error('fixture: aborted');e.name='AbortError';r.fail(e);
+          r.fail(e);
         });
         tab.requests.push(r);
       });
