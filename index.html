@@ -9,7 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.32 · Two sentences say what the app does (2026-12-27)                   ║
+║  v41.33 · Seven faults a stranger can meet are mended (2026-12-28)           ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -212,6 +212,9 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
 .tab-panel.active { display:block; width:100%; }
 #restore-banner { display:none; background:#00c9a711; border-bottom:1px solid #00c9a733; color:var(--teal); font-size:calc(10px * var(--text-scale, 1)); letter-spacing:1px; padding:7px 24px; text-align:center; }
 #restore-banner.show { display:block; }
+/* v41.33 — the line that stays while the browser refuses to keep anything */
+#storage-blocked { display:none; background:#2a0d0d; border-bottom:2px solid var(--red); color:var(--text-bright); font-size:calc(12px * var(--text-scale, 1)); line-height:1.6; padding:10px 24px; text-align:center; }
+#storage-blocked.show { display:block; }
 /* OLLAMA MODE BANNER */
 #ollama-mode-banner { display:none; background:#22c55e0d; border-bottom:1px solid #22c55e33; color:var(--ollama); font-size:calc(10px * var(--text-scale, 1)); letter-spacing:1px; padding:7px 24px; text-align:center; }
 #ollama-mode-banner.show { display:block; }
@@ -342,12 +345,14 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
 .card-steps { font-size:calc(11px * var(--text-scale, 1)); color:#333; letter-spacing:1px; }
 .card-body { padding:14px 16px; }
 /* v41.27 — the first step: one line and one button, first in the Strategy card.
-   updateGroqBtn fills it; it is gone once the crew is armed, and in offline mode. */
-#first-step { display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-bottom:14px; padding:10px 12px; background:#7c6af70f; border:1px solid #7c6af744; border-left:3px solid var(--purple); border-radius:3px; }
-#first-step-text { flex:1 1 240px; font-size:calc(12px * var(--text-scale, 1)); line-height:1.6; letter-spacing:0.3px; color:var(--text-bright); }
-#first-step-btn { flex:0 0 auto; padding:7px 12px; background:#7c6af733; border:1px solid var(--purple); color:#fff; white-space:nowrap; }
-#first-step-btn:hover { background:#7c6af755; }
+   v41.33 — Sparring and Battle open with one too (.crew-step). showFirstSteps
+   fills them. In offline mode none shows. */
+#first-step, .crew-step { display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-bottom:14px; padding:10px 12px; background:#7c6af70f; border:1px solid #7c6af744; border-left:3px solid var(--purple); border-radius:3px; }
+#first-step-text, .crew-step span { flex:1 1 240px; font-size:calc(12px * var(--text-scale, 1)); line-height:1.6; letter-spacing:0.3px; color:var(--text-bright); }
+#first-step-btn, .crew-step button { flex:0 0 auto; padding:7px 12px; background:#7c6af733; border:1px solid var(--purple); color:#fff; white-space:nowrap; }
+#first-step-btn:hover, .crew-step button:hover { background:#7c6af755; }
 body.ollama-mode #first-step { display:none !important; }
+body.ollama-mode .crew-step { display:none !important; }
 /* v41.28 — a text too long for one round: one line under the Context Brief and
    one under the Final Draft, shown by showDraftLimits only while the text is
    over the limit. The cut is the crew's, so offline mode hides both. */
@@ -573,6 +578,7 @@ body.ollama-mode .battle-prompt-static.battle-crew-armed-only { display:flex !im
   resize:none; outline:none; line-height:1.8;
 }
 #field-overlay-textarea::placeholder { color:var(--dim); }
+#field-overlay-textarea:read-only { opacity:0.65; }
 #field-overlay-footer {
   display:flex; align-items:center; justify-content:flex-end; gap:10px;
   padding:10px 20px; border-top:1px solid var(--paper-line); flex-shrink:0;
@@ -1771,9 +1777,10 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </head>
 <body>
 
+<div id="storage-blocked">THIS BROWSER BLOCKS SAVING. What you type here is gone when you close the page. Allow site data for this page, or open it in another browser.</div>
 <div id="restore-banner">⚡ SESSION RESTORED FROM LAST SAVE</div>
 <div id="ollama-mode-banner">⬤ OFFLINE AI ACTIVE — SINGLE MODEL</div>
-<div id="ollama-cors-note">⚠ <span id="ollama-cors-name">Dolphin3</span> not responding? Restart Ollama with: <strong id="ollama-cors-cmd">OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve</strong></div>
+<div id="ollama-cors-note">⚠ <span id="ollama-cors-name">Dolphin3</span> not responding? Restart Ollama with: <strong id="ollama-cors-cmd">OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve</strong> <span id="ollama-star-note"></span></div>
 <div id="ollama-capability-disclosure">⚠ <strong>Dolphin3 (8B local model)</strong> is reliable for structural critique, S/N analysis, red flag checks, and gauntlet decisions. For factual claims, named entities, and substantive content production, verify against the Groq crew or external sources.</div>
 
 <!-- OLLAMA SETUP DRAWER -->
@@ -1803,6 +1810,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
           <span class="setup-cmd" id="ollama-serve-cmd">OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve</span>
           <button class="setup-cmd-copy" onclick="copyCmd(this)">COPY</button>
         </div>
+        <div class="setup-step-text" id="ollama-star-setup" style="margin-top:8px;"></div>
       </div>
       <div class="setup-step">
         <div class="setup-step-num">STEP 3 — DURING THE SESSION</div>
@@ -1810,10 +1818,10 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
       </div>
       <div class="setup-step">
         <div class="setup-step-num">STEP 4 — ENDING THE SESSION</div>
-        <div class="setup-step-text"><strong>Close the Terminal window</strong> when done. That stops the server completely. Nothing runs in the background after that. The Ollama button will return to gray.</div>
+        <div class="setup-step-text"><strong>Close the Terminal window</strong> when done. That stops this server. The Ollama app itself may start again the next time you log in. The Ollama button will return to gray.</div>
       </div>
     </div>
-    <div class="setup-footer-note">No model loaded? Run: <span>ollama pull dolphin3</span> &nbsp;·&nbsp; Check loaded models: <span>ollama list</span> &nbsp;·&nbsp; Security: only active while Terminal is open, no background exposure after close.</div>
+    <div class="setup-footer-note">No model loaded? Run: <span>ollama pull dolphin3</span> &nbsp;·&nbsp; Check loaded models: <span>ollama list</span> &nbsp;·&nbsp; Security: this command runs only while its Terminal window is open. The Ollama app is separate: it starts again when you log in, unless you turn that off.</div>
   </div>
 </div>
 
@@ -1870,7 +1878,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.32</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.33</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1879,7 +1887,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.32</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.33</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -1936,6 +1944,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
     <div class="stage-card" id="card-SPARRING">
       <div class="card-header" id="header-SPARRING"><div class="card-dot" id="dot-SPARRING"></div><div class="card-label" id="label-SPARRING">SPARRING</div><button class="stage-clear-btn" onclick="clearSparringStage()" title="Clear all Sparring fields">CLEAR ALL</button><div style="flex:1"></div><div class="groq-status-dot" id="groq-dot" title="Groq not configured"></div><button id="groq-arm-btn" class="hbtn groq-arm-btn" style="display:none" onclick="toggleGroqArmed()">ARM GROQ CREW</button><button class="focus-btn" onclick="focusStage('SPARRING',this)" title="Expand">⛶</button></div>
       <div class="card-body">
+        <div class="crew-step" id="crew-step-sparring"><span id="crew-step-text-sparring">NO CREW YET: one free Groq key gives you two AI readers.</span><button id="crew-step-btn-sparring" class="hbtn" onclick="firstStepGo()">SET UP THE CREW</button></div>
 
         <!-- CREW MODE -->
         <div class="crew-section-label crew-only crew-tier1 r-rounds-header">
@@ -2020,6 +2029,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
     <div class="stage-card" id="card-BATTLE">
       <div class="card-header" id="header-BATTLE"><div class="card-dot" id="dot-BATTLE"></div><div class="card-label" id="label-BATTLE">BATTLE</div><div style="flex:1"></div><button id="battle-arm-header-btn" class="hbtn groq-arm-btn-battle" style="display:none" onclick="toggleGroqArmed()">ARM GROQ CREW</button><button class="focus-btn" onclick="focusStage('BATTLE',this)" title="Expand">⛶</button></div>
       <div class="card-body">
+        <div class="crew-step" id="crew-step-battle"><span id="crew-step-text-battle">NO CREW YET: one free Groq key gives you two AI readers.</span><button id="crew-step-btn-battle" class="hbtn" onclick="firstStepGo()">SET UP THE CREW</button></div>
 
         <!-- FINAL DRAFT — always visible -->
         <div class="field" style="margin-bottom:14px">
@@ -2356,7 +2366,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   <textarea id="field-overlay-textarea" placeholder=""></textarea>
   <div id="field-overlay-footer">
     <div style="display:flex;align-items:center;justify-content:flex-end;padding:10px 20px;">
-      <span style="font-size:9px;letter-spacing:1px;color:var(--muted);">Changes sync automatically to the session field.</span>
+      <span id="field-overlay-state" style="font-size:9px;letter-spacing:1px;color:var(--muted);">Changes sync automatically to the session field.</span>
     </div>
   </div>
 </div><!-- end field-overlay -->
@@ -2513,7 +2523,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.32</span>
+    <span class="ovb-label">Combat Writing v41.33</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2545,7 +2555,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.32';
+const APP_VERSION='v41.33';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -2571,6 +2581,26 @@ const SC={
   BATTLE:{hex:'#e06060',bg:'#e0606011',border:'#e0606066'},
   CHAMPION:{hex:'#d4a843',bg:'#d4a84311',border:'#d4a84366'}
 };
+
+// v41.33 — Storage is tried once, at load, before anything reads it. true when
+// this browser refuses it: a read throws, or nothing is stored and a first
+// write throws. A storage that is full holds something, so it is not this.
+// From then on the page has a storage in which nothing is kept: a read finds
+// nothing and a write throws, as a full one does, so every save still says it
+// failed.
+var storageBlocked=(function(){
+  try{
+    const store=window.localStorage;
+    store.getItem('cw_slots_v1');
+    if(!store.length){store.setItem('cw_try','1');store.removeItem('cw_try');}
+    return false;
+  }catch(_){
+    try{
+      Object.defineProperty(window,'localStorage',{configurable:true,value:{length:0,getItem:()=>null,setItem(){throw new Error('This browser blocks saving.');},removeItem(){}}});
+    }catch(_){}
+    return true;
+  }
+})();
 
 // ─────────────────────────────────────────────
 //  v40.1 — TEXT SCALE STEPPER REMOVED
@@ -2624,7 +2654,7 @@ let pollTimer=null;
 //   waiting    the waiting line the field shows meanwhile
 //   btn, label, abortBtn   the fire button, its own text, the cancel button
 //   stop       the AbortController of its fetch
-//   timer      a staggered start's timer
+//   timer      a staggered start's timer, or a Groq request's time limit
 var modelRuns = [];
 
 function openModelRun(slot,outEl,btn,abortBtn){
@@ -2646,7 +2676,14 @@ function showModelWaiting(run,line){
     showReplyNote(el.id,'');
   }
   run.waiting=line;
-  if(el)el.value=line;
+  if(el){el.value=line;showRoundOn(el);}
+}
+// v41.33 — While a round is open on an answer box nothing can be typed in the
+// box or in its expanded view: the reply would replace it. Called whenever a
+// round on the box starts, lands or ends.
+function showRoundOn(el){
+  el.readOnly=modelRuns.some(r=>r.outEl===el);
+  if(overlaySourceId===el.id)fillFieldOverlay();
 }
 // Ends a request: its field gets text (left alone when text is undefined) and
 // its buttons come back, unless another open request is on the same button.
@@ -2660,7 +2697,10 @@ function endModelRun(run,text){
     if(run.btn){run.btn.disabled=false;run.btn.textContent=run.label;}
     if(run.abortBtn)run.abortBtn.style.display='none';
   }
-  if(run.outEl&&text!==undefined)run.outEl.value=text;
+  if(run.outEl){
+    if(text!==undefined)run.outEl.value=text;
+    showRoundOn(run.outEl);
+  }
   return true;
 }
 // v41.18 — Ends a request that brought no reply: a field still on its waiting
@@ -2672,12 +2712,23 @@ function failModelRun(run,message){
   if(message&&run.outEl)showReplyNote(run.outEl.id,(run.reader?run.reader+', ':'')+(GROQ_STAGE_LABELS[run.stage]||'round')+': '+message,run.key);
   return true;
 }
+// v41.33 — A Groq request has two minutes, counted until its answer has been
+// read whole: the timer goes with the run, in endModelRun. Then the request is
+// stopped, and an answer that comes later finds its run gone and is not used.
+// Called anew for each request of a round, so a retry has two of its own. The
+// offline model has no limit: its answers take minutes.
+function limitGroqRun(run){
+  if(!isModelRunOpen(run))return;
+  if(run.timer)clearTimeout(run.timer);
+  run.timer=setTimeout(()=>stopModelRuns(r=>r===run,'Groq did not answer in 2 minutes. Your text is safe. Press the button to try again.'),2*60*1000);
+}
 // Ends a request with its reply: the field gets text, and the record says who
 // gave it. draft is the version of the draft it read, or null.
 function landModelRun(run,text,draft){
   if(!endModelRun(run,text))return false;
   replyRecords[run.outEl.id]={model:run.model,label:run.reader,stage:run.stage,draft:draft||null,reply:true,given:groqDraftHash(text)};
   replyTexts[run.outEl.id]=run.outEl.value;   // as the box keeps it
+  showRoundOn(run.outEl);   // the expanded view names the model that gave it
   return true;
 }
 // Stops the open requests that which(run) picks.
@@ -2933,18 +2984,16 @@ function detectMobile(){
 // ─────────────────────────────────────────────
 let overlaySourceId=null;
 let overlayOpenedText='';
+let overlayLabel='';
 
 function openFieldOverlay(fieldId, label){
   const source=g(fieldId);
   if(!source)return;
   overlaySourceId=fieldId;
+  overlayLabel=label;
   const overlay=g('field-overlay');
   const ota=g('field-overlay-textarea');
-  // v41.18 — a crew reply is shown under the name of the model that gave it
-  const reader=/^(r|battle-groq)-x/.test(fieldId)?replyReader(fieldId):'';
-  g('field-overlay-label').textContent=!reader?label:/^battle-/.test(fieldId)?reader.toUpperCase()+' — BATTLE':reader;
-  ota.value=source.value;
-  overlayOpenedText=ota.value;
+  fillFieldOverlay();
   ota.placeholder=source.placeholder||'';
   // show prefix toggle only for eligible Battle fields
   const ob=g('overlay-pfx-btn');
@@ -2961,6 +3010,21 @@ function openFieldOverlay(fieldId, label){
   };
   overlay.classList.add('open');
   ota.focus();
+}
+
+// v41.33 — Puts the field's text in the expanded view: when it opens, and when a
+// round on the field starts, lands or ends while it is open. A waiting line is
+// no text, so the view shows what the field held before the round.
+function fillFieldOverlay(){
+  const id=overlaySourceId,source=g(id),ota=g('field-overlay-textarea');
+  // v41.18 — a crew reply is shown under the name of the model that gave it
+  const reader=/^(r|battle-groq)-x/.test(id)?replyReader(id):'';
+  g('field-overlay-label').textContent=!reader?overlayLabel:/^battle-/.test(id)?reader.toUpperCase()+' — BATTLE':reader;
+  const text=settledText(source);
+  if(ota.value!==text)ota.value=text;
+  overlayOpenedText=ota.value;
+  ota.readOnly=modelRuns.some(r=>r.outEl===source);
+  g('field-overlay-state').textContent=ota.readOnly?'A round is running on this box. You can type here when it ends.':'Changes sync automatically to the session field.';
 }
 
 function closeFieldOverlay(){
@@ -2993,7 +3057,7 @@ function cpFieldOverlay(btn){
 
 function clearFieldOverlay(){
   const ota=g('field-overlay-textarea');
-  if(!ota||!ota.value.trim())return;
+  if(!ota||ota.readOnly||!ota.value.trim())return;
   const confirmFields=['sm','final-draft','insights'];
   const labels={'sm':'Source Material','final-draft':'Final Draft','insights':'Key Insights'};
   if(confirmFields.includes(overlaySourceId)){
@@ -3179,6 +3243,17 @@ function ollamaServeCommand(){
 }
 function showOllamaCommand(){
   ['ollama-cors-cmd','ollama-serve-cmd'].forEach(id=>{const el=g(id);if(el)el.textContent=ollamaServeCommand();});
+  ['ollama-star-note','ollama-star-setup'].forEach(id=>{const el=g(id);if(el){el.textContent=ollamaStarNote();el.style.display=el.textContent?'':'none';}});
+}
+// v41.33 — What stands beside the command when it lets every origin in; '' when
+// it lets in this site alone.
+function ollamaStarNote(){
+  return ollamaServeCommand().includes('=*')?'While this window is open, any website you visit may be able to use your local model. Close it when you are done.':'';
+}
+// A message that gives the command, with that sentence at its end, once.
+function withStarNote(message){
+  const note=ollamaStarNote();
+  return note&&!message.includes(note)?message+'\n\n'+note:message;
 }
 
 function copyCmd(btn){
@@ -3515,7 +3590,7 @@ async function fireOllamaCall(systemPrompt,userPrompt,respEl,btn,stage,onStart,f
     if(e.name==='SyntaxError'){
       userMsg='The answer could not be read.';
     } else if(e.name==='TypeError'){
-      userMsg='Cannot reach Ollama.\n\nMost likely fix:\n1. Quit Ollama from the menu bar (top-right of screen)\n2. Open Terminal\n3. Paste and run: '+ollamaServeCommand()+'\n4. Leave Terminal open and try again';
+      userMsg=withStarNote('Cannot reach Ollama.\n\nMost likely fix:\n1. Quit Ollama from the menu bar (top-right of screen)\n2. Open Terminal\n3. Paste and run: '+ollamaServeCommand()+'\n4. Leave Terminal open and try again');
     } else if(e.message && e.message.startsWith('HTTP 404')){
       const other=run.model&&!isDolphin3(run.model)?run.model:'';
       userMsg=(other||'Dolphin3 model')+' not found.\n\nFix: open Terminal and run: ollama pull '+(other||'dolphin3')+'\nThen try again.';
@@ -3549,7 +3624,7 @@ function fireSparring(){
       btn.innerHTML='<span class="spin">⟳</span>&nbsp;ANALYZING...';
     },
     null,
-    err=>`${err}\n\nTroubleshoot:\n1. Is Ollama running? Run: ollama serve\n2. Is OLLAMA_ORIGINS set? Run: ${ollamaServeCommand()}\n3. Is a model loaded? Run: ollama pull dolphin3`
+    err=>withStarNote(`${err}\n\nTroubleshoot:\n1. Is Ollama running? Run: ollama serve\n2. Is OLLAMA_ORIGINS set? Run: ${ollamaServeCommand()}\n3. Is a model loaded? Run: ollama pull dolphin3`)
   );
 }
 
@@ -3719,6 +3794,7 @@ function checkComplete(){
   const st=g('export-status');
   if(st){st.textContent='';st.style.color='';}
   showDraftLimits();
+  showFirstSteps();
 }
 
 function toggleCollapse(bodyId, toggle) {
@@ -3793,7 +3869,7 @@ function showStageTab(stage){
   // focused stage, focusStage() toggles to exit — guard against that by forcing focus.
   if(typeof currentFocus!=='undefined' && currentFocus===stage){
     // Already focused on this stage — nothing to do
-    window.scrollTo(0,0);
+    scrollToStage(stage);
     return;
   }
   var card=document.getElementById('card-'+stage);
@@ -3801,7 +3877,15 @@ function showStageTab(stage){
     var btnEl=card.querySelector('.focus-btn');
     if(typeof focusStage==='function') focusStage(stage, btnEl);
   }
-  window.scrollTo(0,0);
+  scrollToStage(stage);
+}
+// v41.33 — A stage tab brings the page to its top. On a phone the header and
+// the first answer box fill the first screen there, and ▶ A stands under it, so
+// SPARRING brings its own card to the top: box, ▶ A and the line that says what
+// became of a round are then in view together.
+function scrollToStage(stage){
+  var card=g('card-'+stage);
+  window.scrollTo(0,stage==='SPARRING'&&card&&window.innerWidth<=800?window.scrollY+card.getBoundingClientRect().top-8:0);
 }
 function switchTab(name){ showTab(name); }
 
@@ -3810,9 +3894,17 @@ let saveTimer=null;
 const TEXT_FIELDS=FIELDS.filter(id=>!id.startsWith('label-'));
 function pageHasText(){return TEXT_FIELDS.some(id=>settledText(g(id)).trim());}
 let lastSavedSnapshot='';
+let lastSavedText='';   // the same without the crew names (v41.33)
 let isRestoring=false;
-function getFieldsSnapshot(){
-  return FIELDS.map(id=>settledText(g(id))).join('\x01');
+function getFieldsSnapshot(ids=FIELDS){
+  return ids.map(id=>settledText(g(id))).join('\x01');
+}
+function markSaved(){lastSavedSnapshot=getFieldsSnapshot();lastSavedText=getFieldsSnapshot(TEXT_FIELDS);}
+// v41.33 — true when the page holds text this tab has not saved. The page
+// writes the model names into the three crew-name boxes by itself, so what
+// stands in those is no typing.
+function textWaits(){
+  return getFieldsSnapshot(TEXT_FIELDS)!==lastSavedText||(tabSeen==='null'&&pageHasText());
 }
 function onFC(){
   if(isRestoring)return;
@@ -3829,14 +3921,20 @@ function onFC(){
 // only then does SAVED show.
 function autosave(){
   saveTimer=null;
-  const snapshot=getFieldsSnapshot(), slots=ldSlots();
+  const slots=ldSlots();
+  // v41.33 — only a crew name differs here, and another tab has gone on with
+  // this project: there is nothing of this tab's to keep.
+  if(!textWaits()&&slotChanged(slots[getActiveSlot()])){
+    markSaved();g('save-dot').className='save-dot';
+    return true;
+  }
   const idx=slots.some(s=>s)||slotChanged(null)?getActiveSlot():0;
   // An empty page takes no slot of its own; a project emptied by hand is saved empty.
   const ok=(pageHasText()||slots[idx])
     ?saveCurrentToSlot(idx,'(untitled)')
     :(putStored('cw_session_v6',sessionText(captureCurrentState(),idx))||saveFailed());
   if(!ok)return false;
-  lastSavedSnapshot=snapshot;
+  markSaved();
   problemTold='';
   endSaveWarning();
   showSaveState('SAVED','saved',2500);
@@ -3851,14 +3949,15 @@ function timedSave(){
 // Saves what is typed and not saved yet. -> false when that fails: the caller
 // then leaves the project open.
 function savePending(){
+  // A save on its way goes now, for a crew name typed by hand too.
+  const onItsWay=!!saveTimer;
   if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
-  const saved=getFieldsSnapshot()===lastSavedSnapshot&&!(tabSeen==='null'&&pageHasText());
-  return isRestoring||saved||autosave();
+  return isRestoring||!(onItsWay||textWaits())||autosave();
 }
 // Another project is on the page and in storage: nothing is waiting to be saved.
 function nothingPending(){
   if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
-  lastSavedSnapshot=getFieldsSnapshot();
+  markSaved();
   endSaveWarning();
 }
 let saveStateTimer=null;
@@ -3879,6 +3978,7 @@ function showSaveState(text,dotClass,ms){
 // another slot may have failed with the open project saved: then there is none.
 function restSaveLabel(text){
   if(saveWarning&&pageIsSaved())saveWarning='';
+  if(storageBlocked)saveWarning='NOT SAVED';   // v41.33 — nothing ever is
   const lbl=g('save-lbl');
   lbl.style.color=saveWarning?'var(--red)':'';lbl.textContent=saveWarning||text;
 }
@@ -3892,10 +3992,11 @@ function pageIsSaved(){
   if(slot==null)return !pageHasText();
   return !isDamagedSlot(slot)&&TEXT_FIELDS.every(id=>(slot.state[id]||'')===settledText(g(id)));
 }
-const STORAGE_FULL='Storage is full. This project is not saved and stays open.';
+const STORAGE_WHY=storageBlocked?'This browser blocks saving.':'Storage is full.';
+const STORAGE_FULL=STORAGE_WHY+' This project is not saved and stays open.';
 let saveProblem='';   // why the last save failed, in one line for the person
 let problemTold='';
-function saveFailed(){saveProblem=STORAGE_FULL;showSaveState('⚠ SAVE FAILED — STORAGE FULL','',6000);return false;}
+function saveFailed(){saveProblem=STORAGE_FULL;showSaveState(storageBlocked?'NOT SAVED':'⚠ SAVE FAILED — STORAGE FULL','',6000);return false;}
 
 function exportAll(){
   // v41.15 — One snapshot: the session in the file and the open project's slot
@@ -3964,8 +4065,7 @@ function importState(evt){
       }
       const st=sess;
       // v41.15 — The file goes to storage first, all of it or nothing, and
-      // then to the page. The open project's slot takes the session's text, so
-      // both say the same. A session with no slot list takes an empty slot.
+      // then to the page. A session with no slot list takes an empty slot.
       const hasText=TEXT_FIELDS.some(id=>st[id]&&st[id].trim());
       // The open project stays where it is saved, so what is typed goes there first.
       if(!raw.slots&&hasText&&!savePending()){alert(saveProblem);return;}
@@ -3990,21 +4090,46 @@ function importState(evt){
           if(!confirm('All slots full. Overwrite slot '+(idx+1)+'?'))return;
         }
       }
+      // v41.33 — A file from before v41.15 can hold an open text that is not the
+      // text of the slot it points at, and nothing in it says whether the two
+      // are one project. So no text is written over: only a session that holds
+      // every text of its slot takes the slot. asSaved: the slot opens as the
+      // file holds it. apart: what the page says when both are kept.
+      const name=(st['project-title-input']||'').trim()||'Untitled';
+      let asSaved=false,apart='';
+      if(raw.slots){
+        const box=(state,id)=>(state[id]||'').trim();
+        const same=s=>!!s&&TEXT_FIELDS.every(id=>box(s.state,id)===box(st,id));
+        const goesIn=s=>!s||TEXT_FIELDS.every(id=>box(st,id).includes(box(s.state,id)));
+        const twin=same(slots[idx])?idx:slots.findIndex(same);
+        if(!hasText)asSaved=true;
+        else if(twin>=0){idx=twin;asSaved=true;}
+        else if(!goesIn(slots[idx])){
+          const free=firstEmptySlot(slots);
+          if(free>=0){
+            idx=free;
+            apart='The text that was open, "'+name+'", differed from its saved project. Both are kept: it is now in slot '+(idx+1)+'.';
+          } else {
+            if(!confirm('This file also holds the text that was open, "'+name+'", and all five slots are full. Import the five saved projects without it? The file keeps it. Cancel imports nothing.'))return;
+            asSaved=true;
+          }
+        }
+      }
       if(raw.slots)slots.forEach(s=>{if(s)markImportedNotes(s.state);});
       const opens=!!raw.slots||hasText, held=raw.slots?slots[idx]:null;
       const state=Object.assign({},held?held.state:markImportedNotes(st.__groqMemoryA||st.__groqMemoryB
         ?{__groqMemoryA:st.__groqMemoryA,__groqMemoryB:st.__groqMemoryB,__groqDraftsA:st.__groqDraftsA,__groqDraftsB:st.__groqDraftsB}:{}));
       if(!held&&st.__replies)state.__replies=st.__replies;
-      FIELDS.forEach(id=>{if(st[id]!==undefined)state[id]=st[id];});
+      if(!asSaved)FIELDS.forEach(id=>{if(st[id]!==undefined)state[id]=st[id];});
       const writes=[];
       if(raw.vault)writes.push(['cw_vault_v5',JSON.stringify(raw.vault)]);
       if(raw.canon)writes.push(['cw_canon_v5',JSON.stringify(raw.canon)]);
       if(opens){
         while(slots.length<=idx)slots.push(null);
-        if(held||hasText)slots[idx]=held?Object.assign({},held,{state}):{state,title:st['project-title-input']||'Untitled',ts:ts(),u:Date.now()};
+        if(!asSaved&&(held||hasText))slots[idx]=held?Object.assign({},held,{state,title:name}):{state,title:name,ts:ts(),u:Date.now()};
         writes.push([SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(idx)],['cw_session_v6',sessionText(state,idx)]);
       }
-      if(!putAllStored(writes)){saveFailed();alert('Storage is full. Nothing was imported.');return;}
+      if(!putAllStored(writes)){saveFailed();alert(STORAGE_WHY+' Nothing was imported.');return;}
       if(raw.vault)renderVault();
       if(raw.canon)renderCanon();
       if(opens){
@@ -4020,6 +4145,7 @@ function importState(evt){
       }
       checkComplete();
       showSaveState('IMPORTED','saved',3000);
+      if(apart)alert(apart);
     }catch(err){alert('Invalid file.');}
   };
   r.readAsText(file);evt.target.value='';
@@ -4033,8 +4159,8 @@ function clearSession(){
   const slots=ldSlots(),was=getActiveSlot(),changed=slotChanged(slots[was]);
   if(!changed&&!isDamagedSlot(slots[was]))slots[was]=null;
   const free=firstEmptySlot(slots),idx=free<0?was:free;
-  // a list that cannot be read stays as it is
-  if(!listDamaged(SLOTS_KEY)&&!putAllStored([[SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(idx)]])){saveFailed();alert(STORAGE_FULL);return;}
+  // a list that cannot be read stays as it is, and a browser that blocks saving holds none
+  if(!storageBlocked&&!listDamaged(SLOTS_KEY)&&!putAllStored([[SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(idx)]])){saveFailed();alert(STORAGE_FULL);return;}
   dropSession(was);
   standOnSlot(idx,null);
   leaveProject();
@@ -4142,10 +4268,11 @@ function hiddenInMode(id){
 // The print and the .txt hold every filled box; a hidden one says so.
 function hiddenMark(id){return hiddenInMode(id)?' (not shown in this mode)':'';}
 // COPY ALL takes the boxes that are shown. When it leaves out a filled one, the
-// line under the button names it. boxes: [id, name]. -> the texts by id.
+// line under the button names it. A box a round is running on gives the text it
+// held before (v41.33). boxes: [id, name]. -> the texts by id.
 function takeShown(boxes,line){
   const texts={},left=[];
-  boxes.forEach(([id,name])=>{const text=v(id);if(text&&hiddenInMode(id)){left.push(name);texts[id]='';}else texts[id]=text;});
+  boxes.forEach(([id,name])=>{const text=settledText(g(id)).trim();if(text&&hiddenInMode(id)){left.push(name);texts[id]='';}else texts[id]=text;});
   showReplyNote(line,left.length?'Left out, because this mode does not show '+(left.length>1?'them':'it')+': '+left.join(', ')+'.':'');
   return texts;
 }
@@ -4477,6 +4604,10 @@ function firstEmptySlot(slots) {
 // wrote it, as text; 'null' for an empty slot, null before the first read.
 var tabSlot = null;
 var tabSeen = null;
+// v41.33 — the slot a save moved this tab's project off, because another tab
+// had changed it there: that tab's version stays in it. null when none did,
+// and again once this tab stands on another project.
+var tabLeft = null;
 function getActiveSlot() {
   if (tabSlot !== null) return tabSlot;
   let idx = null;
@@ -4496,13 +4627,16 @@ function keepTabSlot(idx) {
 }
 function stateText(slot) { return JSON.stringify(slot && !isDamagedSlot(slot) ? slot.state : null); }
 // This tab now has the project slot holds on its page, or an empty slot.
-function standOnSlot(idx, slot) { keepTabSlot(idx); tabSeen = stateText(slot); }
+function standOnSlot(idx, slot) { keepTabSlot(idx); tabSeen = stateText(slot); tabLeft = null; }
 // true when another tab has changed this tab's project since this tab last
-// read or wrote it. The same change made in both is none.
+// read or wrote it. The same change made in both is none. v41.33 — nor is a
+// crew name: the page of each tab writes those by itself.
 function slotChanged(slot, state) {
-  const now = stateText(slot);
-  return tabSeen !== null && now !== tabSeen && now !== JSON.stringify(state || 0);
+  const now = noCrewNames(stateText(slot));
+  return tabSeen !== null && now !== noCrewNames(tabSeen) && now !== noCrewNames(JSON.stringify(state || 0));
 }
+// A stored state, as text, without the three crew-name boxes.
+function noCrewNames(text) { return JSON.stringify(JSON.parse(text), (key, x) => /^label-x[123]$/.test(key) ? undefined : x); }
 // The session names its slot, so a tab opens it only for that slot.
 function sessionText(state, idx) { return JSON.stringify(Object.assign({}, state, { __slot: idx })); }
 function dropSession(idx) {
@@ -4561,6 +4695,7 @@ function saveCurrentToSlot(idx, noTitle) {
   if (!setActiveSlot(idx)) return false;
   if (!svSlots(slots)) { setActiveSlot(was); return false; }
   tabSeen = JSON.stringify(state);
+  if (idx !== was) tabLeft = moved ? was : null;
   if (slotsShown) slotsShown[idx] = JSON.stringify(slots[idx]);
   // also keep legacy key in sync
   const ok = putStored('cw_session_v6', sessionText(state, idx));
@@ -4728,13 +4863,25 @@ function saveToSlotConfirm(idx) {
 
 function newSession() {
   if (!confirm('Save current session to active slot and start a new session?')) return;
-  if (!saveCurrentToSlot(getActiveSlot())) { alert(saveProblem); return; }
+  // v41.33 — A tab that typed nothing, on a project another tab has gone on
+  // with, has nothing of its own while the slot still holds every text on its
+  // page: it saves nothing, so no copy is made. When the slot holds another
+  // text or none (a word changed inside, another project saved over it, the
+  // project deleted), this page has the only copy, and it is saved first.
+  const stood = getActiveSlot(), there = ldSlots()[stood];
+  const behind = !textWaits() && slotChanged(there) && !!there && !isDamagedSlot(there)
+    && TEXT_FIELDS.every(id => (there.state[id] || '').includes(settledText(g(id))));
+  if (!behind && !saveCurrentToSlot(stood)) { alert(saveProblem); return; }
   const activeIdx = getActiveSlot();
   const slots = ldSlots();
   let newIdx = firstEmptySlot(slots);
   if (newIdx === -1) {
-    // all full — use next slot after active
-    newIdx = nextFullSlot(slots, activeIdx);
+    // all full — use next slot after active. v41.33 — When a save moved this
+    // project off a slot another tab changed, now or earlier, the count starts
+    // at that slot, and the slot the project went to is passed over: neither
+    // tab's text is the one asked for.
+    newIdx = nextFullSlot(slots, tabLeft === null ? activeIdx : tabLeft);
+    if (tabLeft !== null && newIdx === activeIdx) newIdx = nextFullSlot(slots, activeIdx);
     if (!confirm('All slots full. Overwrite slot ' + (newIdx + 1) + '?')) { closeSlotsOverlay(); return; }
   }
   if (!setActiveSlot(newIdx)) { alert(STORAGE_FULL); return; }
@@ -4981,12 +5128,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download=got[1]===APP_VERSION?'CombatWriting_v41.32.html':`CombatWriting_${got[1]}.html`;
+    a.download=got[1]===APP_VERSION?'CombatWriting_v41.33.html':`CombatWriting_${got[1]}.html`;
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.32.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.33.html to your device.');
   }
 }
 
@@ -5310,7 +5457,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.32']
+    ['App','Combat Writing v41.33']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5627,7 +5774,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.32\n`;
+  out+=`App:               Combat Writing v41.33\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
@@ -5694,6 +5841,7 @@ function downloadTxtSummary(){
   isMobile=detectMobile();
   updateOllamaBtn();
   showOllamaCommand();
+  if(storageBlocked){g('storage-blocked').classList.add('show');restSaveLabel('');}
 
   // v41.27 — look for Ollama at load only where this browser has found it before
   if(ollamaSeenBefore())startOllamaPoll();
@@ -5743,7 +5891,7 @@ function downloadTxtSummary(){
   try{renderCanon();}catch(_){}
   // v33.2: sn-ratio and red-flag textareas are scratchpads — start empty, no pre-population
   isRestoring=false;
-  lastSavedSnapshot=getFieldsSnapshot();
+  markSaved();
 })();
 
 // ─────────────────────────────────────────────
@@ -6049,9 +6197,11 @@ function groqRequestBody(model, mc, messages, maxTokens, temperature){
 // the key was removed or replaced, or the round that asked has ended.
 // v41.22: -> '' when all that happened, else what kept it from happening, in
 // one line for the person. Only a 401 is a bad key.
-async function readGroqCatalog(key, wanted){
-  var resp, data;
-  try { resp=await fetch(GROQ_CATALOG_URL,{headers:{'Authorization':'Bearer '+key}}); }
+// v41.33: signal, when given, stops the request and the reading of its answer.
+async function readGroqCatalog(key, wanted, signal){
+  var resp, data, ask={headers:{'Authorization':'Bearer '+key}};
+  if(signal) ask.signal=signal;
+  try { resp=await fetch(GROQ_CATALOG_URL,ask); }
   catch(e){ return 'No connection to Groq. Check the internet and try again.'; }
   if(resp.status===401) return 'Invalid key \u2014 try again';
   if(resp.status===403) return 'Groq does not let this key read its model list (403). Check the key\'s permissions in the Groq console.';
@@ -6137,6 +6287,7 @@ async function healGroqSlot(slot, key, deadModel, wanted){
 // this tab or another, or no model is left.
 async function groqRunMoved(run, model, mc){
   var ended=false;
+  limitGroqRun(run);
   // Asked before the catalog is read and again before the answer is used. A
   // person who switches a slot off leaves its model in place. A slot that a
   // catalog read leaves with no model is switched off by the page: that round
@@ -6815,12 +6966,29 @@ async function saveGroqKey(){
   var wanted=function(){return check===groqKeyCheck&&(!input||input.value.trim()===key);};
   // v41.8: the key is validated by reading the catalog with it, which also
   // rebuilds the registry and the slots; no completion is spent on a ping.
-  var refused=await readGroqCatalog(key,wanted);
+  // v41.33 — The check has two minutes, counted until Groq's answer has been
+  // read whole. Then the request is stopped, the key stays in its box, the
+  // button comes on and the line says so. The check is no longer the newest
+  // one, so an answer that comes later saves nothing. A check that a newer one
+  // or a removed key has ended is stopped too, and says nothing.
+  var stop=new AbortController();
+  var limit=setTimeout(function(){
+    stop.abort();
+    if(check!==groqKeyCheck)return;
+    groqKeyCheck++;
+    if(btn){btn.disabled=false;btn.textContent='SAVE KEY';}
+    if(status){status.textContent='Groq did not answer in 2 minutes. Press SAVE KEY to try again.';status.className='groq-key-status err';}
+  },2*60*1000);
+  var refused=await readGroqCatalog(key,wanted,stop.signal);
+  clearTimeout(limit);
   if(check!==groqKeyCheck)return;
   if(btn){btn.disabled=false;btn.textContent='SAVE KEY';}
   if(!wanted()){if(status)status.textContent='';return;}
-  if(!refused){
-    localStorage.setItem('cw_groq_key',key);
+  if(!refused&&!putStored('cw_groq_key',key)){
+    // v41.33 — the key stays in its box, and nothing here calls it saved
+    groqCatalogNoticeText='';
+    if(status){status.textContent='Your key works, but this browser could not save it.';status.className='groq-key-status err';}
+  } else if(!refused){
     if(status){status.textContent='Key validated \u2713 \u00b7 catalog read'+(groqCatalogNoticeText?' \u00b7 '+groqCatalogNoticeText:'');status.className='groq-key-status ok';}
     if(input)input.value='';
     updateGroqBtn();
@@ -6901,7 +7069,7 @@ function updateGroqSlotUI(slot){
 // v41.27 — The first step, on the Strategy card. With no key the line says
 // where to begin and its button opens the AI crew setup. The setup stands at
 // the top of the page, above the header, so the page goes there too. With a
-// key saved the button arms the crew. updateGroqBtn keeps the line.
+// key saved the button arms the crew.
 function firstStepGo(){
   if(!(localStorage.getItem('cw_groq_key')||'')){
     var drawer=g('groq-config-drawer');
@@ -6912,15 +7080,32 @@ function firstStepGo(){
   }
 }
 
+// v41.33 — Fills the line in Strategy and the ones that open Sparring and
+// Battle. Called by updateGroqBtn (the key, the crew) and checkComplete (the
+// text). With the crew armed only the one in Strategy stays, until the open
+// project holds a crew answer; a waiting line is none.
+function showFirstSteps(){
+  var key=localStorage.getItem('cw_groq_key')||'', ready=!!key&&groqArmed;
+  var answered=['r-x1','r-x2','battle-groq-x1','battle-groq-x2'].some(function(id){return settledText(g(id)).trim();});
+  var show=function(id,hidden,text){
+    var step=g(id), line=g(id.replace('step','step-text')), btn=g(id.replace('step','step-btn'));
+    if(!step||!line||!btn)return;
+    step.style.display=hidden?'none':'';
+    line.textContent=text;
+    btn.textContent=key?'ARM GROQ':'SET UP THE CREW';
+    btn.style.display=ready?'none':'';
+  };
+  show('first-step',ready&&answered,ready?'THE CREW IS READY. Open SPARRING and press \u25b6 A.'
+    :key?'Your key is saved. Arm the crew, then open SPARRING and press \u25b6 A or \u25b6 B.'
+    :'START HERE: paste your draft below. Then set up the crew: one free Groq key gives you two AI readers.');
+  ['sparring','battle'].forEach(function(stage){
+    show('crew-step-'+stage,ready,key?'YOUR KEY IS SAVED. Arm the crew, then press \u25b6 A.':'NO CREW YET: one free Groq key gives you two AI readers.');
+  });
+}
+
 function updateGroqBtn(){
   var key=localStorage.getItem('cw_groq_key')||'';
-  var step=g('first-step'), stepText=g('first-step-text'), stepBtn=g('first-step-btn');
-  if(step&&stepText&&stepBtn){
-    step.style.display=(key&&groqArmed)?'none':'';
-    stepText.textContent=key?'Your key is saved. Arm the crew, then open SPARRING and press \u25b6 A or \u25b6 B.'
-      :'START HERE: paste your draft below. Then set up the crew: one free Groq key gives you two AI readers.';
-    stepBtn.textContent=key?'ARM GROQ':'SET UP THE CREW';
-  }
+  showFirstSteps();
   var dot=g('groq-dot'), armBtn=g('groq-arm-btn'), hdrBtn=g('groq-arm-header-btn'), battleHdrBtn=g('battle-arm-header-btn');
   // v41.11: AI CREW is filled while no key is saved, a quiet outline once one is.
   var crewBtn=g('groq-help-btn');
@@ -7057,6 +7242,7 @@ async function fireGroq(slot,first){
   try{
     var messages=buildGroqMessages(slot,systemPrompt,prompt,stage,draftText,asked.memory);
     showGroqMemorySent(slot,messages.memory);
+    limitGroqRun(run);
     var resp=await fetch('https://api.groq.com/openai/v1/chat/completions',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
@@ -7174,6 +7360,7 @@ async function fireGroqCustom(slot,customPrompt,sm,ctx,impressionsOnly,first){
   try{
     var messages=buildGroqMessages(slot,systemPrompt,fullPrompt,stage,draftText,asked.memory);
     showGroqMemorySent(slot,messages.memory);
+    limitGroqRun(run);
     var resp=await fetch('https://api.groq.com/openai/v1/chat/completions',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
@@ -7305,6 +7492,7 @@ async function fireGroqBattle(slot,fieldId,first){
   try{
     var messages=buildGroqMessages(slot,systemPrompt,userMsg,stage,draftText,asked.memory);
     showGroqMemorySent(slot,messages.memory);
+    limitGroqRun(run);
     var resp=await fetch('https://api.groq.com/openai/v1/chat/completions',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},

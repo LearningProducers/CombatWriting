@@ -208,12 +208,12 @@ var VARS=['VENDOR_BUDGET','GROQ_CATALOG_KEY','GROQ_CATALOG_EXCLUDE','GROQ_CATALO
 var CONSTS=['APP_VERSION','CW_CONTEXT'];
 var FNS=['groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFromRecords','makeModelConfig','buildModelRegistry',
   'loadGroqCatalog','getModelConfig','readStoredSlotModel','getSlotModel','resolveAllSlots','switchGroqSlotByPage','getSlotConfig','getModelLabel',
-  'getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens','truncateSparringContext','getMaxTokens',
+  'limitGroqRun','getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens','truncateSparringContext','getMaxTokens',
   'groqBudgetError','isGroqFollowUp','groqNoteOpening','groqNoteRating','readRating','statedOnLine','extractRating','groqDraftHash','groqDraftVersion','makeGroqNote',
   'groqNoteLine','groqMemoryBlock','groqPartialNotice','groqEvictedNotice','planGroqMemory','buildGroqMessages',
   'groqMemorySentText','showGroqMemorySent','appendGroqMemory','updateMemoryBadges','saveSynthFdToggle',
   'fireGroqCustom','fireGroqBattle','groqMemoryNow','markImportedNotes','groqQuotedNotes',
-  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText',
+  'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','showRoundOn','stopModelRuns','settledText',
   'failModelRun','landModelRun','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqAnswer'];
 // A fixture page that has read this catalog from its storage, as a returning
 // visitor's page does at load.
@@ -226,7 +226,7 @@ function referencePage(catalog){
     localStorage:lift.storage(store),
     alert:function(m){alerts.push(String(m));},
     onFC:function(){},
-    ollamaMode:false,
+    ollamaMode:false, overlaySourceId:null,
     fetch:function(url,opts){
       sends.push({url:String(url),body:JSON.parse(opts.body)});
       return Promise.resolve({status:200,json:function(){return Promise.resolve({choices:[{message:{content:state.reply}}]});}});

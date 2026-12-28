@@ -36,6 +36,10 @@
 //   6. Where the model runs. The setup and the waiting line say this
 //      computer, or a Mac, and neither says CPU: Ollama also uses the
 //      graphics chip.
+//   7. Sentences that say no more than is true. Where the command lets every
+//      site in, and only there, a sentence beside it says so: in the setup,
+//      in the note and in the messages that give the command. The setup and
+//      the README keep the words the owner gave them.
 //
 // What it does not pin: a real Ollama, a real browser's voices, and whether a
 // voice marked as local really is.
@@ -241,6 +245,25 @@ async function used(models){var t=await open(models);t.app.fireSparring();await 
   expect('5. as written, the note and the setup name the site\'s own address',
     [/<strong id="ollama-cors-cmd">([^<]*)</.exec(html),/<span class="setup-cmd" id="ollama-serve-cmd">([^<]*)</.exec(html)].map(function(m){return m?m[1]:null;}),[OURS,OURS]);
   expect('5. the README names that command, and the one of a copy on a disk',[readme.indexOf('`'+OURS+'`')>=0,readme.indexOf('`OLLAMA_ORIGINS=* ollama serve`')>=0],[true,true]);
+
+  // 7. Sentences that say no more than is true.
+  var STAR='While this window is open, any website you visit may be able to use your local model. Close it when you are done.';
+  function besides(tab){return [tab.el('ollama-star-setup').textContent,tab.el('ollama-star-note').textContent,tab.el('reply-note-ollama-sparring-resp').textContent.split(STAR).length-1];}
+  await group('7. the command that lets every site in',async function(){
+    var tab=await open([DOLPHIN],{protocol:'file:',origin:'null',href:'file:///invented/CombatWriting.html'}); await commands(tab);
+    expect('7. in a copy opened from a disk, the sentence stands beside the command: in the setup, in the note and once in the message',besides(tab),[STAR,STAR,1]);
+    tab.app.fireSparring(); await tab.settle(); chats(tab)[1].answer(500,{error:'invented'}); await tab.settle();
+    expect('7. and in a message that gives the command for another fault',besides(tab)[2],1);
+    tab=await open([DOLPHIN]); await commands(tab);
+    expect('7. on a site it stands nowhere',besides(tab),['','',0]);
+  });
+  function says(where,text,yes,no){
+    expect('7. '+where,[yes.every(function(x){return text.indexOf(x)>=0;}),no.filter(function(x){return text.indexOf(x)>=0;})],[true,[]]);
+  }
+  says('the setup\'s footer',setup,['Security: this command runs only while its Terminal window is open. The Ollama app is separate: it starts again when you log in, unless you turn that off.'],['no background exposure','only active while Terminal is open']);
+  says('the last step of the setup',setup,['Close the Terminal window when done. That stops this server. The Ollama app itself may start again the next time you log in. The Ollama button'],['stops the server completely','Nothing runs in the background']);
+  says('the README',readme.replace(/\s+/g,' '),['which lets this site reach your Ollama. Pages served from your own computer can reach it too; a copy opened from your disk shows',
+    'The key is kept in your browser\'s storage, goes only to Groq, and is never exported with a session.'],['reach your Ollama and no other','The key stays in your browser']);
 
   var sheet=(html.match(/<style[^>]*>[\s\S]*?<\/style>/)||[''])[0].replace(/\/\*[\s\S]*?\*\//g,'');
   function rule(selector){var m=new RegExp('(?:^|\\n|\\})\\s*'+selector.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*\\{([^}]*)\\}').exec(sheet);return m?m[1].replace(/\s+/g,''):null;}

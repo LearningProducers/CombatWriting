@@ -28,6 +28,15 @@
 //      as validated and leaves the catalog alone.
 //   7. The waiting line is never saved as an answer, and closing the
 //      expanded field does not put it back over a reply.
+//   8. A Groq request, Sparring and Battle, that has not been answered whole
+//      after two minutes is stopped: the earlier text and the button come
+//      back, the line beside the box says so, and an answer that comes later
+//      is not used. Each request of a retried round has its own two minutes.
+//   9. SAVE KEY has the same two minutes, counted until Groq's model list
+//      has been read whole: with no answer at all, and with headers and no
+//      body, the request is stopped, the key stays in its box, the button
+//      comes on and the line says so. An answer that comes later saves
+//      nothing, and a second press works.
 //
 // What it does not pin: a real browser, the look of the page, and what Groq
 // or Ollama really answer.
@@ -366,6 +375,108 @@ function good(r){r.answer(200,{choices:[{message:{content:REPLY}}],message:{cont
     tab.el('field-overlay-textarea').value='Typed in the expanded field.';
     tab.app.closeFieldOverlay();
     expect('7. what is typed in the expanded field is kept',tab.el('r-x1').value,'Typed in the expanded field.');
+  });
+
+  // 8. A round that gets no answer ends after two minutes.
+  var LATE='Groq did not answer in 2 minutes. Your text is safe. Press the button to try again.';
+  var EARLIER='Invented earlier text.', TWO=120000;
+  var GROQ_PATHS=PATHS.slice(0,3);
+  function note(tab,id){return tab.el('reply-note-'+id).textContent;}
+  function late(tab,id){return note(tab,id).slice(-LATE.length)===LATE;}
+  for(const p of GROQ_PATHS)for(const stuck of ['no answer at all','headers and no body'])for(const deaf of [false,true]){
+    var name='8. '+p[0]+', '+stuck+(deaf?', and the answer in after all':'');
+    await group(name,async function(){
+      var tab=await open(), id=p[1], button=tab.el(p[2]), was=button.textContent;
+      tab.el(id).value=EARLIER; tab.app.onFC(); tab.advance(3000); tab.deaf=deaf;
+      p[3](tab); await tab.settle(); var r=chats(tab)[0];
+      if(stuck!=='no answer at all'){r.headers(200);await tab.settle();}
+      tab.advance(TWO-1000); await tab.settle();
+      expect(name+': it still waits a second before the limit',[WAITING.test(tab.el(id).value),button.disabled,r.aborted===true],[true,true,false]);
+      tab.advance(1000); await tab.settle();
+      expect(name+': at the limit the request is stopped, the earlier text and the button are back, and the line says so',
+        [r.aborted===true,tab.el(id).value,button.disabled,button.textContent===was,late(tab,id)],[true,EARLIER,false,true,true]);
+      if(deaf){
+        var saved=JSON.stringify([tab.read('groqMemory'),tab.store.cw_slots_v1]);
+        if(r.body)r.body({choices:[{message:{content:REPLY}}]}); else good(r);
+        await tab.settle(); tab.advance(3000);
+        expect(name+': an answer that comes later is not used',[tab.el(id).value,JSON.stringify([tab.read('groqMemory'),tab.store.cw_slots_v1])===saved,late(tab,id)],[EARLIER,true,true]);
+      }
+      tab.deaf=false; p[3](tab); await tab.settle(); good(chats(tab)[1]); await tab.settle(); tab.advance(TWO*2);
+      expect(name+': pressed again it works, and nothing stops it later',[tab.el(id).value,button.disabled,note(tab,id)],[REPLY,false,'']);
+    });
+  }
+  await group('8. a 404 on the way',async function(){
+    var tab=await open(); tab.el('r-x1').value=EARLIER;
+    tab.app.fireGroq('a'); await tab.settle(); tab.advance(TWO-1000);
+    chats(tab)[0].answer(404,{error:{message:'invented error'}}); await tab.settle();
+    tab.advance(TWO-1000); await tab.settle();
+    expect('8. after a 404 the read of the model list has two minutes of its own',WAITING.test(tab.el('r-x1').value),true);
+    tab.advance(1000); await tab.settle();
+    expect('8. and then the round ends too',[tab.el('r-x1').value,tab.el('groq-fire-a').disabled,late(tab,'r-x1')],[EARLIER,false,true]);
+    tab=await open(); tab.app.fireGroq('a'); await tab.settle(); tab.advance(TWO-1000);
+    chats(tab)[0].answer(404,{error:{message:'invented error'}}); await tab.settle();
+    catalogs(tab)[0].answer(200,{data:MODELS_AFTER}); await tab.settle(); tab.advance(TWO-1000);
+    expect('8. so has the second request, on the next model',[chats(tab).length,WAITING.test(tab.el('r-x1').value)],[2,true]);
+    tab.advance(1000); await tab.settle();
+    expect('8. which ends at its own limit',[tab.el('r-x1').value,tab.el('groq-fire-a').disabled,late(tab,'r-x1')],['',false,true]);
+  });
+  await group('8. a person cancels, or the project changes',async function(){
+    var tab=await open(); tab.app.fireGroq('a'); await tab.settle(); tab.app.abortGroq('a'); await tab.settle();
+    var said=note(tab,'r-x1'); tab.advance(TWO*2); await tab.settle();
+    expect('8. a cancelled round is not said to be late',[note(tab,'r-x1')===said,late(tab,'r-x1')],[true,false]);
+    tab=await open(); tab.app.fireGroq('a'); await tab.settle(); tab.app.newSession(); tab.advance(TWO*2); await tab.settle();
+    expect('8. nor does a round of another project speak in the new one',[tab.el('r-x1').value,note(tab,'r-x1')],['','']);
+  });
+  await group('8. the offline model has no such limit',async function(){
+    var tab=await open(); tab.app.fireSparring(); await tab.settle(); tab.advance(TWO*5); await tab.settle();
+    expect('8. an offline round, which takes minutes, is not stopped',WAITING.test(tab.el('ollama-sparring-resp').value),true);
+  });
+
+  // 9. A key check that gets no answer ends after two minutes.
+  var LATE_KEY='Groq did not answer in 2 minutes. Press SAVE KEY to try again.';
+  // The line, the button, the key box and the saved key.
+  function keyCheck(tab){return [status(tab),busy(tab,'groq-save-btn'),tab.el('groq-save-btn').textContent,tab.el('groq-key-input').value,tab.store.cw_groq_key];}
+  for(const stuck of ['no answer at all','headers and no body'])for(const deaf of [false,true]){
+    var name='9. SAVE KEY, '+stuck+(deaf?', and the answer in after all':'');
+    await group(name,async function(){
+      var tab=await open(), held=tab.store.cw_groq_catalog;
+      await check(tab,KEY_TWO); tab.deaf=deaf; var r=catalogs(tab)[0];
+      if(stuck!=='no answer at all'){r.headers(200);await tab.settle();}
+      tab.advance(TWO-1000); await tab.settle();
+      expect(name+': it still waits a second before the limit',[keyCheck(tab),r.aborted===true],[['Connecting to Groq...',true,'VALIDATING...',KEY_TWO,KEY],false]);
+      tab.advance(1000); await tab.settle();
+      expect(name+': at the limit the request is stopped, the line says so, the button is on, the key is in its box and is not saved',
+        [r.aborted===true,keyCheck(tab),tab.el('groq-key-status').className],[true,[LATE_KEY,false,'SAVE KEY',KEY_TWO,KEY],'groq-key-status err']);
+      if(deaf){
+        if(r.body)r.body({data:MODELS_AFTER}); else r.answer(200,{data:MODELS_AFTER});
+        await tab.settle(); tab.advance(3000); await tab.settle();
+        expect(name+': an answer that comes later saves nothing',[keyCheck(tab),tab.store.cw_groq_catalog===held],[[LATE_KEY,false,'SAVE KEY',KEY_TWO,KEY],true]);
+      }
+      tab.deaf=false; tab.app.saveGroqKey(); await tab.settle();
+      expect(name+': pressed again, a new check goes out with the key from the box',[catalogs(tab).length,auth(catalogs(tab)[1]),busy(tab,'groq-save-btn')],[2,'Bearer '+KEY_TWO,true]);
+      catalogs(tab)[1].answer(200,{data:MODELS}); await tab.settle();
+      expect(name+': and it works',[tab.store.cw_groq_key,/^Key validated/.test(status(tab)),busy(tab,'groq-save-btn'),tab.el('groq-key-input').value],[KEY_TWO,true,false,'']);
+      tab.advance(TWO*2); await tab.settle();
+      expect(name+': and nothing stops it later',[tab.store.cw_groq_key,status(tab)===LATE_KEY,busy(tab,'groq-save-btn')],[KEY_TWO,false,false]);
+    });
+  }
+  await group('9. a first key',async function(){
+    var store={}, tab=lift.whole(html,store,NAMES); await tab.settle();
+    await check(tab,KEY); tab.advance(TWO); await tab.settle();
+    expect('9. a first key, no answer: at the limit nothing is saved and the key is in its box',[keyCheck(tab),store.cw_groq_catalog],[[LATE_KEY,false,'SAVE KEY',KEY,undefined],undefined]);
+    tab.app.saveGroqKey(); await tab.settle(); catalogs(tab)[1].answer(200,{data:MODELS}); await tab.settle();
+    expect('9. a first key: pressed again it is saved',[store.cw_groq_key,/^Key validated/.test(status(tab))],[KEY,true]);
+  });
+  await group('9. the key removed, or a newer check, during the wait',async function(){
+    var tab=await open();
+    await check(tab,KEY_TWO); tab.advance(60000); tab.app.removeGroqKey(); tab.advance(60000); await tab.settle();
+    expect('9. a check whose key was removed is stopped at its limit and says nothing',[catalogs(tab)[0].aborted===true,status(tab),busy(tab,'groq-save-btn')],[true,'',false]);
+    tab=await open();
+    await check(tab,KEY_TWO); tab.advance(60000); await check(tab,'fixture-key-three'); tab.advance(60000); await tab.settle();
+    expect('9. an older check is stopped at its limit and leaves the line and the button to the newer one',
+      [catalogs(tab)[0].aborted===true,catalogs(tab)[1].aborted===true,keyCheck(tab)],[true,false,['Connecting to Groq...',true,'VALIDATING...','fixture-key-three',KEY]]);
+    tab.advance(60000); await tab.settle();
+    expect('9. the newer check ends at its own limit',[catalogs(tab)[1].aborted===true,keyCheck(tab)],[true,[LATE_KEY,false,'SAVE KEY','fixture-key-three',KEY]]);
   });
 
   finished=true;

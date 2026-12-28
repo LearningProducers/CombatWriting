@@ -21,6 +21,7 @@
 //   lift.run(page, code)                      // run code with each member of page as a local name
 //   var tab=lift.whole(html,store,names)      // the page's whole script, run on a stand-in page
 //   lift.whole(html,store,names,session,location)   // the same, in a given tab and at a given address
+//   lift.whole(html,store,names,session,location,blocked)   // the same, in a browser that refuses site data
 
 // The index of the brace that closes the one at open.
 function braceEnd(src,open){
@@ -108,7 +109,7 @@ function run(page,code){
 //   tab.app[name]    each page function named in names
 //   tab.read(code)   the value of an expression inside the page's script
 //   tab.el(id)       an element; an id the markup does not have gives null to the page
-//   tab.requests     each fetch, held open: {url,opts,open,answer(status,data),text(status,text),garble(status),fail(error)}
+//   tab.requests     each fetch, held open: {url,opts,open,answer(status,data),headers(status) then body(data),text(status,text),garble(status),fail(error)}
 //   tab.voices       the voices the browser offers; tab.spoken what was read aloud, and by which
 //   tab.copied       the last text the page put on the clipboard
 //   tab.advance(ms)  moves the clock; a timer runs only then
@@ -119,7 +120,9 @@ function run(page,code){
 // session is the tab's own storage: pass tab.session again to reload that tab.
 // The session 'blocked' stands for a browser that refuses tab storage.
 // tab.confirms holds the answers the next confirm boxes get; none left is yes.
-function whole(html,store,names,session,location){
+// blocked stands for a browser that refuses site data: 'access' refuses as soon
+// as localStorage is named, 'calls' at every read and write.
+function whole(html,store,names,session,location,blocked){
   var tab={session:session||{},full:null,requests:[],alerts:[],asked:[],confirms:[],voices:[],spoken:[],blobs:[],deaf:false,store:store};
   // Where the page stands, from its start when location is given. A copy opened
   // from a disk is protocol 'file:' and origin 'null'.
@@ -187,14 +190,16 @@ function whole(html,store,names,session,location){
     addEventListener:listen,removeEventListener:function(){}
   };
   var held=storage(store), put=held.setItem;
-  function refused(){throw new Error('fixture: tab storage is blocked');}
+  function refused(){throw new Error('fixture: storage is blocked');}
   held.setItem=function(k,x){
     if(tab.full&&tab.full(k))throw new Error('fixture: storage is full');
     put(k,x);
   };
+  // The bare name localStorage is window.localStorage, whatever stands there now.
+  function current(){return page.window.localStorage;}
   var page={
     document:document,
-    localStorage:held,
+    localStorage:{getItem:function(k){return current().getItem(k);},setItem:function(k,x){current().setItem(k,x);},removeItem:function(k){current().removeItem(k);}},
     sessionStorage:tab.session==='blocked'?{getItem:refused,setItem:refused,removeItem:refused}:storage(tab.session),
     navigator:{userAgent:'fixture (desktop)',clipboard:{writeText:function(t){tab.copied=t;return Promise.resolve();}}},
     fetch:function(url,opts){
@@ -214,12 +219,21 @@ function whole(html,store,names,session,location){
           r.open=false;
           done({status:status,ok:status>=200&&status<300,json:function(){return Promise.reject(new SyntaxError('fixture: not JSON'));},text:function(){return Promise.resolve('<html>fixture</html>');}});
         };
+        // The headers arrive and the body does not, until r.body(data).
+        r.headers=function(status){
+          r.open=false;
+          var stuck=new Promise(function(ok,no){r.body=function(data){ok(data);};r.cut=no;});
+          stuck.catch(function(){});
+          done({status:status,ok:status>=200&&status<300,json:function(){return stuck;},text:function(){return stuck.then(JSON.stringify);}});
+        };
         r.fail=function(e){r.open=false;fail(e);};
         var signal=r.opts.signal;
         if(signal)signal.addEventListener('abort',function(){
           r.aborted=true;
+          var e=new Error('fixture: aborted');e.name='AbortError';
+          if(!tab.deaf&&r.cut)r.cut(e);
           if(tab.deaf||!r.open)return;
-          var e=new Error('fixture: aborted');e.name='AbortError';r.fail(e);
+          r.fail(e);
         });
         tab.requests.push(r);
       });
@@ -240,7 +254,9 @@ function whole(html,store,names,session,location){
   page.SpeechSynthesisUtterance=function(text){this.text=text;};
   page.speechSynthesis=speech;
   page.window={document:document,speechSynthesis:speech,innerWidth:1280,location:tab.location,addEventListener:listen,removeEventListener:function(){},scrollTo:function(){},
-    localStorage:page.localStorage,sessionStorage:page.sessionStorage};
+    sessionStorage:page.sessionStorage};
+  var none={getItem:refused,setItem:refused,removeItem:refused};
+  Object.defineProperty(page.window,'localStorage',{configurable:true,get:blocked==='access'?refused:function(){return blocked?none:held;}});
   page.addEventListener=listen;
   var script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));
   tab.app=run(page,script+'\nvar out={};'+exportsOf(names)+'\nout.read=function(code){return eval(code);};\nreturn out;');

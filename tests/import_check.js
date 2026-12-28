@@ -46,6 +46,13 @@
 //         limits are the page's own, the ones logVault and publishCanon stop
 //         at.
 //
+//   6. The open text and the saved project it points at. A file from before
+//      v41.15 can hold an open text ("session") that is not the text of the
+//      slot "activeSlot" names. No text of the file is lost: rows a to f, two
+//      projects with one title, two with none, and a session newer than its
+//      slot. The files were made by the real v41.13 page (commit 5cfc694) in
+//      Chrome; empty boxes are left out. This group runs the whole page.
+//
 // What it does not pin: how the page looks (the stylesheet is not applied),
 // a real browser's HTML parser (a render is read as the string it assigns to
 // innerHTML), the session fields (they are written to field values, never to
@@ -120,7 +127,7 @@ var page={
   setInterval:function(){return 0;},
   clearInterval:function(){},
   FIELDS:['sm','context','final-draft','project-title-input','vault-title','insights'],
-  ollamaMode:false,
+  ollamaMode:false, storageBlocked:false,
   battleCounters:{sfq:0,sn:0},
   battleLastCopied:{sfq:null,sn:null},
   // Page functions the import and start-up paths call and this check does
@@ -132,13 +139,13 @@ var page={
   ollamaSeenBefore:function(){return false;}, startOllamaPoll:function(){}, showOllamaCommand:function(){},
   switchTab:function(){}, showCapModal:function(){}
 };
-var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_FULL','TEXT_FIELDS','REPLY_BOXES'];
+var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_WHY','STORAGE_FULL','TEXT_FIELDS','REPLY_BOXES'];
 var VARS=['GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','modelRuns','replyRecords','replyTexts'];
 var FNS=['sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot','esc','ldVault','svVault','ldCanon','svCanon','ldSlots','svSlots','getActiveSlot','setActiveSlot',
   'renderVault','renderCanon','renderSlotsOverlay','logVault','publishCanon','saveCurrentToSlot','captureCurrentState',
-  'exportAll','importState','settledText','stopModelRuns','leaveProject','failModelRun','endModelRun','isModelRunOpen','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqDraftHash',
+  'exportAll','importState','settledText','stopModelRuns','leaveProject','failModelRun','endModelRun','showRoundOn','isModelRunOpen','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqDraftHash',
   'putStored','putAllStored','firstEmptySlot','saveFailed','showSaveState','restSaveLabel','endSaveWarning','pageIsSaved','savePending','nothingPending','pageHasText',
-  'listDamaged','isRecord','isDamagedSlot','nextFullSlot','isEntry','damagedCard','keepTabSlot','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','ownProjectId','shownById','groqDraftHash','openProject',
+  'markSaved','textWaits','noCrewNames','listDamaged','isRecord','isDamagedSlot','nextFullSlot','isEntry','damagedCard','keepTabSlot','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','ownProjectId','shownById','groqDraftHash','openProject',
   'markImportedNotes'];
 // The start-up block: the page's one immediately run function that restores
 // the session and renders the vault and the canon.
@@ -146,7 +153,7 @@ var bootAt=html.indexOf('(function(){\n  isRestoring=true;');
 var boot=bootAt<0?'':html.slice(bootAt,lift.braceEnd(html,html.indexOf('{',bootAt))+1)+')()';
 var source=CONSTS.map(from.constant).concat(VARS.map(from.variable)).concat(FNS.map(from.fn)).filter(Boolean).join('\n');
 var app=lift.run(page,
-  'var isRestoring=false, isMobile=false, pollTimer=null, lastSavedSnapshot="", projectId="", saveTimer=null, saveStateTimer=null, saveWarning="", tabSlot=null, tabSeen=null, slotsShown=null, saveProblem="", vaultShown={}, canonShown={};'+
+  'var isRestoring=false, isMobile=false, pollTimer=null, lastSavedSnapshot="", lastSavedText="", projectId="", saveTimer=null, saveStateTimer=null, saveWarning="", tabSlot=null, tabSeen=null, slotsShown=null, saveProblem="", vaultShown={}, canonShown={};'+
   'var groqMemory={a:[],b:[]}, groqDrafts={a:[],b:[]};\n'+source+
   '\nvar out={};'+lift.exportsOf(FNS)+
   '\nout.boot=function(){'+(boot?boot+';':'throw new Error("the page has no start-up block");')+'};'+
@@ -342,6 +349,79 @@ group('5f. exactly the page\'s limits',function(){
   expect('5f. logVault stops at VAULT_MAX and publishCanon at CANON_MAX',
     [/e\.length>=VAULT_MAX\b/.test(from.fn('logVault')),/e\.length>=CANON_MAX\b/.test(from.fn('publishCanon'))],[true,true]);
 });
+
+// ── 6. The open text and the saved project it points at. ──
+var MADE_BY_V41_13={
+  same:{"session":{"project-title-input":"FIRST","sm":"weeks of work","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3","final-draft":"the final"},"vault":[],"canon":[],"slots":[{"state":{"project-title-input":"FIRST","sm":"weeks of work","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3","final-draft":"the final"},"title":"FIRST","ts":"Dec 28, 2026, 8:27 PM","u":1798489652054}],"activeSlot":0,"exportedAt":"Dec 28, 2026, 8:27 PM"},
+  blank:{"session":{"label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3"},"vault":[],"canon":[],"slots":[{"state":{"project-title-input":"FIRST","sm":"weeks of work","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3","final-draft":"the final"},"title":"FIRST","ts":"Dec 28, 2026, 8:27 PM","u":1798489652065}],"activeSlot":0,"exportedAt":"Dec 28, 2026, 8:27 PM"},
+  other:{"session":{"project-title-input":"FIRST","sm":"weeks of work","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3"},"vault":[],"canon":[],"slots":[{"state":{"project-title-input":"FIRST","sm":"weeks of work","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3"},"title":"FIRST","ts":"Dec 28, 2026, 8:27 PM","u":1798489652386},{"state":{"project-title-input":"SECOND","sm":"another piece"},"title":"SECOND","ts":"Dec 28, 2026, 8:27 PM","u":1798489653016}],"activeSlot":1,"exportedAt":"Dec 28, 2026, 8:27 PM"},
+  newer:{"session":{"project-title-input":"FIRST","sm":"weeks of work and one more line","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3","final-draft":"the final"},"vault":[],"canon":[],"slots":[{"state":{"project-title-input":"FIRST","sm":"weeks of work","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3"},"title":"FIRST","ts":"Dec 28, 2026, 8:27 PM","u":1798489653342}],"activeSlot":0,"exportedAt":"Dec 28, 2026, 8:27 PM"},
+  emptySlot:{"session":{"project-title-input":"NEW","sm":"just typed"},"vault":[],"canon":[],"slots":[{"state":{"project-title-input":"FIRST","sm":"weeks of work","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3"},"title":"FIRST","ts":"Dec 28, 2026, 8:27 PM","u":1798489653492}],"activeSlot":1,"exportedAt":"Dec 28, 2026, 8:27 PM"},
+  differs:{"session":{"project-title-input":"SECOND","sm":"a different piece","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3"},"vault":[],"canon":[],"slots":[{"state":{"project-title-input":"FIRST","sm":"weeks of work","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3","final-draft":"the final"},"title":"FIRST","ts":"Dec 28, 2026, 8:27 PM","u":1798489654624}],"activeSlot":0,"exportedAt":"Dec 28, 2026, 8:27 PM"},
+  noTitle:{"session":{"sm":"weeks of work, edited","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3"},"vault":[],"canon":[],"slots":[{"state":{"sm":"weeks of work","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3"},"title":"Untitled","ts":"Dec 28, 2026, 8:27 PM","u":1798489654976},{"state":{"sm":"another piece"},"title":"(untitled)","ts":"Dec 28, 2026, 8:27 PM","u":1798489655536}],"activeSlot":1,"exportedAt":"Dec 28, 2026, 8:27 PM"},
+  sameTitle:{"session":{"project-title-input":"TWIN","sm":"weeks of work, edited","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3"},"vault":[],"canon":[],"slots":[{"state":{"project-title-input":"TWIN","sm":"weeks of work","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3"},"title":"TWIN","ts":"Dec 28, 2026, 8:27 PM","u":1798489654950},{"state":{"project-title-input":"TWIN","sm":"another piece"},"title":"TWIN","ts":"Dec 28, 2026, 8:27 PM","u":1798489655551}],"activeSlot":1,"exportedAt":"Dec 28, 2026, 8:27 PM"},
+  full:{"session":{"project-title-input":"SIXTH","sm":"a piece of its own"},"vault":[],"canon":[],"slots":[{"state":{"project-title-input":"One","sm":"One text","label-x1":"Gemini","label-x2":"ChatGPT","label-x3":"Dolphin3"},"title":"One","ts":"Dec 28, 2026, 8:27 PM","u":1798489655982},{"state":{"project-title-input":"Two","sm":"Two text"},"title":"Two","ts":"Dec 28, 2026, 8:27 PM","u":1798489656667},{"state":{"project-title-input":"Three","sm":"Three text"},"title":"Three","ts":"Dec 28, 2026, 8:27 PM","u":1798489657345},{"state":{"project-title-input":"Four","sm":"Four text"},"title":"Four","ts":"Dec 28, 2026, 8:27 PM","u":1798489658027},{"state":{"project-title-input":"Five","sm":"Five text"},"title":"Five","ts":"Dec 28, 2026, 8:27 PM","u":1798489658549}],"activeSlot":4,"exportedAt":"Dec 28, 2026, 8:27 PM"}
+};
+var TEXTS=['project-title-input','sm','final-draft'];
+function three(state){return TEXTS.map(function(id){return state[id]||'';});}
+function copyOf(x){return JSON.parse(JSON.stringify(x));}
+function changed(name,fn){var f=copyOf(MADE_BY_V41_13[name]);fn(f);return f;}
+// Imports a file into a whole page over a store. -> what is on the page, the
+// list (title, then the three texts), the open slot, what the page said and
+// asked, its label, and the same page after a reload.
+function bring(file,before,answers){
+  var held=before||{}, tab=lift.whole(html,held,['importState','getActiveSlot']);
+  if(answers)tab.confirms=answers;
+  tab.app.importState({target:{value:'x',files:[{text:JSON.stringify(file)}]}});
+  var again=lift.whole(html,held,[],tab.session);
+  function shown(t){return TEXTS.map(function(id){return t.el(id).value;});}
+  return {page:shown(tab),list:JSON.parse(held.cw_slots_v1||'[]').map(function(x){return x&&[x.title].concat(three(x.state));}),
+    at:tab.app.getActiveSlot(),said:tab.alerts,asked:tab.asked,label:tab.el('save-lbl').textContent,again:shown(again),store:held};
+}
+function apart(name,slot){return ['The text that was open, "'+name+'", differed from its saved project. Both are kept: it is now in slot '+slot+'.'];}
+function noRoom(name){return ['This file also holds the text that was open, "'+name+'", and all five slots are full. Import the five saved projects without it? The file keeps it. Cancel imports nothing.'];}
+var FIRST=['FIRST','weeks of work','the final'], FIRST_ROW=['FIRST'].concat(FIRST);
+// [row, the file, what is on the page, the open slot, the list, what the page says, what it asks]
+var ROWS=[
+  ['a. the open text is empty: the saved project opens as it is',MADE_BY_V41_13.blank,FIRST,0,[FIRST_ROW],[],[]],
+  ['a. the file of the report',{session:{'project-title-input':'',sm:'','final-draft':''},slots:[{state:{'project-title-input':'FIRST',sm:'weeks of work','final-draft':'the final'},title:'FIRST',ts:'x',u:1}],activeSlot:0},FIRST,0,[FIRST_ROW],[],[]],
+  ['b. the open text is the saved project',MADE_BY_V41_13.same,FIRST,0,[FIRST_ROW],[],[]],
+  ['b. the open text is another project of the file: that one opens',MADE_BY_V41_13.other,['FIRST','weeks of work',''],0,[['FIRST','FIRST','weeks of work',''],['SECOND','SECOND','another piece','']],[],[]],
+  ['c. the slot it points at is empty: the open text goes there',MADE_BY_V41_13.emptySlot,['NEW','just typed',''],1,[['FIRST','FIRST','weeks of work',''],['NEW','NEW','just typed','']],[],[]],
+  ['d. a session newer than its slot takes the slot',MADE_BY_V41_13.newer,['FIRST','weeks of work and one more line','the final'],0,[['FIRST','FIRST','weeks of work and one more line','the final']],[],[]],
+  ['d. and the title in the list follows its text',changed('newer',function(f){f.session['project-title-input']='FIRST, renamed';}),['FIRST, renamed','weeks of work and one more line','the final'],0,[['FIRST, renamed','FIRST, renamed','weeks of work and one more line','the final']],[],[]],
+  ['e. the two differ: both are kept',MADE_BY_V41_13.differs,['SECOND','a different piece',''],1,[FIRST_ROW,['SECOND','SECOND','a different piece','']],apart('SECOND',2),[]],
+  ['e. only the final draft was emptied: the saved one is kept too',changed('same',function(f){delete f.session['final-draft'];}),['FIRST','weeks of work',''],1,[FIRST_ROW,['FIRST','FIRST','weeks of work','']],apart('FIRST',2),[]],
+  ['e. the title was changed: both are kept',changed('same',function(f){f.session['project-title-input']='OTHER';}),['OTHER','weeks of work','the final'],1,[FIRST_ROW,['OTHER','OTHER','weeks of work','the final']],apart('OTHER',2),[]],
+  ['e. two projects with the same title',MADE_BY_V41_13.sameTitle,['TWIN','weeks of work, edited',''],2,[['TWIN','TWIN','weeks of work',''],['TWIN','TWIN','another piece',''],['TWIN','TWIN','weeks of work, edited','']],apart('TWIN',3),[]],
+  ['e. two projects with no title',MADE_BY_V41_13.noTitle,['','weeks of work, edited',''],2,[['Untitled','','weeks of work',''],['(untitled)','','another piece',''],['Untitled','','weeks of work, edited','']],apart('Untitled',3),[]]
+];
+ROWS.forEach(function(r){
+  group('6. '+r[0],function(){
+    var got=bring(copyOf(r[1]));
+    expect('6'+r[0]+': the page, the open slot and the list',[got.page,got.at,got.list],[r[2],r[3],r[4]]);
+    expect('6'+r[0]+': what it says and asks, the label, and a reload',[got.said,got.asked,got.label,got.again],[r[5],r[6],'IMPORTED',r[2]]);
+  });
+});
+group('6b. an equal project keeps what the open text does not hold',function(){
+  var file=copyOf(MADE_BY_V41_13.same);
+  file.slots[0].state.__groqDraftsA=['invented-hash']; file.slots[0].title='A name of its own';
+  var got=bring(file);
+  expect('6b. an equal project is stored as the file holds it',JSON.parse(got.store.cw_slots_v1)[0],file.slots[0]);
+});
+group('6f. every slot is full',function(){
+  var full=MADE_BY_V41_13.full, five=['One','Two','Three','Four','Five'].map(function(n){return [n,n,n+' text',''];});
+  var yes=bring(copyOf(full));
+  expect('6f. no free slot, and the person goes on: it asks, and the five projects stand as saved',[yes.asked,yes.said,yes.list,yes.at,yes.page,yes.label],[noRoom('SIXTH'),[],five,4,['Five','Five text',''],'IMPORTED']);
+  var no=bring(copyOf(full),{cw_probe_left_alone:'1'},[false]);
+  expect('6f. Cancel imports nothing',[no.asked,no.list,no.page,Object.keys(no.store),no.label==='IMPORTED'],[noRoom('SIXTH'),[],['','',''],['cw_probe_left_alone'],false]);
+  var untitled=copyOf(full); delete untitled.session['project-title-input'];
+  expect('6f. with no title it is called Untitled',bring(untitled).asked,noRoom('Untitled'));
+  var one=copyOf(full); one.session=copyOf(one.slots[1].state);
+  var b=bring(one);
+  expect('6f. five full slots and an open text that is one of them: nothing is asked, and that one opens',[b.asked,b.said,b.at,b.list],[[],[],1,five]);
+});
+
 // Last: on a page without the cure, this pads a list to a billion entries.
 group('5a. a crew note with a huge draft number',function(){
   reset();
