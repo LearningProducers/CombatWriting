@@ -34,7 +34,10 @@
 //      that says where to begin, and its button opens the AI crew setup and
 //      brings the page to its top, where the setup stands. With a key saved
 //      and the crew not armed, the line says so and its button arms the crew.
-//      With the crew armed the line is gone.
+//      With the crew armed the line sends the visitor to Sparring, until the
+//      project holds a crew answer. Sparring and Battle each open with a line
+//      of their own while there is no key or the crew is not armed. On a phone
+//      the SPARRING tab brings the Sparring card to the top of the screen.
 //   5. The page looks for Ollama only when asked. On a first visit no request
 //      goes to the local Ollama address, at load or through the whole round.
 //      The first one goes when the offline setup is opened with "?". The head
@@ -320,7 +323,13 @@ var BRIEF='Fixture brief: a notice for riders; nobody may be left on the pier.';
 var requests=[], alerts=[], store={}, scrolls=[];
 var STEP_KEY='START HERE: paste your draft below. Then set up the crew: one free Groq key gives you two AI readers.';
 var STEP_ARM='Your key is saved. Arm the crew, then open SPARRING and press \u25b6 A or \u25b6 B.';
+var STEP_READY='THE CREW IS READY. Open SPARRING and press \u25b6 A.';
+var NO_CREW='NO CREW YET: one free Groq key gives you two AI readers.', KEY_ONLY='YOUR KEY IS SAVED. Arm the crew, then press \u25b6 A.';
 function firstStep(){var e=el('first-step');return e?[e.style.display,text('first-step-text'),text('first-step-btn')]:null;}
+function crewSteps(){return ['sparring','battle'].map(function(s){var e=el('crew-step-'+s);return e?[e.style.display,text('crew-step-text-'+s),text('crew-step-btn-'+s)]:null;});}
+function bothSteps(want){return [want,want];}
+// The first element inside a stage's card body.
+function opensWith(stage){var b=el('card-'+stage).querySelector('.card-body'),k=b.childNodes.filter(function(n){return n.nodeType===1;})[0];return k?k.id:null;}
 function answer(status,data){return Promise.resolve({status:status,ok:status>=200&&status<300,json:function(){return Promise.resolve(data);}});}
 function fakeFetch(url,opts){
   url=String(url);
@@ -463,6 +472,13 @@ async function visit(){
   expect('6. with no key, the first-step line (display, text, button)',firstStep(),['',STEP_KEY,'SET UP THE CREW']);
   expect('6. the first-step line is the first thing in the Strategy card',
     (function(){var b=el('card-STRATEGY').querySelector('.card-body'),k=b.childNodes.filter(function(n){return n.nodeType===1;})[0];return k?k.id:null;})(),'first-step');
+  expect('6. Sparring and Battle each open with their own line',[opensWith('SPARRING'),opensWith('BATTLE')],['crew-step-sparring','crew-step-battle']);
+  expect('6. with no key, the lines in Sparring and Battle',crewSteps(),bothSteps(['',NO_CREW,'SET UP THE CREW']));
+  ['SPARRING','BATTLE'].forEach(function(s){
+    step('6. press the button in '+s,function(){click('tn-stage-'+s);click('crew-step-btn-'+s.toLowerCase());});
+    expect('6. it opens the AI crew setup from '+s,has('groq-config-drawer','open'),true);
+    step('6. close the setup again',function(){click('groq-help-btn');click('tn-stage-STRATEGY');});
+  });
   scrolls.length=0;
   step('6. press the first-step button',function(){click('first-step-btn');});
   expect('6. the first-step button opens the AI crew setup',has('groq-config-drawer','open'),true);
@@ -482,17 +498,24 @@ async function visit(){
   expect('3. slot A shows the first invented model',value('groq-model-a'),CATALOG[0].id);
   expect('3. slot B shows the second invented model',value('groq-model-b'),CATALOG[1].id);
   expect('6. with a key saved and the crew not armed, the first-step line',firstStep(),['',STEP_ARM,'ARM GROQ']);
+  expect('6. with a key saved and the crew not armed, the lines in Sparring and Battle',crewSteps(),bothSteps(['',KEY_ONLY,'ARM GROQ']));
   advance(1500);
   expect('3. the setup is still open 1.5 seconds after the save',has('groq-config-drawer','open'),false);
 
-  step('3. open Sparring, press ARM GROQ CREW',function(){click('tn-stage-SPARRING'); click('groq-arm-btn');});
+  step('6. open Battle, press the button of its line',function(){click('tn-stage-BATTLE'); click('crew-step-btn-battle');});
+  expect('6. it arms the crew, and both lines are gone',[has('card-BATTLE','groq-armed'),crewSteps().map(function(x){return x&&x[0];})],[true,['none','none']]);
+  step('3. disarm; open Sparring, press ARM GROQ CREW',function(){click('battle-arm-header-btn'); click('tn-stage-SPARRING'); click('groq-arm-btn');});
   expect('3. the Sparring card is armed',has('card-SPARRING','groq-armed'),true);
-  expect('6. with the crew armed, the first-step line is gone',firstStep()&&firstStep()[0],'none');
+  function ready(){var s=firstStep();return s&&[s[0],s[1],el('first-step-btn').style.display];}
+  expect('6. with the crew armed, the first-step line sends the visitor to Sparring, with no button',ready(),['',STEP_READY,'none']);
   expect('3. slot A\'s answer box before the round',value('r-x1'),'');
   expect('3. rounds sent before the fire',sent('/chat/completions').length,0);
 
   step('3. press slot A\'s fire button',function(){click('groq-fire-a');});
   expect('3. while the crew is out, slot A\'s answer box reads',value('r-x1'),'Groq thinking…');
+  step('6. type a word while the crew is out',function(){click('tn-stage-STRATEGY'); type('context',BRIEF);});
+  expect('6. a waiting line is no answer: the first-step line stays',ready(),['',STEP_READY,'none']);
+  step('3. back to Sparring',function(){click('tn-stage-SPARRING');});
   expect('3. while the crew is out, the fire button is off',el('groq-fire-a')?el('groq-fire-a').disabled:null,true);
   await settle();
   var rounds=sent('/chat/completions'), round={};
@@ -504,6 +527,7 @@ async function visit(){
   expect('3. the round carries the brief',said.indexOf(BRIEF)>=0,true);
   expect('3. the round asks for room to reply',typeof round.max_tokens==='number'&&round.max_tokens>0,true);
   expect('3. slot A\'s answer box holds the reply, word for word',value('r-x1'),REPLY);
+  expect('6. the project holds an answer: the first-step line is gone',firstStep()&&firstStep()[0],'none');
   expect('3. the fire button after the reply (off, text)',el('groq-fire-a')?[el('groq-fire-a').disabled,text('groq-fire-a')]:null,[false,'▶ A']);
   expect('3. display of the cancel button after the reply',el('groq-abort-a')?el('groq-abort-a').style.display:null,'none');
   expect('3. slot B\'s answer box, which was not fired',value('r-x2'),'');
@@ -519,6 +543,14 @@ async function visit(){
   expect('6. disarmed, the first-step line is back',firstStep(),['',STEP_ARM,'ARM GROQ']);
   step('6. press the first-step button',function(){click('first-step-btn');});
   expect('6. the first-step button arms the crew',[has('card-SPARRING','groq-armed'),store.cw_groq_armed,firstStep()&&firstStep()[0]],[true,'1','none']);
+
+  scrolls.length=0;
+  step('6. press SPARRING on a wide screen, then on a phone, twice',function(){
+    el('card-SPARRING').getBoundingClientRect=function(){return {top:370};};
+    click('tn-stage-SPARRING'); click('tn-stage-STRATEGY'); win.innerWidth=390; win.scrollY=0;
+    click('tn-stage-SPARRING'); click('tn-stage-SPARRING'); click('tn-stage-BATTLE'); win.innerWidth=1280;
+  });
+  expect('6. on a phone SPARRING brings its card to the top of the screen; elsewhere the page goes to its top',scrolls,[[0,0],[0,0],[0,362],[0,362],[0,0]]);
 
   // 5. The page looks for Ollama only when asked.
   advance(12000);

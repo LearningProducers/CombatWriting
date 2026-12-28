@@ -41,7 +41,8 @@
 //      no attribute by name and writes no link of its own into the page. No
 //      new part of the page's own address, no cookie, no share sheet and no
 //      srcset set by the script.
-//  11. The first-step line is hidden in offline mode.
+//  11. The first-step line is hidden in offline mode, and so are the lines
+//      that open Sparring and Battle.
 //  12. A long line beside an answer shows that it scrolls: the line's
 //      background holds two covers that move with the text and two edges
 //      that stay, top and bottom, over a ground that is not see-through.
@@ -369,6 +370,7 @@ expect('10. the tab bar: covers that move with the tabs, and edges that stay',
 
 // 11. The first step is the crew's: offline mode hides it.
 expect('11. in offline mode, display of the first-step line',values('body.ollama-mode #first-step','display'),['none']);
+expect('11. and of the lines that open Sparring and Battle',values('body.ollama-mode .crew-step','display'),['none']);
 
 // 12. A long line beside an answer shows that it scrolls.
 var noteLayers=values('.reply-note','background').filter(function(b){return /gradient/.test(b);}).join(',').split(/,\s*(?=linear-gradient)/);

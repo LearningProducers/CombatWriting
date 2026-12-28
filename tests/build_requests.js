@@ -171,7 +171,7 @@ var FNS=['g','v','groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFr
   'groqDraftVersion','makeGroqNote','groqNoteLine','groqMemoryBlock','groqPartialNotice','groqEvictedNotice',
   'planGroqMemory','buildGroqMessages','groqMemorySentText','showGroqMemorySent','resetGroqMemoryFolds',
   'appendGroqMemory','sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot',
-  'updateMemoryBadges','ldSlots','getActiveSlot','syncGroqLabels','updateGroqSlotUI','updateGroqBtn','saveGroqKey',
+  'updateMemoryBadges','ldSlots','getActiveSlot','syncGroqLabels','updateGroqSlotUI','updateGroqBtn','showFirstSteps','saveGroqKey',
   'fireGroqCustomPrompt','fireGroqCustom','fireGroqBattle','initGroq','groqMemoryNow','groqRunMoved','markImportedNotes','groqQuotedNotes',
   'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','stopModelRuns','settledText',
   'failModelRun','landModelRun','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqAnswer'];
