@@ -212,6 +212,9 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
 .tab-panel.active { display:block; width:100%; }
 #restore-banner { display:none; background:#00c9a711; border-bottom:1px solid #00c9a733; color:var(--teal); font-size:calc(10px * var(--text-scale, 1)); letter-spacing:1px; padding:7px 24px; text-align:center; }
 #restore-banner.show { display:block; }
+/* v41.33 — the line that stays while the browser refuses to keep anything */
+#storage-blocked { display:none; background:#2a0d0d; border-bottom:2px solid var(--red); color:var(--text-bright); font-size:calc(12px * var(--text-scale, 1)); line-height:1.6; padding:10px 24px; text-align:center; }
+#storage-blocked.show { display:block; }
 /* OLLAMA MODE BANNER */
 #ollama-mode-banner { display:none; background:#22c55e0d; border-bottom:1px solid #22c55e33; color:var(--ollama); font-size:calc(10px * var(--text-scale, 1)); letter-spacing:1px; padding:7px 24px; text-align:center; }
 #ollama-mode-banner.show { display:block; }
@@ -1771,6 +1774,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </head>
 <body>
 
+<div id="storage-blocked">THIS BROWSER BLOCKS SAVING. What you type here is gone when you close the page. Allow site data for this page, or open it in another browser.</div>
 <div id="restore-banner">⚡ SESSION RESTORED FROM LAST SAVE</div>
 <div id="ollama-mode-banner">⬤ OFFLINE AI ACTIVE — SINGLE MODEL</div>
 <div id="ollama-cors-note">⚠ <span id="ollama-cors-name">Dolphin3</span> not responding? Restart Ollama with: <strong id="ollama-cors-cmd">OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve</strong></div>
@@ -2571,6 +2575,26 @@ const SC={
   BATTLE:{hex:'#e06060',bg:'#e0606011',border:'#e0606066'},
   CHAMPION:{hex:'#d4a843',bg:'#d4a84311',border:'#d4a84366'}
 };
+
+// v41.33 — Storage is tried once, at load, before anything reads it. true when
+// this browser refuses it: a read throws, or nothing is stored and a first
+// write throws. A storage that is full holds something, so it is not this.
+// From then on the page has a storage in which nothing is kept: a read finds
+// nothing and a write throws, as a full one does, so every save still says it
+// failed.
+var storageBlocked=(function(){
+  try{
+    const store=window.localStorage;
+    store.getItem('cw_slots_v1');
+    if(!store.length){store.setItem('cw_try','1');store.removeItem('cw_try');}
+    return false;
+  }catch(_){
+    try{
+      Object.defineProperty(window,'localStorage',{configurable:true,value:{length:0,getItem:()=>null,setItem(){throw new Error('This browser blocks saving.');},removeItem(){}}});
+    }catch(_){}
+    return true;
+  }
+})();
 
 // ─────────────────────────────────────────────
 //  v40.1 — TEXT SCALE STEPPER REMOVED
@@ -3894,6 +3918,7 @@ function showSaveState(text,dotClass,ms){
 // another slot may have failed with the open project saved: then there is none.
 function restSaveLabel(text){
   if(saveWarning&&pageIsSaved())saveWarning='';
+  if(storageBlocked)saveWarning='NOT SAVED';   // v41.33 — nothing ever is
   const lbl=g('save-lbl');
   lbl.style.color=saveWarning?'var(--red)':'';lbl.textContent=saveWarning||text;
 }
@@ -3907,10 +3932,11 @@ function pageIsSaved(){
   if(slot==null)return !pageHasText();
   return !isDamagedSlot(slot)&&TEXT_FIELDS.every(id=>(slot.state[id]||'')===settledText(g(id)));
 }
-const STORAGE_FULL='Storage is full. This project is not saved and stays open.';
+const STORAGE_WHY=storageBlocked?'This browser blocks saving.':'Storage is full.';
+const STORAGE_FULL=STORAGE_WHY+' This project is not saved and stays open.';
 let saveProblem='';   // why the last save failed, in one line for the person
 let problemTold='';
-function saveFailed(){saveProblem=STORAGE_FULL;showSaveState('⚠ SAVE FAILED — STORAGE FULL','',6000);return false;}
+function saveFailed(){saveProblem=STORAGE_FULL;showSaveState(storageBlocked?'NOT SAVED':'⚠ SAVE FAILED — STORAGE FULL','',6000);return false;}
 
 function exportAll(){
   // v41.15 — One snapshot: the session in the file and the open project's slot
@@ -4043,7 +4069,7 @@ function importState(evt){
         if(!asSaved&&(held||hasText))slots[idx]=held?Object.assign({},held,{state,title:name}):{state,title:name,ts:ts(),u:Date.now()};
         writes.push([SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(idx)],['cw_session_v6',sessionText(state,idx)]);
       }
-      if(!putAllStored(writes)){saveFailed();alert('Storage is full. Nothing was imported.');return;}
+      if(!putAllStored(writes)){saveFailed();alert(STORAGE_WHY+' Nothing was imported.');return;}
       if(raw.vault)renderVault();
       if(raw.canon)renderCanon();
       if(opens){
@@ -4073,8 +4099,8 @@ function clearSession(){
   const slots=ldSlots(),was=getActiveSlot(),changed=slotChanged(slots[was]);
   if(!changed&&!isDamagedSlot(slots[was]))slots[was]=null;
   const free=firstEmptySlot(slots),idx=free<0?was:free;
-  // a list that cannot be read stays as it is
-  if(!listDamaged(SLOTS_KEY)&&!putAllStored([[SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(idx)]])){saveFailed();alert(STORAGE_FULL);return;}
+  // a list that cannot be read stays as it is, and a browser that blocks saving holds none
+  if(!storageBlocked&&!listDamaged(SLOTS_KEY)&&!putAllStored([[SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(idx)]])){saveFailed();alert(STORAGE_FULL);return;}
   dropSession(was);
   standOnSlot(idx,null);
   leaveProject();
@@ -5737,6 +5763,7 @@ function downloadTxtSummary(){
   isMobile=detectMobile();
   updateOllamaBtn();
   showOllamaCommand();
+  if(storageBlocked){g('storage-blocked').classList.add('show');restSaveLabel('');}
 
   // v41.27 — look for Ollama at load only where this browser has found it before
   if(ollamaSeenBefore())startOllamaPoll();
@@ -6862,8 +6889,11 @@ async function saveGroqKey(){
   if(check!==groqKeyCheck)return;
   if(btn){btn.disabled=false;btn.textContent='SAVE KEY';}
   if(!wanted()){if(status)status.textContent='';return;}
-  if(!refused){
-    localStorage.setItem('cw_groq_key',key);
+  if(!refused&&!putStored('cw_groq_key',key)){
+    // v41.33 — the key stays in its box, and nothing here calls it saved
+    groqCatalogNoticeText='';
+    if(status){status.textContent='Your key works, but this browser could not save it.';status.className='groq-key-status err';}
+  } else if(!refused){
     if(status){status.textContent='Key validated \u2713 \u00b7 catalog read'+(groqCatalogNoticeText?' \u00b7 '+groqCatalogNoticeText:'');status.className='groq-key-status ok';}
     if(input)input.value='';
     updateGroqBtn();

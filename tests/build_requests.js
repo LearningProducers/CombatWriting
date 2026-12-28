@@ -165,7 +165,7 @@ var VARS=['groqArmed','groqKeyCheck','modelRuns','replyRecords','replyTexts','pr
   'GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP'];
 var FNS=['g','v','groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFromRecords','makeModelConfig',
   'buildModelRegistry','loadGroqCatalog','getModelConfig','readStoredSlotModel','getSlotModel','resolveAllSlots','switchGroqSlotByPage','showGroqVoices',
-  'groqRequestBody','readGroqCatalog','applyGroqCatalog','populateGroqDropdowns','healGroqSlot','groqDeadSlotMessage',
+  'putStored','groqRequestBody','readGroqCatalog','applyGroqCatalog','populateGroqDropdowns','healGroqSlot','groqDeadSlotMessage',
   'groqNoVoiceMessage','getSlotConfig','getModelLabel','getFDBudget','draftBudgetNow','showDraftLimits','getMaxTokens','groqBudgetError',
   'truncateSparringContext','estimateTokens','isGroqFollowUp','groqNoteOpening','groqNoteRating','readRating','statedOnLine','extractRating','groqDraftHash',
   'groqDraftVersion','makeGroqNote','groqNoteLine','groqMemoryBlock','groqPartialNotice','groqEvictedNotice',

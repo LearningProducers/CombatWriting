@@ -106,7 +106,7 @@ var page={
   setTimeout:function(){return 0;},
   CW_CONTEXT:'',
   FIELDS:['sm','context','final-draft','fq','sfq','nav','sn','human-notes','r-x1','r-x2','battle-groq-x1','battle-groq-x2'],
-  ollamaMode:false,
+  ollamaMode:false, storageBlocked:false,
   battleCounters:{sfq:0,sn:0},
   battleLastCopied:{sfq:null,sn:null},
   // Page functions the memory path calls and this check does not measure.
@@ -119,7 +119,7 @@ var page={
 var VARS=['VENDOR_BUDGET','GROQ_NO_VOICE','GROQ_FAMILY_A','GROQ_FAMILY_B','GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP',
   'groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','groqDrafts','GROQ_NOTE_MAX_WORDS',
   'GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS','modelRuns','replyRecords','replyTexts'];
-var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_FULL','TEXT_FIELDS','REPLY_BOXES'];
+var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_WHY','STORAGE_FULL','TEXT_FIELDS','REPLY_BOXES'];
 var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','readStoredSlotModel','getSlotModel',
   'getSlotConfig','getModelLabel','getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens',
   'truncateSparringContext','getMaxTokens','groqBudgetError',

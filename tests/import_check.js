@@ -127,7 +127,7 @@ var page={
   setInterval:function(){return 0;},
   clearInterval:function(){},
   FIELDS:['sm','context','final-draft','project-title-input','vault-title','insights'],
-  ollamaMode:false,
+  ollamaMode:false, storageBlocked:false,
   battleCounters:{sfq:0,sn:0},
   battleLastCopied:{sfq:null,sn:null},
   // Page functions the import and start-up paths call and this check does
@@ -139,7 +139,7 @@ var page={
   ollamaSeenBefore:function(){return false;}, startOllamaPoll:function(){}, showOllamaCommand:function(){},
   switchTab:function(){}, showCapModal:function(){}
 };
-var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_FULL','TEXT_FIELDS','REPLY_BOXES'];
+var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_WHY','STORAGE_FULL','TEXT_FIELDS','REPLY_BOXES'];
 var VARS=['GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','modelRuns','replyRecords','replyTexts'];
 var FNS=['sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot','esc','ldVault','svVault','ldCanon','svCanon','ldSlots','svSlots','getActiveSlot','setActiveSlot',
   'renderVault','renderCanon','renderSlotsOverlay','logVault','publishCanon','saveCurrentToSlot','captureCurrentState',
