@@ -30,6 +30,9 @@
 //      comes next (IMPORTED) is not written over by the older label's timer,
 //      and the label after CLEARED is not written over by the timer of a
 //      SAVED before it.
+//  10. With the crew armed the page writes the model names into the three
+//      crew-name boxes. That is no typing: a second tab that types nothing
+//      never splits a project, whatever it writes into those boxes.
 //
 // What it does not pin: a real browser, its real storage limit, and two tabs
 // that write at the very same instant.
@@ -529,5 +532,85 @@ function twoTabs(){
     expect('8. a stored session with no slot opens',sm(open(store)),'A session with no slot');
     store=storeOf(['One',null],1); store[SESSION]=JSON.stringify({sm:'A session with no slot'});
     expect('8. also beside another project',sm(open(store)),'A session with no slot');
+  });
+
+  // 10. A second tab that types nothing, with the crew armed.
+  var MODEL_KEYS={a:'cw_groq_slot_a_model',b:'cw_groq_slot_b_model'};
+  function model(id,made){return {id:id,object:'model',created:made,owned_by:'Fixture',active:true,context_window:65536,max_completion_tokens:8192};}
+  var LIST=[model('openai/gpt-oss-120b',3),model('openai/gpt-oss-20b',2),model('qwen/fixture-9b',1)], LATER=[model('openai/gpt-oss-20b',2),model('qwen/fixture-10b',4)];
+  function armed(store){
+    store.cw_groq_key='fixture-key-not-real'; store.cw_groq_armed='1'; store.cw_groq_catalog=JSON.stringify(LIST);
+    store[MODEL_KEYS.a]=LIST[0].id; store[MODEL_KEYS.b]=LIST[2].id; store.cw_groq_slot_a_enabled='1'; store.cw_groq_slot_b_enabled='1';
+    return store;
+  }
+  function close(tab){tab.fire('beforeunload');tab.read('document.hidden=true');tab.fire('visibilitychange');tab.fire('pagehide');}
+  function names(tab){return [tab.el('label-x1').value,tab.el('label-x2').value];}
+  var STARTS=[
+    ['NEW SESSION',function(t){t.app.openSlotsOverlay();t.app.newSession();}],
+    ['CLEAR',function(t){t.app.clearSession();}],
+    ['DELETE',function(t){t.app.openSlotsOverlay();t.app.deleteSlot(t.app.getActiveSlot());}]
+  ];
+  // What the second tab does between its opening and its close. first is the other tab.
+  var SECONDS=[
+    ['closes',function(){}],
+    ['reads another model list',function(b,first,store){store.cw_groq_catalog=JSON.stringify(LATER);}],
+    ['picks another model',function(b){b.read('saveGroqSlotModel("a","openai/gpt-oss-20b")');}],
+    ['picks another model and waits',function(b){b.read('saveGroqSlotModel("a","openai/gpt-oss-20b")');b.advance(3000);}],
+    ['stays open while the first types',function(b,first){type(first,'A sentence. Then one more.');first.advance(3000);b.advance(3000);}],
+    ['picks another model after the first has typed',function(b,first){type(first,'A sentence. Then one more.');first.advance(3000);b.read('saveGroqSlotModel("a","openai/gpt-oss-20b")');b.advance(3000);}],
+    ['disarms the crew after the first has typed',function(b,first){type(first,'A sentence. Then one more.');first.advance(3000);b.read('disarmGroq()');b.advance(3000);}]
+  ];
+  [['with free slots',['One','Two']],['with five projects',FIVE]].forEach(function(room){
+    STARTS.forEach(function(start){
+      // A new session is itself the fifth project.
+      var texts=room[1]===FIVE&&start[0]==='NEW SESSION'?FIVE.slice(0,4):room[1];
+      SECONDS.forEach(function(second){
+        var name='10. '+start[0]+', '+room[0]+', then a second tab that '+second[0];
+        group(name,function(){
+          var store=armed(storeOf(texts)), a=open(store);
+          start[1](a); a.advance(3000);
+          type(a,'A title','project-title-input'); type(a,'A sentence.'); a.advance(3000);
+          var at=a.app.getActiveSlot(), projects=kept(store).filter(function(t){return t!==null;}).length;
+          if(second[0]==='reads another model list')second[1](null,a,store);
+          var b=open(store,{}), shown=sm(b);
+          if(second[0]!=='reads another model list')second[1](b,a,store);
+          close(b);
+          type(a,'A sentence. Then a word.'); a.advance(3000);
+          expect(name+': one project, in its slot, saved, and nobody is told otherwise',
+            [shown,kept(store)[at],kept(store).filter(function(t){return t!==null;}).length-projects,a.app.getActiveSlot()-at,a.alerts.concat(b.alerts),label(a)],
+            ['A sentence.','A sentence. Then a word.',0,0,[],'AUTO']);
+        });
+      });
+    });
+  });
+  STARTS.forEach(function(start){
+    group('10. '+start[0]+', a second tab before the first word',function(){
+      var store=armed(storeOf(FIVE.slice(0,4))), a=open(store);
+      start[1](a); a.advance(3000);
+      var at=a.app.getActiveSlot(), b=open(store,{}), wrote=names(b); close(b);
+      type(a,'A first word.'); a.advance(3000);
+      expect('10. '+start[0]+', a second tab opened and closed before the first word: the word is saved where the page stands',
+        [wrote,kept(store)[at],a.app.getActiveSlot()-at,a.alerts.concat(b.alerts)],[['GPT-OSS 120B','FIXTURE 9B'],'A first word.',0,[]]);
+    });
+  });
+  group('10. a second tab that really typed',function(){
+    var store=armed(storeOf(['One','Two'])), a=open(store);
+    a.app.newSession(); type(a,'A sentence.'); a.advance(3000);
+    var b=open(store,{}); type(b,'A sentence by B.'); close(b);
+    type(a,'A sentence by A.'); a.advance(3000);
+    expect('10. a second tab that really typed: both texts are kept and the person is told',[kept(store),a.alerts.length,/another tab/i.test(a.alerts[0]||'')],[['One','Two','A sentence by B.','A sentence by A.'],1,true]);
+  });
+  group('10. a project deleted in the second tab',function(){
+    var store=armed(storeOf(['One','Two'])), a=open(store);
+    a.app.newSession(); type(a,'A sentence.'); a.advance(3000);
+    var b=open(store,{}); b.app.openSlotsOverlay(); b.app.deleteSlot(2); close(b);
+    expect('10. a project deleted in the second tab is gone from the list',kept(store),['One','Two',null]);
+    type(a,'A sentence. Then a word.'); a.advance(3000);
+    expect('10. and the first tab keeps its text',[kept(store),a.alerts.length],[['One','Two','A sentence. Then a word.'],1]);
+  });
+  group('10. a crew name a person types',function(){
+    var store=storeOf(['One']), tab=open(store);
+    type(tab,'My third reader','label-x1'); close(tab);
+    expect('10. a crew name typed by hand is still saved, also on a close at once',JSON.parse(store[SLOTS])[0].state['label-x1'],'My third reader');
   });
 }

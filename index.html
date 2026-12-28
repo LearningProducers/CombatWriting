@@ -3810,9 +3810,17 @@ let saveTimer=null;
 const TEXT_FIELDS=FIELDS.filter(id=>!id.startsWith('label-'));
 function pageHasText(){return TEXT_FIELDS.some(id=>settledText(g(id)).trim());}
 let lastSavedSnapshot='';
+let lastSavedText='';   // the same without the crew names (v41.33)
 let isRestoring=false;
-function getFieldsSnapshot(){
-  return FIELDS.map(id=>settledText(g(id))).join('\x01');
+function getFieldsSnapshot(ids=FIELDS){
+  return ids.map(id=>settledText(g(id))).join('\x01');
+}
+function markSaved(){lastSavedSnapshot=getFieldsSnapshot();lastSavedText=getFieldsSnapshot(TEXT_FIELDS);}
+// v41.33 — true when the page holds text this tab has not saved. The page
+// writes the model names into the three crew-name boxes by itself, so what
+// stands in those is no typing.
+function textWaits(){
+  return getFieldsSnapshot(TEXT_FIELDS)!==lastSavedText||(tabSeen==='null'&&pageHasText());
 }
 function onFC(){
   if(isRestoring)return;
@@ -3829,14 +3837,20 @@ function onFC(){
 // only then does SAVED show.
 function autosave(){
   saveTimer=null;
-  const snapshot=getFieldsSnapshot(), slots=ldSlots();
+  const slots=ldSlots();
+  // v41.33 — only a crew name differs here, and another tab has gone on with
+  // this project: there is nothing of this tab's to keep.
+  if(!textWaits()&&slotChanged(slots[getActiveSlot()])){
+    markSaved();g('save-dot').className='save-dot';
+    return true;
+  }
   const idx=slots.some(s=>s)||slotChanged(null)?getActiveSlot():0;
   // An empty page takes no slot of its own; a project emptied by hand is saved empty.
   const ok=(pageHasText()||slots[idx])
     ?saveCurrentToSlot(idx,'(untitled)')
     :(putStored('cw_session_v6',sessionText(captureCurrentState(),idx))||saveFailed());
   if(!ok)return false;
-  lastSavedSnapshot=snapshot;
+  markSaved();
   problemTold='';
   endSaveWarning();
   showSaveState('SAVED','saved',2500);
@@ -3851,14 +3865,15 @@ function timedSave(){
 // Saves what is typed and not saved yet. -> false when that fails: the caller
 // then leaves the project open.
 function savePending(){
+  // A save on its way goes now, for a crew name typed by hand too.
+  const onItsWay=!!saveTimer;
   if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
-  const saved=getFieldsSnapshot()===lastSavedSnapshot&&!(tabSeen==='null'&&pageHasText());
-  return isRestoring||saved||autosave();
+  return isRestoring||!(onItsWay||textWaits())||autosave();
 }
 // Another project is on the page and in storage: nothing is waiting to be saved.
 function nothingPending(){
   if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
-  lastSavedSnapshot=getFieldsSnapshot();
+  markSaved();
   endSaveWarning();
 }
 let saveStateTimer=null;
@@ -4498,11 +4513,14 @@ function stateText(slot) { return JSON.stringify(slot && !isDamagedSlot(slot) ? 
 // This tab now has the project slot holds on its page, or an empty slot.
 function standOnSlot(idx, slot) { keepTabSlot(idx); tabSeen = stateText(slot); }
 // true when another tab has changed this tab's project since this tab last
-// read or wrote it. The same change made in both is none.
+// read or wrote it. The same change made in both is none. v41.33 — nor is a
+// crew name: the page of each tab writes those by itself.
 function slotChanged(slot, state) {
-  const now = stateText(slot);
-  return tabSeen !== null && now !== tabSeen && now !== JSON.stringify(state || 0);
+  const now = noCrewNames(stateText(slot));
+  return tabSeen !== null && now !== noCrewNames(tabSeen) && now !== noCrewNames(JSON.stringify(state || 0));
 }
+// A stored state, as text, without the three crew-name boxes.
+function noCrewNames(text) { return JSON.stringify(JSON.parse(text), (key, x) => /^label-x[123]$/.test(key) ? undefined : x); }
 // The session names its slot, so a tab opens it only for that slot.
 function sessionText(state, idx) { return JSON.stringify(Object.assign({}, state, { __slot: idx })); }
 function dropSession(idx) {
@@ -5743,7 +5761,7 @@ function downloadTxtSummary(){
   try{renderCanon();}catch(_){}
   // v33.2: sn-ratio and red-flag textareas are scratchpads — start empty, no pre-population
   isRestoring=false;
-  lastSavedSnapshot=getFieldsSnapshot();
+  markSaved();
 })();
 
 // ─────────────────────────────────────────────
