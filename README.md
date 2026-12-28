@@ -37,16 +37,17 @@ VOICE. No model id is pinned in the code, so a retired model never strands a
 slot, and the label always names what is running. Each slot keeps up to
 four short notes on its own earlier rounds, each marked with the version of
 the draft that round read, and sends them only on a follow-up round (SFQ, N,
-SN, or a Human Processing prompt); a fresh read gets none. The key stays in
-your browser's storage and is never exported with a session.
+SN, or a Human Processing prompt); a fresh read gets none. The key is kept
+in your browser's storage, goes only to Groq, and is never exported with a
+session.
 
 **Offline AI.** Run the crew's judging locally with Ollama and the Dolphin3
 model (8B). Desktop only. The setup drawer walks you through it: install
 Ollama, `ollama pull dolphin3` once, then start it with the command the
 drawer shows and leave that terminal open for the session. On the site that
 is `OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve`,
-which lets this site reach your Ollama and no other; a copy opened from your
-disk shows `OLLAMA_ORIGINS=* ollama serve`, because a browser names no origin
+which lets this site reach your Ollama. Pages served from your own computer
+can reach it too; a copy opened from your disk shows `OLLAMA_ORIGINS=* ollama serve`, because a browser names no origin
 for a file. The page looks for Ollama once you open that drawer with `?`, and
 at every load once it has found Ollama in that browser; if the browser asks
 whether the site may reach your local network, allow it.

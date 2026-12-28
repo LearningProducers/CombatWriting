@@ -1780,7 +1780,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 <div id="storage-blocked">THIS BROWSER BLOCKS SAVING. What you type here is gone when you close the page. Allow site data for this page, or open it in another browser.</div>
 <div id="restore-banner">⚡ SESSION RESTORED FROM LAST SAVE</div>
 <div id="ollama-mode-banner">⬤ OFFLINE AI ACTIVE — SINGLE MODEL</div>
-<div id="ollama-cors-note">⚠ <span id="ollama-cors-name">Dolphin3</span> not responding? Restart Ollama with: <strong id="ollama-cors-cmd">OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve</strong></div>
+<div id="ollama-cors-note">⚠ <span id="ollama-cors-name">Dolphin3</span> not responding? Restart Ollama with: <strong id="ollama-cors-cmd">OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve</strong> <span id="ollama-star-note"></span></div>
 <div id="ollama-capability-disclosure">⚠ <strong>Dolphin3 (8B local model)</strong> is reliable for structural critique, S/N analysis, red flag checks, and gauntlet decisions. For factual claims, named entities, and substantive content production, verify against the Groq crew or external sources.</div>
 
 <!-- OLLAMA SETUP DRAWER -->
@@ -1810,6 +1810,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
           <span class="setup-cmd" id="ollama-serve-cmd">OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve</span>
           <button class="setup-cmd-copy" onclick="copyCmd(this)">COPY</button>
         </div>
+        <div class="setup-step-text" id="ollama-star-setup" style="margin-top:8px;"></div>
       </div>
       <div class="setup-step">
         <div class="setup-step-num">STEP 3 — DURING THE SESSION</div>
@@ -1817,10 +1818,10 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
       </div>
       <div class="setup-step">
         <div class="setup-step-num">STEP 4 — ENDING THE SESSION</div>
-        <div class="setup-step-text"><strong>Close the Terminal window</strong> when done. That stops the server completely. Nothing runs in the background after that. The Ollama button will return to gray.</div>
+        <div class="setup-step-text"><strong>Close the Terminal window</strong> when done. That stops this server. The Ollama app itself may start again the next time you log in. The Ollama button will return to gray.</div>
       </div>
     </div>
-    <div class="setup-footer-note">No model loaded? Run: <span>ollama pull dolphin3</span> &nbsp;·&nbsp; Check loaded models: <span>ollama list</span> &nbsp;·&nbsp; Security: only active while Terminal is open, no background exposure after close.</div>
+    <div class="setup-footer-note">No model loaded? Run: <span>ollama pull dolphin3</span> &nbsp;·&nbsp; Check loaded models: <span>ollama list</span> &nbsp;·&nbsp; Security: this command runs only while its Terminal window is open. The Ollama app is separate: it starts again when you log in, unless you turn that off.</div>
   </div>
 </div>
 
@@ -3242,6 +3243,17 @@ function ollamaServeCommand(){
 }
 function showOllamaCommand(){
   ['ollama-cors-cmd','ollama-serve-cmd'].forEach(id=>{const el=g(id);if(el)el.textContent=ollamaServeCommand();});
+  ['ollama-star-note','ollama-star-setup'].forEach(id=>{const el=g(id);if(el){el.textContent=ollamaStarNote();el.style.display=el.textContent?'':'none';}});
+}
+// v41.33 — What stands beside the command when it lets every origin in; '' when
+// it lets in this site alone.
+function ollamaStarNote(){
+  return ollamaServeCommand().includes('=*')?'While this window is open, any website you visit may be able to use your local model. Close it when you are done.':'';
+}
+// A message that gives the command, with that sentence at its end, once.
+function withStarNote(message){
+  const note=ollamaStarNote();
+  return note&&!message.includes(note)?message+'\n\n'+note:message;
 }
 
 function copyCmd(btn){
@@ -3578,7 +3590,7 @@ async function fireOllamaCall(systemPrompt,userPrompt,respEl,btn,stage,onStart,f
     if(e.name==='SyntaxError'){
       userMsg='The answer could not be read.';
     } else if(e.name==='TypeError'){
-      userMsg='Cannot reach Ollama.\n\nMost likely fix:\n1. Quit Ollama from the menu bar (top-right of screen)\n2. Open Terminal\n3. Paste and run: '+ollamaServeCommand()+'\n4. Leave Terminal open and try again';
+      userMsg=withStarNote('Cannot reach Ollama.\n\nMost likely fix:\n1. Quit Ollama from the menu bar (top-right of screen)\n2. Open Terminal\n3. Paste and run: '+ollamaServeCommand()+'\n4. Leave Terminal open and try again');
     } else if(e.message && e.message.startsWith('HTTP 404')){
       const other=run.model&&!isDolphin3(run.model)?run.model:'';
       userMsg=(other||'Dolphin3 model')+' not found.\n\nFix: open Terminal and run: ollama pull '+(other||'dolphin3')+'\nThen try again.';
@@ -3612,7 +3624,7 @@ function fireSparring(){
       btn.innerHTML='<span class="spin">⟳</span>&nbsp;ANALYZING...';
     },
     null,
-    err=>`${err}\n\nTroubleshoot:\n1. Is Ollama running? Run: ollama serve\n2. Is OLLAMA_ORIGINS set? Run: ${ollamaServeCommand()}\n3. Is a model loaded? Run: ollama pull dolphin3`
+    err=>withStarNote(`${err}\n\nTroubleshoot:\n1. Is Ollama running? Run: ollama serve\n2. Is OLLAMA_ORIGINS set? Run: ${ollamaServeCommand()}\n3. Is a model loaded? Run: ollama pull dolphin3`)
   );
 }
 
