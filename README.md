@@ -5,7 +5,7 @@
 Combat Writing is a single HTML file that battle-tests your communications.
 You bring the draft and the context; a crew of AI models attacks it from
 several angles; the weak parts get exposed and the strong parts survive.
-This README describes v41.32.
+This README describes v41.33.
 
 ## What it does
 
@@ -60,14 +60,14 @@ seconds what the local model is reliable for and what it is not.
 Open [combatwriting.learningproducers.com](https://combatwriting.learningproducers.com).
 
 Or press DOWNLOAD in the header, save the file it offers
-(`CombatWriting_v41.32.html`), and open it from your disk: the app runs from a
+(`CombatWriting_v41.33.html`), and open it from your disk: the app runs from a
 file, works offline once you have a copy, and keeps your session in the
 browser's own storage. No build, no server, no dependencies. The page has a
 phone layout; offline AI needs a desktop with Ollama.
 
 For Claude Code there is the [Combat Writing plugin for Claude Code](https://github.com/LearningProducers/CombatWriting-Plugin); its README describes Combat Writing as "a 19-step method in four stages, Strategy, Sparring, Battle, Champion, in which a draft is attacked by several AI models, rated against written rules, and the record shows what was caught."
 
-## What changed at v41.8, v41.9, v41.10, v41.11, v41.12, v41.13, v41.14, v41.15, v41.16, v41.17, v41.18, v41.19, v41.20, v41.21, v41.22, v41.23, v41.24, v41.25, v41.26, v41.27, v41.28, v41.29, v41.30, v41.31 and v41.32
+## What changed at v41.8, v41.9, v41.10, v41.11, v41.12, v41.13, v41.14, v41.15, v41.16, v41.17, v41.18, v41.19, v41.20, v41.21, v41.22, v41.23, v41.24, v41.25, v41.26, v41.27, v41.28, v41.29, v41.30, v41.31, v41.32 and v41.33
 
 The previous README was born with the v41.7 public source and had its crew
 sentence updated at v41.8; everything else on this page is new.
@@ -223,6 +223,17 @@ sentence updated at v41.8; everything else on this page is new.
   part of the print and of the .txt said that only what fired is there; the
   part shows the boxes with text, an answer pasted by hand too. No behavior
   changed.
+- **v41.33.** Seven faults a stranger can meet. A second tab that is only
+  opened and closed no longer splits a project in two. An old backup whose
+  open text differs from its saved project loses neither: both are kept and the
+  page says so, or it asks first when all five slots are full. A browser that blocks saving is named at the top of the
+  page, and a key that could not be saved is never called saved. Sparring and
+  Battle open with where the crew comes from, and on a phone the SPARRING tab
+  brings the first fire button into view. A Groq round with no answer ends
+  after two minutes and gives the text back. While a round runs on an answer
+  box it cannot be typed in, so no typed word is replaced, and COPY ALL no
+  longer copies the waiting line. The offline setup and this page say what
+  can reach Ollama, what keeps running, and where the key goes.
 
 The repository also carries `gmail.html`, a separate one-page tool that
 opens a prefilled Gmail compose from a link. It is not part of Combat
