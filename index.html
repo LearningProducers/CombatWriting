@@ -6197,9 +6197,11 @@ function groqRequestBody(model, mc, messages, maxTokens, temperature){
 // the key was removed or replaced, or the round that asked has ended.
 // v41.22: -> '' when all that happened, else what kept it from happening, in
 // one line for the person. Only a 401 is a bad key.
-async function readGroqCatalog(key, wanted){
-  var resp, data;
-  try { resp=await fetch(GROQ_CATALOG_URL,{headers:{'Authorization':'Bearer '+key}}); }
+// v41.33: signal, when given, stops the request and the reading of its answer.
+async function readGroqCatalog(key, wanted, signal){
+  var resp, data, ask={headers:{'Authorization':'Bearer '+key}};
+  if(signal) ask.signal=signal;
+  try { resp=await fetch(GROQ_CATALOG_URL,ask); }
   catch(e){ return 'No connection to Groq. Check the internet and try again.'; }
   if(resp.status===401) return 'Invalid key \u2014 try again';
   if(resp.status===403) return 'Groq does not let this key read its model list (403). Check the key\'s permissions in the Groq console.';
@@ -6964,7 +6966,21 @@ async function saveGroqKey(){
   var wanted=function(){return check===groqKeyCheck&&(!input||input.value.trim()===key);};
   // v41.8: the key is validated by reading the catalog with it, which also
   // rebuilds the registry and the slots; no completion is spent on a ping.
-  var refused=await readGroqCatalog(key,wanted);
+  // v41.33 — The check has two minutes, counted until Groq's answer has been
+  // read whole. Then the request is stopped, the key stays in its box, the
+  // button comes on and the line says so. The check is no longer the newest
+  // one, so an answer that comes later saves nothing. A check that a newer one
+  // or a removed key has ended is stopped too, and says nothing.
+  var stop=new AbortController();
+  var limit=setTimeout(function(){
+    stop.abort();
+    if(check!==groqKeyCheck)return;
+    groqKeyCheck++;
+    if(btn){btn.disabled=false;btn.textContent='SAVE KEY';}
+    if(status){status.textContent='Groq did not answer in 2 minutes. Press SAVE KEY to try again.';status.className='groq-key-status err';}
+  },2*60*1000);
+  var refused=await readGroqCatalog(key,wanted,stop.signal);
+  clearTimeout(limit);
   if(check!==groqKeyCheck)return;
   if(btn){btn.disabled=false;btn.textContent='SAVE KEY';}
   if(!wanted()){if(status)status.textContent='';return;}
