@@ -298,7 +298,7 @@ group('3. a session alone',function(){
 group('3. a blank session',function(){
   var store={}, tab=open(store), blank={sm:'','project-title-input':''};
   imported(tab,{session:blank,vault:[],canon:[],slots:[slotOf('Older text')],activeSlot:0,exportedAt:TS});
-  expect('3. an older file whose session was emptied: page and slot are both empty',[sm(tab),kept(store)],['',['']]);
+  expect('3. an older file whose session is empty: the saved project keeps its text and opens',[sm(tab),kept(store),label(tab)],['Older text',['Older text'],'IMPORTED']);
 });
 
 // 4. Pending typing.

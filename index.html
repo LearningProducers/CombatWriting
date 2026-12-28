@@ -3979,8 +3979,7 @@ function importState(evt){
       }
       const st=sess;
       // v41.15 — The file goes to storage first, all of it or nothing, and
-      // then to the page. The open project's slot takes the session's text, so
-      // both say the same. A session with no slot list takes an empty slot.
+      // then to the page. A session with no slot list takes an empty slot.
       const hasText=TEXT_FIELDS.some(id=>st[id]&&st[id].trim());
       // The open project stays where it is saved, so what is typed goes there first.
       if(!raw.slots&&hasText&&!savePending()){alert(saveProblem);return;}
@@ -4005,18 +4004,43 @@ function importState(evt){
           if(!confirm('All slots full. Overwrite slot '+(idx+1)+'?'))return;
         }
       }
+      // v41.33 — A file from before v41.15 can hold an open text that is not the
+      // text of the slot it points at, and nothing in it says whether the two
+      // are one project. So no text is written over: only a session that holds
+      // every text of its slot takes the slot. asSaved: the slot opens as the
+      // file holds it. apart: what the page says when both are kept.
+      const name=(st['project-title-input']||'').trim()||'Untitled';
+      let asSaved=false,apart='';
+      if(raw.slots){
+        const box=(state,id)=>(state[id]||'').trim();
+        const same=s=>!!s&&TEXT_FIELDS.every(id=>box(s.state,id)===box(st,id));
+        const goesIn=s=>!s||TEXT_FIELDS.every(id=>box(st,id).includes(box(s.state,id)));
+        const twin=same(slots[idx])?idx:slots.findIndex(same);
+        if(!hasText)asSaved=true;
+        else if(twin>=0){idx=twin;asSaved=true;}
+        else if(!goesIn(slots[idx])){
+          const free=firstEmptySlot(slots);
+          if(free>=0){
+            idx=free;
+            apart='The text that was open, "'+name+'", differed from its saved project. Both are kept: it is now in slot '+(idx+1)+'.';
+          } else {
+            if(!confirm('This file also holds the text that was open, "'+name+'", and all five slots are full. Import the five saved projects without it? The file keeps it. Cancel imports nothing.'))return;
+            asSaved=true;
+          }
+        }
+      }
       if(raw.slots)slots.forEach(s=>{if(s)markImportedNotes(s.state);});
       const opens=!!raw.slots||hasText, held=raw.slots?slots[idx]:null;
       const state=Object.assign({},held?held.state:markImportedNotes(st.__groqMemoryA||st.__groqMemoryB
         ?{__groqMemoryA:st.__groqMemoryA,__groqMemoryB:st.__groqMemoryB,__groqDraftsA:st.__groqDraftsA,__groqDraftsB:st.__groqDraftsB}:{}));
       if(!held&&st.__replies)state.__replies=st.__replies;
-      FIELDS.forEach(id=>{if(st[id]!==undefined)state[id]=st[id];});
+      if(!asSaved)FIELDS.forEach(id=>{if(st[id]!==undefined)state[id]=st[id];});
       const writes=[];
       if(raw.vault)writes.push(['cw_vault_v5',JSON.stringify(raw.vault)]);
       if(raw.canon)writes.push(['cw_canon_v5',JSON.stringify(raw.canon)]);
       if(opens){
         while(slots.length<=idx)slots.push(null);
-        if(held||hasText)slots[idx]=held?Object.assign({},held,{state}):{state,title:st['project-title-input']||'Untitled',ts:ts(),u:Date.now()};
+        if(!asSaved&&(held||hasText))slots[idx]=held?Object.assign({},held,{state,title:name}):{state,title:name,ts:ts(),u:Date.now()};
         writes.push([SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(idx)],['cw_session_v6',sessionText(state,idx)]);
       }
       if(!putAllStored(writes)){saveFailed();alert('Storage is full. Nothing was imported.');return;}
@@ -4035,6 +4059,7 @@ function importState(evt){
       }
       checkComplete();
       showSaveState('IMPORTED','saved',3000);
+      if(apart)alert(apart);
     }catch(err){alert('Invalid file.');}
   };
   r.readAsText(file);evt.target.value='';
