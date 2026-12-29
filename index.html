@@ -30,7 +30,7 @@
 ║  · Typography tokens, --text-scale                                           ║
 ║  · Mobile Safari zoom-on-load guard (v34.10), base body styles               ║
 ║  · Stage tabs nav (v40.3 restructure)                                        ║
-║  · Mode banners, Dolphin3 capability disclosure banner (v38)                 ║
+║  · Mode banners, UNDO bar (v41.34), Dolphin3 disclosure banner (v38)         ║
 ║  · Grid, mobile @media blocks, mobile text-scale lock (v40.1)                ║
 ║  · Stage cards, R—Crew Rounds rows, field overlay, focus mode                ║
 ║  · *** SPARRING focused — v40.4 EarthInfra council port ***                  ║
@@ -51,7 +51,7 @@
 ║  · BATTLE card (Final Draft, S/N, Red Flag, FQ/SFQ/N/SN, folds)              ║
 ║  · CHAMPION card                                                             ║
 ║  · </grid> </tab-session>                                                    ║
-║  · Slots overlay, field overlay                                              ║
+║  · Slots overlay, UNDO bar (v41.34), field overlay                           ║
 ║  · FLOWCHART tab                                                             ║
 ║  · METHODOLOGY tab                                                           ║
 ║  · INSIGHT VAULT tab                                                         ║
@@ -67,7 +67,7 @@
 ║  · buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires             ║
 ║  · Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave               ║
 ║  · exportAll, importState, clearSession                                      ║
-║  · Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*                ║
+║  · Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*; undoClear     ║
 ║  · Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay                ║
 ║  · Battle prefixes, labels, counters, cpBattle                               ║
 ║  · Slot manager: load/save/switch/render, newSession                         ║
@@ -216,6 +216,14 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
 /* v41.33 — the line that stays while the browser refuses to keep anything */
 #storage-blocked { display:none; background:#2a0d0d; border-bottom:2px solid var(--red); color:var(--text-bright); font-size:calc(12px * var(--text-scale, 1)); line-height:1.6; padding:10px 24px; text-align:center; }
 #storage-blocked.show { display:block; }
+/* v41.34 — the UNDO bar. Its note is always in the page. It stands over the expanded view, never over the SLOTS list; both keep room under them. */
+#cleared-bar { position:fixed; left:0; right:0; bottom:0; z-index:10000; display:flex; align-items:center; justify-content:center; gap:14px; color:var(--text-bright); font-size:calc(12px * var(--text-scale, 1)); letter-spacing:1px; pointer-events:none; }
+#cleared-bar.show { background:var(--surface2); border-top:1px solid var(--teal); padding:10px 16px; pointer-events:auto; }
+#cleared-bar button { display:none; padding:9px 16px; }
+#cleared-bar.show button { display:inline-block; }
+#slots-overlay.open ~ #cleared-bar { display:none; }
+#cleared-bar.show ~ #footer, #cleared-bar.show ~ #field-overlay { padding-bottom:76px; }
+#cleared-bar.show ~ #offline-version-banner { margin-bottom:76px; }
 /* OLLAMA MODE BANNER */
 #ollama-mode-banner { display:none; background:#22c55e0d; border-bottom:1px solid #22c55e33; color:var(--ollama); font-size:calc(10px * var(--text-scale, 1)); letter-spacing:1px; padding:7px 24px; text-align:center; }
 #ollama-mode-banner.show { display:block; }
@@ -1929,7 +1937,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
         <div id="first-step"><span id="first-step-text">START HERE: paste your draft below. Then set up the crew: one free Groq key gives you two AI readers.</span><button id="first-step-btn" class="hbtn" onclick="firstStepGo()">SET UP THE CREW</button></div>
         <div class="field">
           <div class="field-header"><div class="field-label">SM — SOURCE MATERIAL</div><div class="field-sub">Human-written. No AI.</div><button class="field-expand-btn" onclick="openFieldOverlay('sm','SM — SOURCE MATERIAL')" title="Expand">⛶</button></div>
-          <div class="fa"><textarea id="sm" rows="6" placeholder="Your first draft — 100% human-written. Foundation for all analysis." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearFieldConfirm('sm','Source Material')" title="Clear">✕</button><button class="btn-icon" onclick="cpf('sm',this)" title="Copy">📋</button><button class="btn-icon" onclick="tts('sm',this)" title="Read">🔊</button></div>
+          <div class="fa"><textarea id="sm" rows="6" placeholder="Your first draft — 100% human-written. Foundation for all analysis." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearField('sm')" title="Clear">✕</button><button class="btn-icon" onclick="cpf('sm',this)" title="Copy">📋</button><button class="btn-icon" onclick="tts('sm',this)" title="Read">🔊</button></div>
         </div>
         <div class="field">
           <div class="field-header"><div class="field-label">C — CONTEXT BRIEF</div><div class="field-sub">Who / Purpose / Stakes</div><button class="field-expand-btn" onclick="openFieldOverlay('context','C — CONTEXT BRIEF')" title="Expand">⛶</button></div>
@@ -2036,7 +2044,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
         <div class="field" style="margin-bottom:14px">
           <div class="field-header"><div class="field-label">FINAL DRAFT</div><button class="field-expand-btn" onclick="openFieldOverlay('final-draft','FINAL DRAFT')" title="Expand">⛶</button></div>
           <div style="font-size:11px;color:#888;margin-bottom:6px;">Plain text only. Decorative lines and borders eat tokens.</div>
-          <div class="fa"><textarea id="final-draft" rows="4" placeholder="Final draft — after all synthesis rounds..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearFieldConfirm('final-draft','Final Draft')" title="Clear">✕</button><button class="btn-icon" onclick="cpf('final-draft',this)">📋</button><button class="btn-icon" onclick="tts('final-draft',this)">🔊</button></div>
+          <div class="fa"><textarea id="final-draft" rows="4" placeholder="Final draft — after all synthesis rounds..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearField('final-draft')" title="Clear">✕</button><button class="btn-icon" onclick="cpf('final-draft',this)">📋</button><button class="btn-icon" onclick="tts('final-draft',this)">🔊</button></div>
           <div class="draft-limit" id="draft-limit-battle" style="display:none"></div>
         </div>
 
@@ -2353,6 +2361,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
     </div>
   </div>
 </div>
+<div id="cleared-bar"><span id="cleared-note" role="status"></span><button class="hbtn hbtn-teal" onclick="undoClear()">UNDO</button><button class="hbtn hbtn-teal" onclick="dropUndo()">HIDE</button></div>
 <div id="field-overlay">
   <div id="field-overlay-header">
     <div id="field-overlay-label">FIELD</div>
@@ -2741,6 +2750,7 @@ function stopGroqRuns(slot){stopModelRuns(r=>r.slot&&(!slot||r.slot===slot),'can
 function leaveProject(){
   stopModelRuns(()=>true);
   [...REPLY_BOXES,'copy-all','copy-all-battle'].forEach(id=>showReplyNote(id,''));
+  dropUndo();
 }
 
 // ─────────────────────────────────────────────
@@ -3057,11 +3067,12 @@ function cpFieldOverlay(btn){
 }
 
 function clearFieldOverlay(){
-  const ota=g('field-overlay-textarea');
-  if(!ota||ota.readOnly||!ota.value.trim()||!mayClear(overlaySourceId))return;
+  const ota=g('field-overlay-textarea'),state=captureCurrentState();
+  if(!ota||ota.readOnly||!ota.value.trim())return;
   ota.value='';
   // sync back to source field immediately
   if(overlaySourceId){const src=g(overlaySourceId);if(src){src.value='';src.dispatchEvent(new Event('input'));}}
+  offerUndo(state);
 }
 
 // close overlay on Escape key
@@ -4148,15 +4159,18 @@ function importState(evt){
 }
 
 function clearSession(){
-  if(!confirm('Clear all fields? Cannot be undone.'))return;
-  // delete the active slot entirely — matches the "cannot be undone" promise
-  // v41.15 — from storage first: when that fails the page keeps its text. The
+  // v41.34 — It asks nothing: what it takes is kept for UNDO, and in the tab's own
+  // storage for a reload. Only where that copy cannot be kept does it ask first.
+  const state=captureCurrentState(),took=pageHasText()||state.__groqMemoryA.length+state.__groqMemoryB.length>0;
+  const kept=took&&keepCopy(state);
+  if(took&&!kept&&!confirm('Clear all fields? Cannot be undone.'))return;
+  // v41.15 — the active slot is deleted, from storage first: when that fails the page keeps its text. The
   // slot just emptied is always free, so the page never stands on another project.
   const slots=ldSlots(),was=getActiveSlot(),changed=slotChanged(slots[was]);
   if(!changed&&!isDamagedSlot(slots[was]))slots[was]=null;
   const free=firstEmptySlot(slots),idx=free<0?was:free;
   // a list that cannot be read stays as it is, and a browser that blocks saving holds none
-  if(!storageBlocked&&!listDamaged(SLOTS_KEY)&&!putAllStored([[SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(idx)]])){saveFailed();alert(STORAGE_FULL);return;}
+  if(!storageBlocked&&!listDamaged(SLOTS_KEY)&&!putAllStored([[SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(idx)]])){const old=cleared.find(c=>c.whole);keepCopy(old&&old.state);saveFailed();alert(STORAGE_FULL);return;}
   dropSession(was);
   standOnSlot(idx,null);
   leaveProject();
@@ -4174,6 +4188,7 @@ function clearSession(){
   // comes next ends this one (showSaveState).
   if(saveStateTimer)clearTimeout(saveStateTimer);
   saveStateTimer=setTimeout(()=>restSaveLabel('READY'),2000);
+  if(kept){cleared.push({state,whole:true});keepCopy(state);showUndo();}   // leaveProject ended the UNDOs before it
   if(changed)alert('Another tab changed slot '+(was+1)+'. Its version is kept.');
 }
 
@@ -4229,35 +4244,56 @@ function cpfCrewX(id,labelId,btn){
   });
 }
 
-// v41.34 — The ✕ of a box and the ✕ of its expanded view ask before they wipe
-// text: once, by the box's name, and never for a box that holds none. A crew
-// slot's box goes by who gave its reply, else by the name on its row, else by
-// its slot. -> true when the person says the text may go.
-const BOX_NAMES={sm:'Source Material',context:'Context Brief','human-notes':'Human Processing',fq:'FQ',sfq:'SFQ',nav:'N',sn:'SN','final-draft':'Final Draft',insights:'Key Insights',
-  'r-claude':'the Claude response','r-grok':'the Grok response','r-perp':'the Perplexity response','ollama-sparring-resp':'the offline AI Sparring response','ollama-sparring-hp-resp':'the offline AI Human Processing response',
-  'ollama-resp-fq':'the offline AI FQ response','ollama-resp-sfq':'the offline AI SFQ response','ollama-resp-nav':'the offline AI N response','ollama-resp-sn':'the offline AI SN response','ollama-resp-snratio':'the offline AI S/N response','ollama-resp-redflag':'the offline AI Red Flag response'};
-function mayClear(id){
-  const x=/^(r|battle-groq)-x([123])$/.exec(id)||[];
-  const who=x[1]&&(replyReader(id)||(x[1]==='r'&&((g('label-x'+x[2])||{}).value||'').trim())||'Slot '+'ABC'[x[2]-1]);
-  return confirm('Clear '+(BOX_NAMES[id]||(who?'the '+who+(x[1]==='r'?'':' Battle')+' response':'this box'))+'? This cannot be undone.');
+// v41.34 — THE UNDO OF A CLEAR. A clear asks nothing: what it took can be brought back from the
+// bar until HIDE, a reload, or another project on the page (leaveProject). cleared holds one entry
+// per clear, newest last. A box clear keeps {state, ids}: the page before it and the boxes it emptied.
+// CLEAR in the header keeps {state, whole}, and a copy in sessionStorage that outlasts a reload.
+const CLEARED_KEY='cw_cleared_v1';
+var cleared=[];
+function showUndo(){
+  g('cleared-bar').classList.toggle('show',cleared.length>0);
+  g('cleared-note').textContent=cleared.length?'Cleared.'+(cleared.length>1?' '+cleared.length+' to undo.':''):'';
+}
+// -> false when the tab's storage refuses the copy. No state takes the copy away.
+function keepCopy(state){
+  try{if(state)sessionStorage.setItem(CLEARED_KEY,JSON.stringify({state}));else sessionStorage.removeItem(CLEARED_KEY);return true;}catch(_){return false;}
+}
+function dropUndo(){cleared=[];keepCopy(null);showUndo();}
+// state: the page before a clear, never with a waiting line. Offers UNDO when a box was emptied.
+function offerUndo(state){
+  const ids=TEXT_FIELDS.filter(id=>(state[id]||'').trim()&&!settledText(g(id)).trim());
+  if(ids.length){cleared.push({state,ids});showUndo();}
+}
+// Takes back the newest clear and saves in the same press. A box clear refills only
+// boxes it emptied that are still empty. CLEAR comes back as a whole project: a draft
+// typed since is saved in its own slot first, and the project opens in a free one.
+function undoClear(){
+  const c=cleared[cleared.length-1];if(!c)return;
+  if(c.whole){
+    if(pageHasText()){
+      if(!savePending()){alert(saveProblem);return;}
+      const free=firstEmptySlot(ldSlots());
+      if(free<0){alert('Every slot is full. Delete a saved project other than this one, then press UNDO again.');return;}
+      if(!setActiveSlot(free)){alert(STORAGE_FULL);return;}
+      standOnSlot(free,null);
+    }
+    leaveProject();openProject(c.state);
+  } else {
+    cleared.pop();showUndo();
+    c.ids.forEach(id=>{const el=g(id);if(!settledText(el).trim())el.value=c.state[id];});
+    ['sfq','sn'].forEach(k=>{if(!battleCounters[k]){battleCounters[k]=c.state['__'+k+'Count'];battleLastCopied[k]=c.state['__'+k+'LastCopied'];}});
+    loadReplyRecords({__replies:Object.assign({},c.state.__replies,captureReplyRecords())});
+  }
+  if(overlaySourceId)fillFieldOverlay();
+  lastSavedSnapshot=lastSavedText=null;   // the page holds text its last save did not, until this save works
+  timedSave();onFC();
 }
 function clearField(id){
   const el=g(id);if(!el)return;
-  const was=el.value;
-  if(was.trim()&&!mayClear(id))return;
+  const was=el.value,state=captureCurrentState();
   el.value='';
   if(!saveCurrentToSlot(getActiveSlot())){el.value=was;return;}
-  showReplyNote(id,'');
-  el.dispatchEvent(new Event('input',{bubbles:true}));
-  onFC();
-}
-
-function clearFieldConfirm(id,label){
-  if(!confirm('Clear '+label+'? This cannot be undone.'))return;
-  const el=g(id);if(!el)return;
-  const was=el.value;
-  el.value='';
-  if(!saveCurrentToSlot(getActiveSlot())){el.value=was;return;}
+  offerUndo(state);
   showReplyNote(id,'');
   el.dispatchEvent(new Event('input',{bubbles:true}));
   onFC();
@@ -4929,7 +4965,7 @@ function newSession() {
 }
 
 function clearSynthesisRounds(){
-  if(!confirm('Clear FQ, SFQ, N, and SN fields? Cannot be undone.'))return;
+  const state=captureCurrentState();
   // v41.23 — Their answers go too, and a round still out is stopped. A Battle
   // box holds the last round fired: it is cleared when that was one of these.
   const theirs=stage=>['battle-fq','battle-sfq','battle-nav','battle-sn'].includes(stage);
@@ -4940,14 +4976,14 @@ function clearSynthesisRounds(){
    'ollama-ext-nav','ollama-resp-nav','ollama-ext-sn','ollama-resp-sn',...answers
   ].forEach(id=>{const el=g(id);if(el){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));}showReplyNote(id,'');});
   resetBattleCounters();
-  onFC();
+  offerUndo(state);onFC();
 }
 
 function clearSparringStage(){
-  if(!confirm('Clear all Sparring fields? Cannot be undone.'))return;
+  const state=captureCurrentState();
   ['r-claude','r-grok','r-perp','r-x1','r-x2','r-x3','human-notes',
    'ollama-sparring-resp','ollama-sparring-hp','ollama-sparring-hp-resp'].forEach(id=>{const el=g(id);if(el){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));}showReplyNote(id,'');});
-  onFC();
+  offerUndo(state);onFC();
 }
 
 // v41.15 — typing is saved when the page is hidden or left. When that fails
@@ -5053,8 +5089,8 @@ function logVault(){
 }
 
 function clearVaultFields(){
-  if(!confirm('Clear Vault Entry Title and Key Insights?'))return;
-  const t=g('vault-title'),i=g('insights');if(t)t.value='';if(i)i.value='';onFC();
+  const state=captureCurrentState();
+  const t=g('vault-title'),i=g('insights');if(t)t.value='';if(i)i.value='';offerUndo(state);onFC();
 }
 
 function delVault(id){
@@ -5913,6 +5949,8 @@ function downloadTxtSummary(){
   // v33.2: sn-ratio and red-flag textareas are scratchpads — start empty, no pre-population
   isRestoring=false;
   markSaved();
+  // v41.34 — a CLEAR made in this tab before a reload can still be undone; a copy that is no project goes
+  try{const was=JSON.parse(sessionStorage.getItem(CLEARED_KEY));if(!was||isDamagedSlot(was))throw 0;cleared=[{state:was.state,whole:true}];showUndo();}catch(_){keepCopy(null);}
 })();
 
 // ─────────────────────────────────────────────

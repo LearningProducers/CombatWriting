@@ -40,7 +40,7 @@ async function group(label,fn){
 }
 process.on('unhandledRejection',function(e){fail('a promise the page left unhandled',String(e&&e.message||e));});
 
-var NAMES=['onFC','exportAll','importState','loadSlot','newSession','clearSession','deleteSlot','openSlotsOverlay','logVault','publishCanon','clearSynthesisRounds','downloadApp','saveToSlotConfirm','downloadTxtSummary','fireGroqBattle','fireBattle'];
+var NAMES=['onFC','exportAll','importState','loadSlot','newSession','clearSession','deleteSlot','openSlotsOverlay','logVault','publishCanon','clearSynthesisRounds','undoClear','downloadApp','saveToSlotConfirm','downloadTxtSummary','fireGroqBattle','fireBattle'];
 var SLOTS='cw_slots_v1', VAULT='cw_vault_v5', CANON='cw_canon_v5', TS='Dec 1, 2026, 9:00 AM';
 function open(store,session){return lift.whole(html,store||{},NAMES,session);}
 function fill(tab,fields){Object.keys(fields).forEach(function(id){tab.el(id).value=fields[id];});tab.app.onFC();}
@@ -127,7 +127,7 @@ var TWO={sm:'Draft two','project-title-input':'Shared title','vault-title':'Shar
   for(const f of ['fq','sfq','nav','sn'])await group('4. '+f,async function(){
     var tab=await crew(); tab.app.fireGroqBattle('a',f); await tab.settle(); await land(tab);
     tab.app.clearSynthesisRounds(); tab.advance(3000);
-    expect('4. '+f+': the question and its answer are gone, also in storage',[tab.el(f).value,tab.el('battle-groq-x1').value,JSON.parse(tab.store[SLOTS])[0].state['battle-groq-x1'],tab.asked],['','','',['Clear FQ, SFQ, N, and SN fields? Cannot be undone.']]);
+    expect('4. '+f+': the question and its answer are gone, also in storage',[tab.el(f).value,tab.el('battle-groq-x1').value,JSON.parse(tab.store[SLOTS])[0].state['battle-groq-x1'],tab.asked],['','','',[]]);
   });
   for(const f of ['snratio','redflag'])await group('4. '+f,async function(){
     var tab=await crew(); tab.app.fireGroqBattle('a',f); await tab.settle(); await land(tab); tab.app.clearSynthesisRounds();
@@ -136,8 +136,8 @@ var TWO={sm:'Draft two','project-title-input':'Shared title','vault-title':'Shar
   await group('4. typed text',async function(){
     var tab=await crew(); fill(tab,{'battle-groq-x1':'Typed by hand.'}); tab.app.clearSynthesisRounds();
     expect('4. typed text in the answer box stays',tab.el('battle-groq-x1').value,'Typed by hand.');
-    tab=await crew(); tab.confirms=[false]; tab.app.fireGroqBattle('a','fq'); await tab.settle(); await land(tab); tab.app.clearSynthesisRounds();
-    expect('4. a no clears nothing',[tab.el('fq').value,tab.el('battle-groq-x1').value],['Q?','Invented answer.']);
+    tab=await crew(); tab.app.fireGroqBattle('a','fq'); await tab.settle(); await land(tab); tab.app.clearSynthesisRounds(); tab.app.undoClear();
+    expect('4. UNDO brings the question and its answer back',[tab.el('fq').value,tab.el('battle-groq-x1').value],['Q?','Invented answer.']);
   });
   await group('4. a round still out',async function(){
     var tab=await crew(); tab.deaf=true; tab.app.fireGroqBattle('a','fq'); tab.app.fireBattle('sfq'); await tab.settle();
