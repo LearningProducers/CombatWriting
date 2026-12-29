@@ -4162,6 +4162,7 @@ function clearSession(){
   // v41.34 — It asks nothing: what it takes is kept for UNDO, and in the tab's own
   // storage for a reload. Only where that copy cannot be kept does it ask first.
   const state=captureCurrentState(),took=pageHasText()||state.__groqMemoryA.length+state.__groqMemoryB.length>0;
+  if(!took&&cleared.some(c=>c.whole))return;   // a second press on the page CLEAR emptied takes nothing and ends no UNDO
   const kept=took&&keepCopy(state);
   if(took&&!kept&&!confirm('Clear all fields? Cannot be undone.'))return;
   // v41.15 — the active slot is deleted, from storage first: when that fails the page keeps its text. The
