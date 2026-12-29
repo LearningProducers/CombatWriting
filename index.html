@@ -4195,8 +4195,8 @@ function clearSession(){
 }
 
 function cpf(id,btn){
-  const el=g(id);if(!el||!el.value.trim())return;
-  cwText(el.value.trim()).then(()=>{
+  const text=settledText(g(id)).trim();if(!text)return;   // v41.35 — during a round, what the box held before
+  cwText(text).then(()=>{
     const o=btn.textContent;btn.textContent='✓';btn.classList.add('copied');
     setTimeout(()=>{btn.textContent=o;btn.classList.remove('copied');},1500);
   });
@@ -4237,9 +4237,9 @@ function cpfCrew(id,label,btn){
 function cpfCrewX(id,labelId,btn){
   // v34.2 — defensive resync for armed Groq slots before reading label
   if(typeof syncGroqLabels==='function') syncGroqLabels();
-  const el=g(id);if(!el||!el.value.trim())return;
+  const held=settledText(g(id)).trim();if(!held)return;   // v41.35 — during a round, what the box held before
   const lbl=(replyReader(id)||(g(labelId)||{}).value||labelId).trim().toUpperCase();
-  const text=lbl+':\n'+el.value.trim();
+  const text=lbl+':\n'+held;
   cwText(text).then(()=>{
     const o=btn.textContent;btn.textContent='✓';btn.classList.add('copied');
     setTimeout(()=>{btn.textContent=o;btn.classList.remove('copied');},1500);
@@ -4469,7 +4469,7 @@ function tts(id,btn){
     }
     // different button or idle → cancel any current, start new
     ttsStop();
-    const el=g(id);const raw=el?el.value.trim():'';if(!raw)return;
+    const raw=settledText(g(id)).trim();if(!raw)return;   // v41.35 — during a round, what the box held before
     const text=cleanForTTS(raw);
     const voice=ttsVoice();
     if(voice===false)return;
