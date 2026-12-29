@@ -3057,12 +3057,7 @@ function cpFieldOverlay(btn){
 
 function clearFieldOverlay(){
   const ota=g('field-overlay-textarea');
-  if(!ota||ota.readOnly||!ota.value.trim())return;
-  const confirmFields=['sm','final-draft','insights'];
-  const labels={'sm':'Source Material','final-draft':'Final Draft','insights':'Key Insights'};
-  if(confirmFields.includes(overlaySourceId)){
-    if(!confirm('Clear '+(labels[overlaySourceId]||overlaySourceId)+'? This cannot be undone.'))return;
-  }
+  if(!ota||ota.readOnly||!ota.value.trim()||!mayClear(overlaySourceId))return;
   ota.value='';
   // sync back to source field immediately
   if(overlaySourceId){const src=g(overlaySourceId);if(src){src.value='';src.dispatchEvent(new Event('input'));}}
@@ -4233,9 +4228,22 @@ function cpfCrewX(id,labelId,btn){
   });
 }
 
+// v41.34 — The ✕ of a box and the ✕ of its expanded view ask before they wipe
+// text: once, by the box's name, and never for a box that holds none. A crew
+// slot's box goes by who gave its reply, else by the name on its row, else by
+// its slot. -> true when the person says the text may go.
+const BOX_NAMES={sm:'Source Material',context:'Context Brief','human-notes':'Human Processing',fq:'FQ',sfq:'SFQ',nav:'N',sn:'SN','final-draft':'Final Draft',insights:'Key Insights',
+  'r-claude':'the Claude response','r-grok':'the Grok response','r-perp':'the Perplexity response','ollama-sparring-resp':'the offline AI Sparring response','ollama-sparring-hp-resp':'the offline AI Human Processing response',
+  'ollama-resp-fq':'the offline AI FQ response','ollama-resp-sfq':'the offline AI SFQ response','ollama-resp-nav':'the offline AI N response','ollama-resp-sn':'the offline AI SN response','ollama-resp-snratio':'the offline AI S/N response','ollama-resp-redflag':'the offline AI Red Flag response'};
+function mayClear(id){
+  const x=/^(r|battle-groq)-x([123])$/.exec(id)||[];
+  const who=x[1]&&(replyReader(id)||(x[1]==='r'&&((g('label-x'+x[2])||{}).value||'').trim())||'Slot '+'ABC'[x[2]-1]);
+  return confirm('Clear '+(BOX_NAMES[id]||(who?'the '+who+(x[1]==='r'?'':' Battle')+' response':'this box'))+'? This cannot be undone.');
+}
 function clearField(id){
   const el=g(id);if(!el)return;
   const was=el.value;
+  if(was.trim()&&!mayClear(id))return;
   el.value='';
   if(!saveCurrentToSlot(getActiveSlot())){el.value=was;return;}
   showReplyNote(id,'');

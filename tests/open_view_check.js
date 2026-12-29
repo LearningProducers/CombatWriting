@@ -1,4 +1,5 @@
-// open_view_check.js: nothing typed is replaced by a waiting line or a reply.
+// open_view_check.js: nothing typed is replaced by a waiting line or a reply,
+// or wiped by a ✕ that did not ask.
 //
 // Runs the REAL <script> of index.html, whole and unedited, on the stand-in
 // page of tests/page_lift.js (lift.whole). Every request the page makes is
@@ -12,6 +13,9 @@
 //     shows what the box holds, under the name of the model that gave it, and
 //     can be typed in again. What is typed then is saved with the reply.
 //   - COPY ALL during a round takes the box's earlier text.
+//   - The ✕ on a box and the ✕ of its expanded view ask before they wipe
+//     text: once, by the box's name. On no, the page and the saved copy stay
+//     as they were. A box with no text asks nothing.
 //
 // What it does not pin: that a real browser refuses the keys. That was
 // measured in Chrome.
@@ -43,7 +47,7 @@ process.on('unhandledRejection',function(e){fail('a promise the page left unhand
 
 var NAMES=['fireGroq','fireGroqCustomPrompt','fireGroqAll','fireGroqBattle','fireSparring','fireSparringHP','fireBattle',
   'newSession','clearSession','importState','loadSlot','deleteSlot','exportAll','onFC','armGroq','disarmGroq','abortGroq',
-  'saveGroqKey','removeGroqKey','saveGroqSlotEnabled','appendGroqMemory','openFieldOverlay','closeFieldOverlay','clearFieldOverlay','copyAllCrew','copyAllBattle'];
+  'saveGroqKey','removeGroqKey','saveGroqSlotEnabled','appendGroqMemory','openFieldOverlay','closeFieldOverlay','clearFieldOverlay','clearField','copyAllCrew','copyAllBattle'];
 var KEY='fixture-key-one';
 function model(id,owner,made){return {id:id,object:'model',created:made,owned_by:owner,active:true,context_window:65536,max_completion_tokens:8192};}
 var OLD_A=model('openai/gpt-oss-120b','OpenAI',3), NEW_A=model('openai/gpt-oss-20b','OpenAI',2), ONE_B=model('qwen/fixture-9b','Qwen',1);
@@ -140,6 +144,29 @@ function good(r){r.answer(200,{choices:[{message:{content:REPLY}}],message:{cont
     expect('COPY ALL in Sparring during a round takes the earlier text',[WAITING.test(tab.copied),/Reader A said this\./.test(tab.copied),/Reader B said that\./.test(tab.copied)],[false,true,true]);
     tab.copied=''; tab.app.copyAllBattle(button); await tab.settle();
     expect('so does the one in Battle, which leaves an empty box out',tab.copied,'GPT-OSS 120B:\nBattle A.');
+  });
+  // The ✕ asks before it wipes text. Each ✕ is pressed as the markup wires it. The
+  // stand-in page sends no input event, so onFC stands in for the one the view's clear sends.
+  var WIPES={'human-notes':'Human Processing','r-claude':'the Claude response','r-x1':'the GPT-OSS 120B response','battle-groq-x2':'the Slot B Battle response','ollama-resp-fq':'the offline AI FQ response'};
+  function wired(tab,fn,from){tab.read(new RegExp('onclick="('+fn+'\\([^"]*\\))"').exec(html.slice(from))[1]);}
+  var WAYS=[['the ✕ on the box',function(t,id){wired(t,'clearField',html.indexOf('<textarea id="'+id+'"'));}],
+    ['the ✕ of the expanded view',function(t,id){t.app.openFieldOverlay(id,'A');wired(t,'clearFieldOverlay',0);t.app.closeFieldOverlay();t.app.onFC();}]];
+  for(const x of WAYS)for(const id of Object.keys(WIPES))await group(x[0]+', '+id,async function(){
+    var tab=await open(), TEXT='Mina Okafor wrote this by hand.', ask='Clear '+WIPES[id]+'? This cannot be undone.';
+    function both(){return [tab.el(id).value,JSON.parse(tab.store.cw_slots_v1)[0].state[id]];}
+    tab.el(id).value=TEXT; tab.app.onFC(); tab.advance(3000); tab.confirms=[false]; x[1](tab,id); tab.advance(3000);
+    expect(x[0]+', '+id+', and the answer is no: one question, by name, and the text stays on the page and in storage',[tab.asked].concat(both()),[[ask],TEXT,TEXT]);
+    x[1](tab,id); tab.advance(3000);
+    expect(x[0]+', '+id+', and the answer is yes: one question again, and the text is gone from both',[tab.asked].concat(both()),[[ask,ask],'','']);
+    x[1](tab,id); tab.el(id).value=' \n '; x[1](tab,id);
+    expect(x[0]+', '+id+': an empty box, and one that holds only spaces, ask nothing',tab.asked.length,2);
+  });
+  await group('every ✕',async function(){
+    var ids=[], tab=await open();
+    html.replace(/(?:clearField|openFieldOverlay)\('([^']+)'/g,function(m,id){if(ids.indexOf(id)<0)ids.push(id);return m;});
+    ids.forEach(function(id){tab.el(id).value='Text.';tab.confirms=[false];tab.app.openFieldOverlay(id,'A');tab.app.clearFieldOverlay();tab.app.closeFieldOverlay();});
+    expect('each of the '+ids.length+' boxes with a ✕ or an expanded view is asked about by a name of its own',
+      [tab.asked.length,tab.asked.filter(function(q,i){return /this box/.test(q)||tab.asked.indexOf(q)!==i;})],[ids.length,[]]);
   });
 
   finished=true;
