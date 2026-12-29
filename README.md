@@ -237,16 +237,21 @@ sentence updated at v41.8; everything else on this page is new.
   in a second tab, after the first tab went on with the project, no longer
   ends in lost text. SAVE KEY no longer waits for good when Groq never
   answers: the check ends after two minutes and says so.
-- **v41.34.** The app asks, by name, before a person's text is wiped or
-  written over. The ✕ beside a box, and ✕ CLEAR in its expanded view, ask
-  "Clear Human Processing? This cannot be undone.", with the name of the box
-  pressed, when the box holds text; before, only Source Material and Final
-  Draft asked, and one press emptied any other box. With five saved projects,
-  IMPORT and NEW SESSION name the project they ask to write over: All slots
-  full. Overwrite slot 2 — "Its title"? In a second tab whose project a save
-  had moved to another slot, an import of a session file, and NEW SESSION
-  after a reload of that tab, no longer ask for the slot that holds the
-  first tab's newer text.
+- **v41.34.** A clear is instant and can be taken back. The clear buttons
+  ask nothing, and a bar at the bottom offers UNDO. The UNDO of a box ends
+  when you reload the page or open another project. CLEAR in the header takes
+  the whole project, so its UNDO lasts through a reload of the same tab. It
+  ends when you press CLEAR again, open another project or close the tab.
+  HIDE ends every UNDO. While the bar shows, the cleared text is still kept
+  in that tab. If the browser can't keep that copy, CLEAR asks first. When
+  you clear a box and then press CLEAR, UNDO brings the project back as it
+  stood at CLEAR, without that box's text. If you duplicate the tab, both
+  tabs offer the UNDO, and the project can come back twice. With five saved
+  projects, IMPORT and NEW SESSION name the project they ask to write over:
+  All slots full. Overwrite slot 2 — "Its title"? In a second tab whose
+  project a save had moved to another slot, an import of a session file, and
+  NEW SESSION after a reload of that tab, no longer ask for the slot that
+  holds the first tab's newer text.
 
 The repository also carries `gmail.html`, a separate one-page tool that
 opens a prefilled Gmail compose from a link. It is not part of Combat

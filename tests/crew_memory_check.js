@@ -271,6 +271,7 @@ var PANEL=[
   ['A long round can send fewer notes than are stored: the model is told, and MEMORY SENT shows it.',['partial']],
   ['Switching SESSION MEMORY off stops sending and recording and does not erase what is stored.',['off']],
   ['Clearing the session or deleting the active slot erases the notes, and CLEAR ALL on a stage does not.',['erase']],
+  ['After CLEAR, UNDO brings them back.',['undo']],
   ['Notes travel with EXPORT ALL and come back on import.',['roundtrip']],
   // Held in full by tests/import_replaces_whole_check.js.
   ['Notes from an imported file go out as quoted text, marked as imported, never as the model\'s own earlier reads.',['quoted']]
