@@ -4080,9 +4080,9 @@ function importState(evt){
       if(!raw.slots&&hasText&&slots[idx]!=null){
         idx=firstEmptySlot(slots);
         if(idx<0){
-          idx=nextFullSlot(slots,active);
+          idx=askFullSlot(slots);
+          if(idx===null)return;
           if(idx<0){alert('Every saved project is damaged, so this one has no slot. Nothing was imported.');return;}
-          if(!confirm('All slots full. Overwrite slot '+(idx+1)+'?'))return;
         }
       }
       // v41.33 — A file from before v41.15 can hold an open text that is not the
@@ -4558,6 +4558,7 @@ function cpBattle(fieldId, _unused, btn) {
 const MAX_SLOTS = 5;
 const SLOTS_KEY = 'cw_slots_v1';
 const ACTIVE_SLOT_KEY = 'cw_active_slot_v1';
+const TAB_LEFT_KEY = 'cw_tab_left_v1';
 
 function ldSlots() {
   try { const slots = JSON.parse(localStorage.getItem(SLOTS_KEY) || '[]'); return Array.isArray(slots) ? slots : []; } catch(_) { return []; }
@@ -4614,8 +4615,14 @@ var tabSlot = null;
 var tabSeen = null;
 // v41.33 — the slot a save moved this tab's project off, because another tab
 // had changed it there: that tab's version stays in it. null when none did,
-// and again once this tab stands on another project.
+// and again once this tab stands on another project. v41.34 — sessionStorage
+// holds it too, for a reload: only a whole number from 0 to 4 is taken from it.
 var tabLeft = null;
+try { const left = sessionStorage.getItem(TAB_LEFT_KEY); if (/^\d$/.test(left) && Number(left) < MAX_SLOTS) tabLeft = Number(left); } catch(_) {}
+function keepTabLeft(idx) {
+  tabLeft = idx;
+  try { if (idx === null) sessionStorage.removeItem(TAB_LEFT_KEY); else sessionStorage.setItem(TAB_LEFT_KEY, String(idx)); } catch(_) {}
+}
 function getActiveSlot() {
   if (tabSlot !== null) return tabSlot;
   let idx = null;
@@ -4635,7 +4642,8 @@ function keepTabSlot(idx) {
 }
 function stateText(slot) { return JSON.stringify(slot && !isDamagedSlot(slot) ? slot.state : null); }
 // This tab now has the project slot holds on its page, or an empty slot.
-function standOnSlot(idx, slot) { keepTabSlot(idx); tabSeen = stateText(slot); tabLeft = null; }
+// atLoad: the page's own load, where the tab stands where it stood before.
+function standOnSlot(idx, slot, atLoad) { keepTabSlot(idx); tabSeen = stateText(slot); if (!atLoad) keepTabLeft(null); }
 // true when another tab has changed this tab's project since this tab last
 // read or wrote it. The same change made in both is none. v41.33 — nor is a
 // crew name: the page of each tab writes those by itself.
@@ -4703,7 +4711,7 @@ function saveCurrentToSlot(idx, noTitle) {
   if (!setActiveSlot(idx)) return false;
   if (!svSlots(slots)) { setActiveSlot(was); return false; }
   tabSeen = JSON.stringify(state);
-  if (idx !== was) tabLeft = moved ? was : null;
+  if (idx !== was) keepTabLeft(moved ? was : null);
   if (slotsShown) slotsShown[idx] = JSON.stringify(slots[idx]);
   // also keep legacy key in sync
   const ok = putStored('cw_session_v6', sessionText(state, idx));
@@ -4869,6 +4877,17 @@ function saveToSlotConfirm(idx) {
   showSaveState('SAVED ✓', 'saved', 2000);
 }
 
+// v41.34 — Every slot is full: picks the one a new project may take and asks
+// first, by its number and title. When a save moved this tab's project off a
+// slot another tab changed, now or earlier, the count starts at that slot, and
+// the slot the project went to is passed over: neither tab's text is the one
+// asked for. -> the slot; null on a no; -1, unasked, when every slot is damaged.
+function askFullSlot(slots) {
+  const active = getActiveSlot();
+  let idx = nextFullSlot(slots, tabLeft === null ? active : tabLeft);
+  if (tabLeft !== null && idx === active) idx = nextFullSlot(slots, active);
+  return idx < 0 || confirm('All slots full. Overwrite slot ' + (idx + 1) + ' — "' + (slots[idx].title || 'Untitled') + '"?') ? idx : null;
+}
 function newSession() {
   if (!confirm('Save current session to active slot and start a new session?')) return;
   // v41.33 — A tab that typed nothing, on a project another tab has gone on
@@ -4883,15 +4902,8 @@ function newSession() {
   const activeIdx = getActiveSlot();
   const slots = ldSlots();
   let newIdx = firstEmptySlot(slots);
-  if (newIdx === -1) {
-    // all full — use next slot after active. v41.33 — When a save moved this
-    // project off a slot another tab changed, now or earlier, the count starts
-    // at that slot, and the slot the project went to is passed over: neither
-    // tab's text is the one asked for.
-    newIdx = nextFullSlot(slots, tabLeft === null ? activeIdx : tabLeft);
-    if (tabLeft !== null && newIdx === activeIdx) newIdx = nextFullSlot(slots, activeIdx);
-    if (!confirm('All slots full. Overwrite slot ' + (newIdx + 1) + '?')) { closeSlotsOverlay(); return; }
-  }
+  if (newIdx === -1) newIdx = askFullSlot(slots);
+  if (newIdx === null) { closeSlotsOverlay(); return; }
   if (!setActiveSlot(newIdx)) { alert(STORAGE_FULL); return; }
   // a slot the person said may be overwritten counts as read
   standOnSlot(newIdx, slots[newIdx]);
@@ -5859,7 +5871,7 @@ function downloadTxtSummary(){
     const slots=ldSlots();
     const activeIdx=getActiveSlot();
     const activeSlot=isDamagedSlot(slots[activeIdx])?null:slots[activeIdx];
-    standOnSlot(activeIdx,activeSlot);
+    standOnSlot(activeIdx,activeSlot,true);
     if(activeSlot&&activeSlot.state&&Object.values(activeSlot.state).some(val=>val&&String(val).trim()&&val!==true&&val!==false)){
       FIELDS.forEach(id=>{const el=g(id);if(el&&activeSlot.state[id]!==undefined)el.value=activeSlot.state[id];});
       // restore synthesis round counters for this slot

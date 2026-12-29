@@ -42,6 +42,10 @@
 //      a slot. With every slot full, the slot the page asks to overwrite is
 //      never the one the other tab wrote, nor the one this tab's project
 //      has just gone to.
+//  12. With every slot full, IMPORT and NEW SESSION ask with the number and
+//      the title of the slot to be written over. In a second tab whose
+//      project a save moved, also after a reload of that tab, it is never
+//      the slot that holds the first tab's newer text.
 //
 // What it does not pin: a real browser, its real storage limit, and two tabs
 // that write at the very same instant.
@@ -624,7 +628,8 @@ function twoTabs(){
   });
 
   // 11. NEW SESSION in a second tab, after the first tab went on.
-  var ASK='Save current session to active slot and start a new session?', FULL='All slots full. Overwrite slot ';
+  var ASK='Save current session to active slot and start a new session?';
+  function over(n,title){return 'All slots full. Overwrite slot '+n+' — "'+title+'"?';}
   function count(store){return kept(store).filter(function(t){return t!==null;}).length;}
   // NEW SESSION stands in the SLOTS list: the list is opened, then it is pressed.
   function pressNew(t){t.app.openSlotsOverlay();t.app.newSession();}
@@ -640,7 +645,7 @@ function twoTabs(){
         pressNew(b);
         expect(name+': the first tab\'s text stands, no copy is made, nothing is said about another tab, and the questions are these',
           [kept(store)[0],count(store)-projects,a.alerts.concat(b.alerts),b.asked,sm(b),sm(open(copy(store),Object.assign({},a.session)))],
-          ['One, and more by A.',0,[],n<5?[ASK]:[ASK,FULL+'2?'],'','One, and more by A.']);
+          ['One, and more by A.',0,[],n<5?[ASK]:[ASK,over(2,'Two')],'','One, and more by A.']);
         type(b,'New in B'); b.advance(3000); type(a,'One, and more by A. And more.'); a.advance(3000);
         var after=FIVE.slice(0,n); after[0]='One, and more by A. And more.'; after[n<5?n:1]='New in B';
         expect(name+': then each tab saves to its own project',[kept(store),a.alerts.concat(b.alerts)],[after,[]]);
@@ -655,7 +660,7 @@ function twoTabs(){
         type(a,'One, by A'); a.advance(3000); type(b,'One, by B'); b.advance(when[1]);
         pressNew(b); type(b,'New in B'); b.advance(3000);
         expect(name+': both texts are kept, the person is told once, and the question names slot 2',
-          [kept(store),told(b),b.asked],[['One, by A','New in B','Three','Four','One, by B'],[true],[ASK,FULL+'2?']]);
+          [kept(store),told(b),b.asked],[['One, by A','New in B','Three','Four','One, by B'],[true],[ASK,over(2,'Two')]]);
       });
     });
     group('11. four of five slots taken'+crew[0]+', both tabs on project 4, a second tab that really typed',function(){
@@ -663,14 +668,14 @@ function twoTabs(){
       type(a,'Four, by A'); a.advance(3000); type(b,'Four, by B');
       pressNew(b); type(b,'New in B'); b.advance(3000);
       expect('11. four of five slots taken'+crew[0]+', both tabs on project 4, a second tab that really typed: both texts are kept, and the question names neither slot 4 nor slot 5',
-        [kept(store),told(b),b.asked],[['New in B','Two','Three','Four, by A','Four, by B'],[true],[ASK,FULL+'1?']]);
+        [kept(store),told(b),b.asked],[['New in B','Two','Three','Four, by A','Four, by B'],[true],[ASK,over(1,'One')]]);
     });
     group('11. four of five slots taken'+crew[0]+', both tabs on project 4, the first tab changed a word inside',function(){
       var store=start(['One','Two','Three','A red boat.'],3), a=open(store), b=open(store,{});
       type(a,'A blue boat.'); a.advance(3000); b.advance(3000);
       pressNew(b); type(b,'New in B'); b.advance(3000);
       expect('11. four of five slots taken'+crew[0]+', both tabs on project 4, the first tab changed a word inside, NEW SESSION in a second tab that typed nothing: both texts are kept, and the question names neither slot 4 nor slot 5',
-        [kept(store),told(b),b.asked],[['New in B','Two','Three','A blue boat.','A red boat.'],[true],[ASK,FULL+'1?']]);
+        [kept(store),told(b),b.asked],[['New in B','Two','Three','A blue boat.','A red boat.'],[true],[ASK,over(1,'One')]]);
     });
     group('11. another project saved over the slot'+crew[0],function(){
       var store=start(['One','Two']), a=open(store), b=open(store,{});
@@ -694,8 +699,32 @@ function twoTabs(){
         pressNew(b); type(b,'New in B'); b.advance(3000);
         expect(name+': both texts are kept, the person is told once'+(n===4?', and the question names slot 2':''),
           [kept(store),told(b),b.asked],
-          n===4?[['A blue boat.','New in B','Three','Four','A red boat.'],[true],[ASK,FULL+'2?']]:[['A blue boat.','A red boat.','New in B'],[true],[ASK]]);
+          n===4?[['A blue boat.','New in B','Three','Four','A red boat.'],[true],[ASK,over(2,'Two')]]:[['A blue boat.','A red boat.','New in B'],[true],[ASK]]);
       });
     });
+  });
+
+  // 12. Every slot is full and one must be written over: the question names it,
+  // and it is never the slot that holds the other tab's newer text.
+  [['an IMPORT of a file that holds one session',{},false,function(t){imported(t,{session:{sm:'New in B'}});},[]],
+   ['NEW SESSION after a reload of the tab',{},true,function(t){pressNew(t);if(!sm(t))type(t,'New in B');},[ASK]],
+   ['NEW SESSION where the browser keeps nothing for the tab','blocked',false,function(t){pressNew(t);if(!sm(t))type(t,'New in B');},[ASK]]].forEach(function(w){
+    group('12. '+w[0],function(){
+      var store=storeOf(FIVE.slice(0,4)), a=open(store), b=open(store,w[1]), asks=w[4].concat(over(2,'Two'));
+      type(a,'One, by A'); a.advance(3000); type(b,'One, by B'); b.advance(3000);
+      if(w[2])b=open(store,b.session);
+      b.asked.length=0; b.confirms=w[4].map(function(){return true;}).concat(false); w[3](b); b.advance(3000);
+      expect('12. '+w[0]+', in a second tab whose project a save moved to slot 5, and the answer is no: the question names slot 2 and its title, and nothing changes',
+        [b.asked,kept(store),sm(b)],[asks,['One, by A','Two','Three','Four','One, by B'],'One, by B']);
+      b.asked.length=0; w[3](b); b.advance(3000);
+      expect('12. '+w[0]+', and the answer is yes: slot 2 is the one written, and slot 1 keeps the first tab\'s text',
+        [b.asked,kept(store)],[asks,['One, by A','New in B','Three','Four','One, by B']]);
+    });
+  });
+  group('12. one tab, five projects',function(){
+    var store=storeOf(FIVE), list=JSON.parse(store[SLOTS]); delete list[1].title; store[SLOTS]=JSON.stringify(list);
+    var asked=['2','7','-1','2.5','3x',' 3',''].map(function(left){var t=open(copy(store),{cw_tab_left_v1:left});t.confirms=[true,false];pressNew(t);return t.asked[1];});
+    expect('12. one tab with five projects: a project with no title is called Untitled, and a value kept for the tab is used only when it is a whole number from 0 to 4',
+      asked,[over(4,'Four'),over(2,'Untitled'),over(2,'Untitled'),over(2,'Untitled'),over(2,'Untitled'),over(2,'Untitled'),over(2,'Untitled')]);
   });
 }

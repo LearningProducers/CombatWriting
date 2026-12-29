@@ -145,7 +145,7 @@ var FNS=['sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','res
   'renderVault','renderCanon','renderSlotsOverlay','logVault','publishCanon','saveCurrentToSlot','captureCurrentState',
   'exportAll','importState','settledText','stopModelRuns','leaveProject','failModelRun','endModelRun','showRoundOn','isModelRunOpen','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqDraftHash',
   'putStored','putAllStored','firstEmptySlot','saveFailed','showSaveState','restSaveLabel','endSaveWarning','pageIsSaved','savePending','nothingPending','pageHasText',
-  'markSaved','textWaits','noCrewNames','listDamaged','isRecord','isDamagedSlot','nextFullSlot','isEntry','damagedCard','keepTabSlot','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','ownProjectId','shownById','groqDraftHash','openProject',
+  'markSaved','textWaits','noCrewNames','listDamaged','isRecord','isDamagedSlot','nextFullSlot','askFullSlot','isEntry','damagedCard','keepTabSlot','keepTabLeft','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','ownProjectId','shownById','groqDraftHash','openProject',
   'markImportedNotes'];
 // The start-up block: the page's one immediately run function that restores
 // the session and renders the vault and the canon.
