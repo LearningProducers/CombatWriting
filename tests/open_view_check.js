@@ -14,7 +14,7 @@
 //     can be typed in again. What is typed then is saved with the reply.
 //   - COPY ALL during a round takes the box's earlier text.
 //   - So do 📋 and 🔊 beside the box (v41.35): never the waiting line, and nothing from a box cleared meanwhile.
-//   - The six clear buttons ask nothing and offer UNDO (v41.34): lines a to l, at the end.
+//   - The six clear buttons ask nothing and offer UNDO (v41.34): lines a to l. A CLEAR that takes nothing ends no UNDO (v41.35): line m.
 //
 // What it does not pin: that a real browser refuses the keys. That was
 // measured in Chrome.
@@ -229,6 +229,12 @@ function good(r){r.answer(200,{choices:[{message:{content:REPLY}}],message:{cont
     expect('k. where the tab cannot keep the copy, CLEAR asks first, in the old words: on no nothing changes; on yes it clears, with no bar',[no,tab.asked.length,tab.el('sm').value,slot(tab),bar(tab)],[[['Clear all fields? Cannot be undone.'],before,SAVED],2,'',null,NONE]);
     tab=await project(); tab.read('TEXT_FIELDS').forEach(function(id){tab.el(id).value='';}); tab.app.onFC(); tab.advance(3000); var notes=tab.read('groqMemory.a.length'); tab.app.clearSession(); var after=[tab.asked,tab.read('groqMemory.a.length'),note(tab)]; tab.app.undoClear();
     expect('l. CLEAR offers UNDO when it took crew notes and no text, and UNDO brings the notes back',[notes>0,after,tab.read('groqMemory.a.length')],[true,[[],0,'Cleared.'],notes]);
+  });
+  await group('m',async function(){
+    var tab=await open(null,null,null,{}); type(tab,'sm',DRAFT); beside(tab,'clearField','sm'); tab.advance(3000); wired(tab,'clearSession');
+    var stands=bar(tab), empty=tab.el('sm').value; tab.app.undoClear();
+    expect('m. a project whose only text is its draft: the ✕ beside it, then CLEAR on the page that is now empty. The bar still stands,'+
+      ' and UNDO brings the draft back, on the page and in storage',[empty,stands,tab.el('sm').value,slot(tab)&&slot(tab).state.sm],['',['Cleared.',true,false],DRAFT,DRAFT]);
   });
   // ── v41.35: during a round, 📋 and 🔊 beside a box take what it held before, never the waiting line ──
   // Presses the button the markup wires to fn on that box. this: some button of the page.
