@@ -7059,9 +7059,18 @@ async function saveGroqKey(){
   }
 }
 
+// v41.35 — A slot's switch and its model are read from storage at every round. When storage refuses
+// one, the slot is unchanged: its controls show what is stored again, and the page says so once.
+function groqSlotStays(slot){
+  var toggle=g('groq-toggle-'+slot), on=localStorage.getItem(GROQ_SLOT_MAP[slot].enabledKey);
+  if(toggle)toggle.checked=(on!==null?on:(slot==='c'?'0':'1'))==='1';
+  populateGroqDropdowns();
+  alert(STORAGE_WHY+' Slot '+slot.toUpperCase()+' stays as it was.');
+}
+
 function saveGroqSlotEnabled(slot,enabled){
   var cfg=GROQ_SLOT_MAP[slot];
-  localStorage.setItem(cfg.enabledKey,enabled?'1':'0');
+  if(!putStored(cfg.enabledKey,enabled?'1':'0')){groqSlotStays(slot);return;}
   localStorage.removeItem(cfg.enabledKey+'_by_page');
   if(!enabled) stopGroqRuns(slot);
   updateGroqSlotUI(slot);
@@ -7069,7 +7078,7 @@ function saveGroqSlotEnabled(slot,enabled){
 }
 
 function saveGroqSlotModel(slot,modelId){
-  localStorage.setItem(GROQ_SLOT_MAP[slot].modelKey,modelId);
+  if(!putStored(GROQ_SLOT_MAP[slot].modelKey,modelId)){groqSlotStays(slot);return;}
   // Keep label input in sync so COPY ALL uses a meaningful label
   var cfg=GROQ_SLOT_MAP[slot];
   var labelEl=g(cfg.labelField);
@@ -7192,7 +7201,7 @@ function updateGroqBtn(){
 function armGroq(){
   if(ollamaMode) exitOllamaMode();
   groqArmed=true;
-  localStorage.setItem('cw_groq_armed','1');
+  putStored('cw_groq_armed','1');   // v41.35 — with storage full the crew is armed for this visit
   var card=g('card-SPARRING');
   if(card) card.classList.add('groq-armed');
   var battleCard=g('card-BATTLE');
@@ -7221,7 +7230,8 @@ function armGroq(){
 
 function disarmGroq(){
   groqArmed=false;
-  localStorage.setItem('cw_groq_armed','0');
+  // v41.35 — a DISARM holds through a reload with storage full: a mark that cannot be written over is taken away
+  if(!putStored('cw_groq_armed','0'))try{localStorage.removeItem('cw_groq_armed');}catch(_){}
   stopGroqRuns();
   var card=g('card-SPARRING');
   if(card) card.classList.remove('groq-armed');
