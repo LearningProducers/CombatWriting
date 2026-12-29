@@ -139,13 +139,13 @@ var page={
   ollamaSeenBefore:function(){return false;}, startOllamaPoll:function(){}, showOllamaCommand:function(){},
   switchTab:function(){}, showCapModal:function(){}
 };
-var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_WHY','STORAGE_FULL','TEXT_FIELDS','REPLY_BOXES'];
-var VARS=['GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','modelRuns','replyRecords','replyTexts'];
+var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_WHY','STORAGE_FULL','TEXT_FIELDS','REPLY_BOXES','CLEARED_KEY'];
+var VARS=['GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','modelRuns','replyRecords','replyTexts','cleared'];
 var FNS=['sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot','esc','ldVault','svVault','ldCanon','svCanon','ldSlots','svSlots','getActiveSlot','setActiveSlot',
   'renderVault','renderCanon','renderSlotsOverlay','logVault','publishCanon','saveCurrentToSlot','captureCurrentState',
   'exportAll','importState','settledText','stopModelRuns','leaveProject','failModelRun','endModelRun','showRoundOn','isModelRunOpen','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqDraftHash',
   'putStored','putAllStored','firstEmptySlot','saveFailed','showSaveState','restSaveLabel','endSaveWarning','pageIsSaved','savePending','nothingPending','pageHasText',
-  'markSaved','textWaits','noCrewNames','listDamaged','isRecord','isDamagedSlot','nextFullSlot','isEntry','damagedCard','keepTabSlot','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','ownProjectId','shownById','groqDraftHash','openProject',
+  'markSaved','textWaits','noCrewNames','listDamaged','isRecord','isDamagedSlot','nextFullSlot','askFullSlot','isEntry','damagedCard','keepTabSlot','keepTabLeft','showUndo','keepCopy','dropUndo','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','ownProjectId','shownById','groqDraftHash','openProject',
   'markImportedNotes'];
 // The start-up block: the page's one immediately run function that restores
 // the session and renders the vault and the canon.

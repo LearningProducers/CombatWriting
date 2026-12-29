@@ -1,4 +1,5 @@
-// open_view_check.js: nothing typed is replaced by a waiting line or a reply.
+// open_view_check.js: nothing typed is replaced by a waiting line or a reply,
+// or taken by a clear that cannot be undone.
 //
 // Runs the REAL <script> of index.html, whole and unedited, on the stand-in
 // page of tests/page_lift.js (lift.whole). Every request the page makes is
@@ -12,6 +13,7 @@
 //     shows what the box holds, under the name of the model that gave it, and
 //     can be typed in again. What is typed then is saved with the reply.
 //   - COPY ALL during a round takes the box's earlier text.
+//   - The six clear buttons ask nothing and offer UNDO (v41.34): lines a to l, at the end.
 //
 // What it does not pin: that a real browser refuses the keys. That was
 // measured in Chrome.
@@ -43,7 +45,7 @@ process.on('unhandledRejection',function(e){fail('a promise the page left unhand
 
 var NAMES=['fireGroq','fireGroqCustomPrompt','fireGroqAll','fireGroqBattle','fireSparring','fireSparringHP','fireBattle',
   'newSession','clearSession','importState','loadSlot','deleteSlot','exportAll','onFC','armGroq','disarmGroq','abortGroq',
-  'saveGroqKey','removeGroqKey','saveGroqSlotEnabled','appendGroqMemory','openFieldOverlay','closeFieldOverlay','clearFieldOverlay','copyAllCrew','copyAllBattle'];
+  'saveGroqKey','removeGroqKey','saveGroqSlotEnabled','appendGroqMemory','openFieldOverlay','closeFieldOverlay','clearFieldOverlay','undoClear','copyAllCrew','copyAllBattle'];
 var KEY='fixture-key-one';
 function model(id,owner,made){return {id:id,object:'model',created:made,owned_by:owner,active:true,context_window:65536,max_completion_tokens:8192};}
 var OLD_A=model('openai/gpt-oss-120b','OpenAI',3), NEW_A=model('openai/gpt-oss-20b','OpenAI',2), ONE_B=model('qwen/fixture-9b','Qwen',1);
@@ -53,18 +55,19 @@ var REPLY='Rating: 4/10. Invented reply.';
 var WAITING=/Groq thinking|DOLPHIN3 IS GENERATING/;
 
 function slotOf(text){return {state:{sm:text,'project-title-input':text},title:text,ts:'Dec 1, 2026, 9:00 AM',u:1};}
-// A tab with a project in slot 1 of 5 and another in slot 3, the crew armed.
-async function open(){
-  var store={cw_groq_key:KEY,cw_groq_armed:'1',cw_groq_catalog:JSON.stringify(MODELS),
+// A tab with a project in slot 1 of 5 and another in slot 3 (or on slots), the crew armed. Or, for a reload or another tab, on the storage as it stands (stored).
+async function open(session,slots,blocked,stored){
+  var store=stored||{cw_groq_key:KEY,cw_groq_armed:'1',cw_groq_catalog:JSON.stringify(MODELS),
     cw_groq_slot_a_model:OLD_A.id,cw_groq_slot_b_model:ONE_B.id,cw_groq_slot_a_enabled:'1',cw_groq_slot_b_enabled:'1',
-    cw_slots_v1:JSON.stringify([slotOf('Project one'),null,slotOf('Project three')]),cw_active_slot_v1:'0'};
-  var tab=lift.whole(html,store,NAMES);
+    cw_slots_v1:JSON.stringify(slots||[slotOf('Project one'),null,slotOf('Project three')]),cw_active_slot_v1:'0'};
+  var tab=lift.whole(html,store,NAMES,session,undefined,blocked);
   for(var i=0;i<tab.requests.length;i++){
     var r=tab.requests[i];
     if(/\/models$/.test(r.url))r.answer(200,{data:MODELS}); else r.fail(new TypeError('fixture: no Ollama'));
   }
   await tab.settle();
   tab.requests.length=0;
+  if(stored)return tab;
   fill(tab);
   tab.app.onFC(); tab.advance(3000);
   tab.requests.length=0;
@@ -140,6 +143,91 @@ function good(r){r.answer(200,{choices:[{message:{content:REPLY}}],message:{cont
     expect('COPY ALL in Sparring during a round takes the earlier text',[WAITING.test(tab.copied),/Reader A said this\./.test(tab.copied),/Reader B said that\./.test(tab.copied)],[false,true,true]);
     tab.copied=''; tab.app.copyAllBattle(button); await tab.settle();
     expect('so does the one in Battle, which leaves an empty box out',tab.copied,'GPT-OSS 120B:\nBattle A.');
+  });
+  // ── v41.34: a clear asks nothing and can be taken back: lines a to l. Each button is pressed as the markup wires it. ──
+  function wired(tab,fn,from){tab.read(new RegExp('onclick="('+fn+'\\([^"]*\\))"').exec(html.slice(from||0))[1]);}   function cross(id){return function(t){wired(t,'clearField',html.indexOf('<textarea id="'+id+'"'));};}
+  function note(t){return t.el('cleared-note').textContent;}   function at(t){return t.read('getActiveSlot()');}
+  // bar: what the bar says, whether it shows, and whether the tab's storage keeps a copy. slot: a saved project, the open one unless i is given.
+  function bar(t){return [note(t),t.el('cleared-bar').classList.contains('show'),t.session.cw_cleared_v1!==undefined];}
+  function slot(t,i){var s=JSON.parse(t.store.cw_slots_v1||'[]')[i===undefined?at(t):i];return s?{state:s.state,title:s.title}:null;}
+  function texts(t,ids){return ids.map(function(id){return t.el(id).value;});}   function type(t,id,text){t.el(id).value=text;t.app.onFC();t.advance(3000);}
+  function tabOn(t,session){return open(session,null,null,t.store);}   // a reload: tabOn(t,t.session). Another tab: tabOn(t).
+  var SEEN=['sm','context','final-draft','human-notes','fq','sfq','ollama-sparring-hp','vault-title','insights'], NONE=['',false,false], SAVED=DRAFT+' Saved.', NEW='A new invented draft.', OTHER='The other tab wrote this.', OLD_NAME='GPT-OSS 120B';
+  // A saved project with a title, texts, crew notes, round numbers, an id and a reply under its model's name. In a blocked browser: the texts.
+  async function project(session,slots,blocked){
+    var t=await open(session,slots,blocked); t.el('vault-title').value='Invented vault title'; type(t,'insights','Invented insight.'); if(blocked)return t;
+    t.el('project-title-input').value='Pier notice'; t.app.fireGroq('a'); await t.settle(); good(chats(t)[0]); await t.settle(); t.read('battleCounters.sfq=2,battleCounters.sn=3,ownProjectId()'); type(t,'sm',SAVED); t.requests.length=0; return t;
+  }
+  var CLEARS=[['the ✕ on a box',['human-notes'],cross('human-notes')],['CLEAR ALL in Sparring',['human-notes','ollama-sparring-hp','r-x1'],'clearSparringStage'],
+    ['✕ CLEAR in the expanded view',['sm'],function(t){t.app.openFieldOverlay('sm','A');wired(t,'clearFieldOverlay');t.app.closeFieldOverlay();t.app.onFC();}],   // onFC: the stand-in page sends no input event
+    ['CLEAR SYNTHESIS ROUNDS',['fq','sfq'],'clearSynthesisRounds'],['CLEAR beside Key Insights',['vault-title','insights'],'clearVaultFields'],['CLEAR in the header',SEEN,'clearSession']];
+  function press(t,c){if(typeof c[2]==='string')wired(t,c[2]);else c[2](t);}
+  for(const c of CLEARS)await group('a. '+c[0],async function(){
+    var tab=await project(), before=texts(tab,SEEN), whole=c[1]===SEEN; press(tab,c); tab.advance(3000);
+    expect('a. '+c[0]+' asks nothing, empties its boxes and offers UNDO, with '+(whole?'a':'no')+' copy in the tab',[tab.asked,texts(tab,c[1]).join(''),bar(tab)],[[],'',['Cleared.',true,whole]]);
+    tab.app.undoClear(); var again=await tabOn(tab,tab.session);
+    expect('a. '+c[0]+', UNDO, reload with no wait: every text is there and the bar is gone',[texts(again,SEEN),bar(again)],[before,NONE]);
+    press(again,c); again.advance(3000); if(!whole)press(again,c); var third=await tabOn(again,again.session);
+    expect('j. '+c[0]+(whole?'':', and again on empty boxes: one to undo')+'; after a reload '+(whole?'the UNDO is still offered':'the text is gone and no bar shows'),[note(again),texts(third,c[1]).join(''),bar(third)],['Cleared.','',whole?['Cleared.',true,true]:NONE]);
+  });
+  await group('the bar, b, c',async function(){
+    var tab=await open(null,null,null,{}); CLEARS.forEach(function(c){press(tab,c);});
+    expect('a clear that took nothing away asks nothing and adds nothing; the bar\'s line is always in the page, as a status line',[tab.asked,bar(tab),/<div id="cleared-bar"><span id="cleared-note" role="status"><\/span><button/.test(html)],[[],NONE,true]);
+    tab=await project(); press(tab,CLEARS[0]); press(tab,CLEARS[3]); var two=note(tab); tab.app.undoClear(); var one=[note(tab)].concat(texts(tab,['fq','human-notes'])); wired(tab,'dropUndo'); tab.app.undoClear();
+    expect('two clears are counted, each UNDO takes back the newest, and HIDE ends the rest',[two,one,bar(tab),tab.el('human-notes').value],['Cleared. 2 to undo.',['Cleared.',QUESTION,''],NONE,'']);
+    tab=await project(); press(tab,CLEARS[1]); tab.el('human-notes').value='Typed since.'; tab.el('sm').value=''; tab.app.undoClear();
+    expect('b. UNDO refills only boxes that the clear emptied and that are still empty',texts(tab,['human-notes','ollama-sparring-hp','r-x1','sm']),['Typed since.',QUESTION,REPLY,'']);
+    tab=await project(); var before=slot(tab), name=tab.read("replyReader('r-x1')"); tab.app.clearSession(); var gone=slot(tab); tab.app.clearSession(); tab.app.undoClear();
+    expect('c. a project with a title, round numbers, crew notes, an id and a reply under its model\'s name: CLEAR empties its slot, a second press at once ends nothing, and after UNDO the saved slot equals the one before',[before.title,before.state.__snCount,before.state.__groqMemoryA.length>0,!!before.state.__project,name,gone,slot(tab),tab.read("replyReader('r-x1')"),bar(tab)],['Pier notice',3,true,true,OLD_NAME,null,before,OLD_NAME,NONE]);
+    tab.app.clearSession(); tab.el('sm').value=NEW; tab.app.undoClear();
+    expect('c. a draft typed since is saved in its own slot, and the old project opens in a free one',[slot(tab,0).state.sm,slot(tab,1),tab.el('sm').value,at(tab)],[NEW,before,SAVED,1]);
+    tab=await project(null,[0,1,2,3,4].map(function(i){return slotOf('Project '+i);})); before=slot(tab); tab.app.clearSession(); tab.el('sm').value=NEW; tab.app.undoClear();
+    expect('c. with no free slot the page says so, the draft stays, and so does the UNDO',[tab.alerts,tab.el('sm').value,bar(tab)],[['Every slot is full. Delete a saved project other than this one, then press UNDO again.'],NEW,['Cleared.',true,true]]);
+  });
+  var ENDS=[['LOAD','Project three',function(t){t.app.loadSlot(2);}],['NEW SESSION','',function(t){t.app.newSession();}],['a delete of the open project','',function(t){t.app.deleteSlot(at(t));}],
+    ['an IMPORT that opens a project','Imported invented draft.',function(t){t.app.importState({target:{files:[{text:JSON.stringify({session:{sm:'Imported invented draft.'}})}],value:'x'}});}]];
+  for(const e of ENDS)await group('d. '+e[0],async function(){
+    var tab=await project(); tab.app.clearSession(); tab.el('human-notes').value=QUESTION; type(tab,'sm',NEW); press(tab,CLEARS[0]); var had=note(tab); e[2](tab); var page=texts(tab,SEEN); tab.app.undoClear();
+    expect('d. '+e[0]+' ends every UNDO: no bar, no copy in the tab, and UNDO changes nothing',[had,page[0],bar(tab),texts(tab,SEEN)],['Cleared. 2 to undo.',e[1],NONE,page]);
+  });
+  await group('d. another CLEAR, and two tabs',async function(){
+    var tab=await project(); tab.app.clearSession(); type(tab,'sm',NEW); tab.app.clearSession(); var one=note(tab); tab.app.undoClear();
+    expect('d. another CLEAR in the header ends the one before: one to undo, and it is the newer project',[one].concat(texts(tab,['sm','context']),[bar(tab)]),['Cleared.',NEW,'',NONE]);
+    var a=await project(), before=slot(a); a.app.clearSession(); var b=await tabOn(a); type(b,'sm',OTHER); a.app.undoClear();
+    expect('d. another tab took the slot after the CLEAR: its text stands, and UNDO puts the project in a free slot',[slot(a,0).state.sm,slot(a),at(a),a.alerts],[OTHER,before,1,['Another tab changed slot 1. This project is now in slot 2.']]);
+    a=await project(); before=slot(a); b=await tabOn(a); type(b,'sm',OTHER); a.app.clearSession(); a.app.undoClear();
+    expect('d. another tab changed the slot before the CLEAR: its text stands, and UNDO puts the project in a free slot',[slot(a,0).state.sm,slot(a),at(a)],[OTHER,before,1]);
+  });
+  await group('e, f',async function(){
+    var tab=await project(), x1=cross('r-x1'); type(tab,'r-x1',EARLIER); x1(tab); tab.app.fireGroq('a'); await tab.settle(); var waits=WAITING.test(tab.el('r-x1').value); tab.app.undoClear();
+    var kept=slot(tab).state['r-x1']; chats(tab)[0].fail(new TypeError('invented')); await tab.settle(); var back=tab.el('r-x1').value; tab.app.fireGroq('a'); await tab.settle(); wired(tab,'clearSparringStage'); tab.app.undoClear(); chats(tab)[1].fail(new TypeError('invented')); await tab.settle();
+    expect('e. a clear, a round, UNDO while it runs, then the round fails: the older text is saved, never the waiting line, and it is back. A clear during the round: the same',[waits,kept,back,tab.el('r-x1').value],[true,EARLIER,EARLIER,EARLIER]);
+    x1(tab); tab.app.fireGroq('a'); await tab.settle(); good(chats(tab)[2]); await tab.settle(); tab.app.undoClear();
+    expect('e. a reply that lands before the UNDO stays, under its model\'s name',[tab.el('r-x1').value,tab.read("replyReader('r-x1')")],[REPLY,OLD_NAME]);
+    x1(tab); tab.advance(3000); tab.app.fireGroq('b'); await tab.settle(); good(chats(tab)[3]); await tab.settle(); var newer=tab.read("replyReader('r-x2')"); tab.app.undoClear();
+    expect('f. the model\'s name comes back with its reply, and the name on a newer reply stays, on the page and in the saved copy',[!!newer,tab.read("replyReader('r-x1')"),tab.read("replyReader('r-x2')"),Object.keys(slot(tab).state.__replies)],[true,OLD_NAME,newer,['r-x1','r-x2']]);
+  });
+  await group('g, h, i',async function(){
+    var tab=await project(); tab.app.openFieldOverlay('sm','A'); wired(tab,'clearFieldOverlay'); var shown=[view(tab).value]; tab.app.undoClear(); shown.push(view(tab).value); tab.app.closeFieldOverlay();
+    expect('g. in the expanded view: ✕ CLEAR empties it, UNDO fills it again, and after EXIT the text is in the box and in storage',[shown,tab.el('sm').value,slot(tab).state.sm],[['',SAVED],SAVED,SAVED]);
+    wired(tab,'clearSynthesisRounds'); var reset=tab.read('[battleCounters.sfq,battleCounters.sn]'); tab.read('battleCounters.sn=1'); tab.app.undoClear();
+    expect('h. after CLEAR SYNTHESIS ROUNDS, UNDO brings back the round numbers that are still at zero, in the saved copy too',[reset,tab.read('[battleCounters.sfq,battleCounters.sn]'),slot(tab).state.__sfqCount],[[0,0],[2,1],2]);
+    press(tab,CLEARS[0]); tab.full=function(){return true;}; tab.app.undoClear();
+    expect('i. storage full at an UNDO pressed at once: the text is on the page, storage holds the cleared copy, the label says not saved, and closing the page asks',[tab.el('human-notes').value,slot(tab).state['human-notes'],tab.el('save-lbl').textContent,tab.fire('beforeunload').stopped],[QUESTION,'','⚠ SAVE FAILED — STORAGE FULL',true]);
+    tab=await project(null,null,'calls'); press(tab,CLEARS[1]); tab.advance(3000); tab.app.undoClear();
+    expect('i. in a browser that blocks saving: the text is on the page, the label says not saved, and closing the page asks',[tab.el('human-notes').value,tab.el('save-lbl').textContent,tab.fire('beforeunload').stopped],[QUESTION,'NOT SAVED',true]);
+  });
+  await group('j, k, l',async function(){
+    var tab=await project(), before=slot(tab); tab.app.clearSession(); tab=await tabOn(tab,tab.session); var back=bar(tab); tab.app.undoClear();
+    expect('j. CLEAR, reload, UNDO: the bar is there after the reload, the project is back, and the copy is gone',[back,slot(tab),bar(tab)],[['Cleared.',true,true],before,NONE]);
+    tab.app.clearSession(); wired(tab,'dropUndo'); var kept=JSON.stringify(tab.session), seen=[]; tab=await tabOn(tab,tab.session);
+    expect('j. CLEAR, HIDE, reload: no bar, and nothing of the project in the tab\'s storage',[bar(tab),/Invented|Pier/.test(kept)],[NONE,false]);
+    var BAD=['x','null','[]','{"state":[]}','{"state":{"sm":5}}','{"state":{"sm":"Invented."},"title":5}']; for(const bad of BAD)seen.push(bar(await open({cw_cleared_v1:bad},null,null,{})));
+    expect('j. a copy that is no project is not offered, and is removed',seen,BAD.map(function(){return NONE;}));
+    tab=await project('blocked'); before=slot(tab); tab.confirms=[false]; tab.app.clearSession(); var no=[tab.asked.slice(),slot(tab),tab.el('sm').value]; tab.app.clearSession();
+    expect('k. where the tab cannot keep the copy, CLEAR asks first, in the old words: on no nothing changes; on yes it clears, with no bar',[no,tab.asked.length,tab.el('sm').value,slot(tab),bar(tab)],[[['Clear all fields? Cannot be undone.'],before,SAVED],2,'',null,NONE]);
+    tab=await project(); tab.read('TEXT_FIELDS').forEach(function(id){tab.el(id).value='';}); tab.app.onFC(); tab.advance(3000); var notes=tab.read('groqMemory.a.length'); tab.app.clearSession(); var after=[tab.asked,tab.read('groqMemory.a.length'),note(tab)]; tab.app.undoClear();
+    expect('l. CLEAR offers UNDO when it took crew notes and no text, and UNDO brings the notes back',[notes>0,after,tab.read('groqMemory.a.length')],[true,[[],0,'Cleared.'],notes]);
   });
 
   finished=true;

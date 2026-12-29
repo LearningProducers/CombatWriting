@@ -9,7 +9,8 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
-║  v41.33 · Seven faults a stranger can meet are mended (2026-12-28)           ║
+║  v41.34 · A clear has an UNDO; an overwrite names the project (2026-12-29)   ║
+║  v41.33 · Nine faults a stranger can meet are mended (2026-12-28)            ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
 ║  ORIGIN (ruled 2026-07-16; reworded at v41.6 for public presentation, same   ║
@@ -29,7 +30,7 @@
 ║  · Typography tokens, --text-scale                                           ║
 ║  · Mobile Safari zoom-on-load guard (v34.10), base body styles               ║
 ║  · Stage tabs nav (v40.3 restructure)                                        ║
-║  · Mode banners, Dolphin3 capability disclosure banner (v38)                 ║
+║  · Mode banners, UNDO bar (v41.34), Dolphin3 disclosure banner (v38)         ║
 ║  · Grid, mobile @media blocks, mobile text-scale lock (v40.1)                ║
 ║  · Stage cards, R—Crew Rounds rows, field overlay, focus mode                ║
 ║  · *** SPARRING focused — v40.4 EarthInfra council port ***                  ║
@@ -50,7 +51,7 @@
 ║  · BATTLE card (Final Draft, S/N, Red Flag, FQ/SFQ/N/SN, folds)              ║
 ║  · CHAMPION card                                                             ║
 ║  · </grid> </tab-session>                                                    ║
-║  · Slots overlay, field overlay                                              ║
+║  · Slots overlay, UNDO bar (v41.34), field overlay                           ║
 ║  · FLOWCHART tab                                                             ║
 ║  · METHODOLOGY tab                                                           ║
 ║  · INSIGHT VAULT tab                                                         ║
@@ -66,7 +67,7 @@
 ║  · buildOllamaSystemPrompt (v35.6 tribunal parity), Ollama fires             ║
 ║  · Helpers: g(), v(), esc(), ts(), isOk(), tabs, onFC autosave               ║
 ║  · exportAll, importState, clearSession                                      ║
-║  · Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*                ║
+║  · Copy helpers: cpf, cpFieldPrompt, cpRoundsPrompt, cpfCrew*; undoClear     ║
 ║  · Text-to-speech: cleanForTTS, voice picker, tts, ttsOverlay                ║
 ║  · Battle prefixes, labels, counters, cpBattle                               ║
 ║  · Slot manager: load/save/switch/render, newSession                         ║
@@ -215,6 +216,14 @@ body { background:var(--bg); color:var(--text); font-family:var(--font); font-si
 /* v41.33 — the line that stays while the browser refuses to keep anything */
 #storage-blocked { display:none; background:#2a0d0d; border-bottom:2px solid var(--red); color:var(--text-bright); font-size:calc(12px * var(--text-scale, 1)); line-height:1.6; padding:10px 24px; text-align:center; }
 #storage-blocked.show { display:block; }
+/* v41.34 — the UNDO bar. Its note is always in the page. It stands over the expanded view, never over the SLOTS list; both keep room under them. */
+#cleared-bar { position:fixed; left:0; right:0; bottom:0; z-index:10000; display:flex; align-items:center; justify-content:center; gap:14px; color:var(--text-bright); font-size:calc(12px * var(--text-scale, 1)); letter-spacing:1px; pointer-events:none; }
+#cleared-bar.show { background:var(--surface2); border-top:1px solid var(--teal); padding:10px 16px; pointer-events:auto; }
+#cleared-bar button { display:none; padding:9px 16px; }
+#cleared-bar.show button { display:inline-block; }
+#slots-overlay.open ~ #cleared-bar { display:none; }
+#cleared-bar.show ~ #footer, #cleared-bar.show ~ #field-overlay { padding-bottom:76px; }
+#cleared-bar.show ~ #offline-version-banner { margin-bottom:76px; }
 /* OLLAMA MODE BANNER */
 #ollama-mode-banner { display:none; background:#22c55e0d; border-bottom:1px solid #22c55e33; color:var(--ollama); font-size:calc(10px * var(--text-scale, 1)); letter-spacing:1px; padding:7px 24px; text-align:center; }
 #ollama-mode-banner.show { display:block; }
@@ -1871,14 +1880,14 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
           <div class="groq-slot-info"><strong>SESSION MEMORY</strong> &nbsp;·&nbsp; <span class="slot-model">Up to 4 notes per slot · sent on follow-up rounds only</span></div>
           <label class="groq-toggle"><input type="checkbox" id="groq-memory-toggle" checked onchange="saveGroqMemoryToggle(this.checked)"><span class="groq-toggle-track"></span></label>
         </div>
-        <div class="groq-mem-note"><strong>Per-slot memory.</strong> Slot A and Slot B keep separate notes. Sparring and Battle share them within the same slot letter. Each completed round stores one short note: its stage, the rating the reply states if the round asks for one, the opening of the reply (all of it up to 120 words; a longer one is cut at the last sentence end within 120, or at 120 with "…") and the version number of the draft it read. A note read by another model is named as that model's. A slot keeps its last 4 notes. The first text a slot reads is version 1, a different text is the next number, and a text it has read before keeps its number. Notes are sent only on a follow-up round: SFQ, N, SN or a Human Processing prompt. A fresh read sends none: the Sparring rating round, the context acknowledgment, the S/N Ratio check, the Red Flag check and FQ. After a round, MEMORY SENT beside the slot's answer holds the exact text that went out, or says that no memory was sent. Memory starts fresh at v41.12: exchanges stored by an earlier version are discarded when a session loads, and the rest of the session loads whole. The MEM badge counts stored notes, not sent ones. A long round can send fewer notes than are stored: the model is told, and MEMORY SENT shows it. Switching SESSION MEMORY off stops sending and recording and does not erase what is stored. Clearing the session or deleting the active slot erases the notes, and CLEAR ALL on a stage does not. Notes travel with EXPORT ALL and come back on import. Notes from an imported file go out as quoted text, marked as imported, never as the model's own earlier reads.<ul style="margin:6px 0 0 0;padding-left:18px;"><li><strong>Slot A:</strong> the workhorse family (OpenAI's open-weight line). Fire it first on anything substantial.</li><li><strong>Slot B:</strong> a different model family (Alibaba's Qwen line, whichever is newest on Groq): a genuinely second perspective, not a smaller copy of Slot A. Fire after A, or alone on short docs.</li><li><strong>The roster is read live.</strong> Both slots pick their model from Groq's own catalog when you save a key and again whenever a model disappears, and the slot label always names what is running. If no second family is left, Slot B says NO SECOND VOICE instead of copying Slot A.</li><li><strong><code style="background:#1a1a1a;padding:1px 4px;border-radius:2px;color:#e06060;">413</code>:</strong> per-request cap OR TPM rolling window hit. Trim FD/SM/C if it's a size cap; wait 60s if it's the window. Error body tells you which.</li></ul></div>
+        <div class="groq-mem-note"><strong>Per-slot memory.</strong> Slot A and Slot B keep separate notes. Sparring and Battle share them within the same slot letter. Each completed round stores one short note: its stage, the rating the reply states if the round asks for one, the opening of the reply (all of it up to 120 words; a longer one is cut at the last sentence end within 120, or at 120 with "…") and the version number of the draft it read. A note read by another model is named as that model's. A slot keeps its last 4 notes. The first text a slot reads is version 1, a different text is the next number, and a text it has read before keeps its number. Notes are sent only on a follow-up round: SFQ, N, SN or a Human Processing prompt. A fresh read sends none: the Sparring rating round, the context acknowledgment, the S/N Ratio check, the Red Flag check and FQ. After a round, MEMORY SENT beside the slot's answer holds the exact text that went out, or says that no memory was sent. Memory starts fresh at v41.12: exchanges stored by an earlier version are discarded when a session loads, and the rest of the session loads whole. The MEM badge counts stored notes, not sent ones. A long round can send fewer notes than are stored: the model is told, and MEMORY SENT shows it. Switching SESSION MEMORY off stops sending and recording and does not erase what is stored. Clearing the session or deleting the active slot erases the notes, and CLEAR ALL on a stage does not. After CLEAR, UNDO brings them back. Notes travel with EXPORT ALL and come back on import. Notes from an imported file go out as quoted text, marked as imported, never as the model's own earlier reads.<ul style="margin:6px 0 0 0;padding-left:18px;"><li><strong>Slot A:</strong> the workhorse family (OpenAI's open-weight line). Fire it first on anything substantial.</li><li><strong>Slot B:</strong> a different model family (Alibaba's Qwen line, whichever is newest on Groq): a genuinely second perspective, not a smaller copy of Slot A. Fire after A, or alone on short docs.</li><li><strong>The roster is read live.</strong> Both slots pick their model from Groq's own catalog when you save a key and again whenever a model disappears, and the slot label always names what is running. If no second family is left, Slot B says NO SECOND VOICE instead of copying Slot A.</li><li><strong><code style="background:#1a1a1a;padding:1px 4px;border-radius:2px;color:#e06060;">413</code>:</strong> per-request cap OR TPM rolling window hit. Trim FD/SM/C if it's a size cap; wait 60s if it's the window. Error body tells you which.</li></ul></div>
       </div>
     </details>
   </div>
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.33</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.34</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1887,7 +1896,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.33</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.34</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -1928,7 +1937,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
         <div id="first-step"><span id="first-step-text">START HERE: paste your draft below. Then set up the crew: one free Groq key gives you two AI readers.</span><button id="first-step-btn" class="hbtn" onclick="firstStepGo()">SET UP THE CREW</button></div>
         <div class="field">
           <div class="field-header"><div class="field-label">SM — SOURCE MATERIAL</div><div class="field-sub">Human-written. No AI.</div><button class="field-expand-btn" onclick="openFieldOverlay('sm','SM — SOURCE MATERIAL')" title="Expand">⛶</button></div>
-          <div class="fa"><textarea id="sm" rows="6" placeholder="Your first draft — 100% human-written. Foundation for all analysis." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearFieldConfirm('sm','Source Material')" title="Clear">✕</button><button class="btn-icon" onclick="cpf('sm',this)" title="Copy">📋</button><button class="btn-icon" onclick="tts('sm',this)" title="Read">🔊</button></div>
+          <div class="fa"><textarea id="sm" rows="6" placeholder="Your first draft — 100% human-written. Foundation for all analysis." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearField('sm')" title="Clear">✕</button><button class="btn-icon" onclick="cpf('sm',this)" title="Copy">📋</button><button class="btn-icon" onclick="tts('sm',this)" title="Read">🔊</button></div>
         </div>
         <div class="field">
           <div class="field-header"><div class="field-label">C — CONTEXT BRIEF</div><div class="field-sub">Who / Purpose / Stakes</div><button class="field-expand-btn" onclick="openFieldOverlay('context','C — CONTEXT BRIEF')" title="Expand">⛶</button></div>
@@ -2035,7 +2044,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
         <div class="field" style="margin-bottom:14px">
           <div class="field-header"><div class="field-label">FINAL DRAFT</div><button class="field-expand-btn" onclick="openFieldOverlay('final-draft','FINAL DRAFT')" title="Expand">⛶</button></div>
           <div style="font-size:11px;color:#888;margin-bottom:6px;">Plain text only. Decorative lines and borders eat tokens.</div>
-          <div class="fa"><textarea id="final-draft" rows="4" placeholder="Final draft — after all synthesis rounds..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearFieldConfirm('final-draft','Final Draft')" title="Clear">✕</button><button class="btn-icon" onclick="cpf('final-draft',this)">📋</button><button class="btn-icon" onclick="tts('final-draft',this)">🔊</button></div>
+          <div class="fa"><textarea id="final-draft" rows="4" placeholder="Final draft — after all synthesis rounds..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearField('final-draft')" title="Clear">✕</button><button class="btn-icon" onclick="cpf('final-draft',this)">📋</button><button class="btn-icon" onclick="tts('final-draft',this)">🔊</button></div>
           <div class="draft-limit" id="draft-limit-battle" style="display:none"></div>
         </div>
 
@@ -2352,6 +2361,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
     </div>
   </div>
 </div>
+<div id="cleared-bar"><span id="cleared-note" role="status"></span><button class="hbtn hbtn-teal" onclick="undoClear()">UNDO</button><button class="hbtn hbtn-teal" onclick="dropUndo()">HIDE</button></div>
 <div id="field-overlay">
   <div id="field-overlay-header">
     <div id="field-overlay-label">FIELD</div>
@@ -2523,7 +2533,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.33</span>
+    <span class="ovb-label">Combat Writing v41.34</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2555,7 +2565,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.33';
+const APP_VERSION='v41.34';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -2740,6 +2750,7 @@ function stopGroqRuns(slot){stopModelRuns(r=>r.slot&&(!slot||r.slot===slot),'can
 function leaveProject(){
   stopModelRuns(()=>true);
   [...REPLY_BOXES,'copy-all','copy-all-battle'].forEach(id=>showReplyNote(id,''));
+  dropUndo();
 }
 
 // ─────────────────────────────────────────────
@@ -3056,16 +3067,12 @@ function cpFieldOverlay(btn){
 }
 
 function clearFieldOverlay(){
-  const ota=g('field-overlay-textarea');
+  const ota=g('field-overlay-textarea'),state=captureCurrentState();
   if(!ota||ota.readOnly||!ota.value.trim())return;
-  const confirmFields=['sm','final-draft','insights'];
-  const labels={'sm':'Source Material','final-draft':'Final Draft','insights':'Key Insights'};
-  if(confirmFields.includes(overlaySourceId)){
-    if(!confirm('Clear '+(labels[overlaySourceId]||overlaySourceId)+'? This cannot be undone.'))return;
-  }
   ota.value='';
   // sync back to source field immediately
   if(overlaySourceId){const src=g(overlaySourceId);if(src){src.value='';src.dispatchEvent(new Event('input'));}}
+  offerUndo(state);
 }
 
 // close overlay on Escape key
@@ -4085,9 +4092,9 @@ function importState(evt){
       if(!raw.slots&&hasText&&slots[idx]!=null){
         idx=firstEmptySlot(slots);
         if(idx<0){
-          idx=nextFullSlot(slots,active);
+          idx=askFullSlot(slots);
+          if(idx===null)return;
           if(idx<0){alert('Every saved project is damaged, so this one has no slot. Nothing was imported.');return;}
-          if(!confirm('All slots full. Overwrite slot '+(idx+1)+'?'))return;
         }
       }
       // v41.33 — A file from before v41.15 can hold an open text that is not the
@@ -4152,15 +4159,19 @@ function importState(evt){
 }
 
 function clearSession(){
-  if(!confirm('Clear all fields? Cannot be undone.'))return;
-  // delete the active slot entirely — matches the "cannot be undone" promise
-  // v41.15 — from storage first: when that fails the page keeps its text. The
+  // v41.34 — It asks nothing: what it takes is kept for UNDO, and in the tab's own
+  // storage for a reload. Only where that copy cannot be kept does it ask first.
+  const state=captureCurrentState(),took=pageHasText()||state.__groqMemoryA.length+state.__groqMemoryB.length>0;
+  if(!took&&cleared.some(c=>c.whole))return;   // a second press on the page CLEAR emptied takes nothing and ends no UNDO
+  const kept=took&&keepCopy(state);
+  if(took&&!kept&&!confirm('Clear all fields? Cannot be undone.'))return;
+  // v41.15 — the active slot is deleted, from storage first: when that fails the page keeps its text. The
   // slot just emptied is always free, so the page never stands on another project.
   const slots=ldSlots(),was=getActiveSlot(),changed=slotChanged(slots[was]);
   if(!changed&&!isDamagedSlot(slots[was]))slots[was]=null;
   const free=firstEmptySlot(slots),idx=free<0?was:free;
   // a list that cannot be read stays as it is, and a browser that blocks saving holds none
-  if(!storageBlocked&&!listDamaged(SLOTS_KEY)&&!putAllStored([[SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(idx)]])){saveFailed();alert(STORAGE_FULL);return;}
+  if(!storageBlocked&&!listDamaged(SLOTS_KEY)&&!putAllStored([[SLOTS_KEY,JSON.stringify(slots)],[ACTIVE_SLOT_KEY,String(idx)]])){const old=cleared.find(c=>c.whole);keepCopy(old&&old.state);saveFailed();alert(STORAGE_FULL);return;}
   dropSession(was);
   standOnSlot(idx,null);
   leaveProject();
@@ -4178,6 +4189,7 @@ function clearSession(){
   // comes next ends this one (showSaveState).
   if(saveStateTimer)clearTimeout(saveStateTimer);
   saveStateTimer=setTimeout(()=>restSaveLabel('READY'),2000);
+  if(kept){cleared.push({state,whole:true});keepCopy(state);showUndo();}   // leaveProject ended the UNDOs before it
   if(changed)alert('Another tab changed slot '+(was+1)+'. Its version is kept.');
 }
 
@@ -4233,22 +4245,56 @@ function cpfCrewX(id,labelId,btn){
   });
 }
 
+// v41.34 — THE UNDO OF A CLEAR. A clear asks nothing: what it took can be brought back from the
+// bar until HIDE, a reload, or another project on the page (leaveProject). cleared holds one entry
+// per clear, newest last. A box clear keeps {state, ids}: the page before it and the boxes it emptied.
+// CLEAR in the header keeps {state, whole}, and a copy in sessionStorage that outlasts a reload.
+const CLEARED_KEY='cw_cleared_v1';
+var cleared=[];
+function showUndo(){
+  g('cleared-bar').classList.toggle('show',cleared.length>0);
+  g('cleared-note').textContent=cleared.length?'Cleared.'+(cleared.length>1?' '+cleared.length+' to undo.':''):'';
+}
+// -> false when the tab's storage refuses the copy. No state takes the copy away.
+function keepCopy(state){
+  try{if(state)sessionStorage.setItem(CLEARED_KEY,JSON.stringify({state}));else sessionStorage.removeItem(CLEARED_KEY);return true;}catch(_){return false;}
+}
+function dropUndo(){cleared=[];keepCopy(null);showUndo();}
+// state: the page before a clear, never with a waiting line. Offers UNDO when a box was emptied.
+function offerUndo(state){
+  const ids=TEXT_FIELDS.filter(id=>(state[id]||'').trim()&&!settledText(g(id)).trim());
+  if(ids.length){cleared.push({state,ids});showUndo();}
+}
+// Takes back the newest clear and saves in the same press. A box clear refills only
+// boxes it emptied that are still empty. CLEAR comes back as a whole project: a draft
+// typed since is saved in its own slot first, and the project opens in a free one.
+function undoClear(){
+  const c=cleared[cleared.length-1];if(!c)return;
+  if(c.whole){
+    if(pageHasText()){
+      if(!savePending()){alert(saveProblem);return;}
+      const free=firstEmptySlot(ldSlots());
+      if(free<0){alert('Every slot is full. Delete a saved project other than this one, then press UNDO again.');return;}
+      if(!setActiveSlot(free)){alert(STORAGE_FULL);return;}
+      standOnSlot(free,null);
+    }
+    leaveProject();openProject(c.state);
+  } else {
+    cleared.pop();showUndo();
+    c.ids.forEach(id=>{const el=g(id);if(!settledText(el).trim())el.value=c.state[id];});
+    ['sfq','sn'].forEach(k=>{if(!battleCounters[k]){battleCounters[k]=c.state['__'+k+'Count'];battleLastCopied[k]=c.state['__'+k+'LastCopied'];}});
+    loadReplyRecords({__replies:Object.assign({},c.state.__replies,captureReplyRecords())});
+  }
+  if(overlaySourceId)fillFieldOverlay();
+  lastSavedSnapshot=lastSavedText=null;   // the page holds text its last save did not, until this save works
+  timedSave();onFC();
+}
 function clearField(id){
   const el=g(id);if(!el)return;
-  const was=el.value;
+  const was=el.value,state=captureCurrentState();
   el.value='';
   if(!saveCurrentToSlot(getActiveSlot())){el.value=was;return;}
-  showReplyNote(id,'');
-  el.dispatchEvent(new Event('input',{bubbles:true}));
-  onFC();
-}
-
-function clearFieldConfirm(id,label){
-  if(!confirm('Clear '+label+'? This cannot be undone.'))return;
-  const el=g(id);if(!el)return;
-  const was=el.value;
-  el.value='';
-  if(!saveCurrentToSlot(getActiveSlot())){el.value=was;return;}
+  offerUndo(state);
   showReplyNote(id,'');
   el.dispatchEvent(new Event('input',{bubbles:true}));
   onFC();
@@ -4550,6 +4596,7 @@ function cpBattle(fieldId, _unused, btn) {
 const MAX_SLOTS = 5;
 const SLOTS_KEY = 'cw_slots_v1';
 const ACTIVE_SLOT_KEY = 'cw_active_slot_v1';
+const TAB_LEFT_KEY = 'cw_tab_left_v1';
 
 function ldSlots() {
   try { const slots = JSON.parse(localStorage.getItem(SLOTS_KEY) || '[]'); return Array.isArray(slots) ? slots : []; } catch(_) { return []; }
@@ -4606,8 +4653,14 @@ var tabSlot = null;
 var tabSeen = null;
 // v41.33 — the slot a save moved this tab's project off, because another tab
 // had changed it there: that tab's version stays in it. null when none did,
-// and again once this tab stands on another project.
+// and again once this tab stands on another project. v41.34 — sessionStorage
+// holds it too, for a reload: only a whole number from 0 to 4 is taken from it.
 var tabLeft = null;
+try { const left = sessionStorage.getItem(TAB_LEFT_KEY); if (/^\d$/.test(left) && Number(left) < MAX_SLOTS) tabLeft = Number(left); } catch(_) {}
+function keepTabLeft(idx) {
+  tabLeft = idx;
+  try { if (idx === null) sessionStorage.removeItem(TAB_LEFT_KEY); else sessionStorage.setItem(TAB_LEFT_KEY, String(idx)); } catch(_) {}
+}
 function getActiveSlot() {
   if (tabSlot !== null) return tabSlot;
   let idx = null;
@@ -4627,7 +4680,8 @@ function keepTabSlot(idx) {
 }
 function stateText(slot) { return JSON.stringify(slot && !isDamagedSlot(slot) ? slot.state : null); }
 // This tab now has the project slot holds on its page, or an empty slot.
-function standOnSlot(idx, slot) { keepTabSlot(idx); tabSeen = stateText(slot); tabLeft = null; }
+// atLoad: the page's own load, where the tab stands where it stood before.
+function standOnSlot(idx, slot, atLoad) { keepTabSlot(idx); tabSeen = stateText(slot); if (!atLoad) keepTabLeft(null); }
 // true when another tab has changed this tab's project since this tab last
 // read or wrote it. The same change made in both is none. v41.33 — nor is a
 // crew name: the page of each tab writes those by itself.
@@ -4695,7 +4749,7 @@ function saveCurrentToSlot(idx, noTitle) {
   if (!setActiveSlot(idx)) return false;
   if (!svSlots(slots)) { setActiveSlot(was); return false; }
   tabSeen = JSON.stringify(state);
-  if (idx !== was) tabLeft = moved ? was : null;
+  if (idx !== was) keepTabLeft(moved ? was : null);
   if (slotsShown) slotsShown[idx] = JSON.stringify(slots[idx]);
   // also keep legacy key in sync
   const ok = putStored('cw_session_v6', sessionText(state, idx));
@@ -4861,6 +4915,17 @@ function saveToSlotConfirm(idx) {
   showSaveState('SAVED ✓', 'saved', 2000);
 }
 
+// v41.34 — Every slot is full: picks the one a new project may take and asks
+// first, by its number and title. When a save moved this tab's project off a
+// slot another tab changed, now or earlier, the count starts at that slot, and
+// the slot the project went to is passed over: neither tab's text is the one
+// asked for. -> the slot; null on a no; -1, unasked, when every slot is damaged.
+function askFullSlot(slots) {
+  const active = getActiveSlot();
+  let idx = nextFullSlot(slots, tabLeft === null ? active : tabLeft);
+  if (tabLeft !== null && idx === active) idx = nextFullSlot(slots, active);
+  return idx < 0 || confirm('All slots full. Overwrite slot ' + (idx + 1) + ' — "' + (slots[idx].title || 'Untitled') + '"?') ? idx : null;
+}
 function newSession() {
   if (!confirm('Save current session to active slot and start a new session?')) return;
   // v41.33 — A tab that typed nothing, on a project another tab has gone on
@@ -4875,15 +4940,8 @@ function newSession() {
   const activeIdx = getActiveSlot();
   const slots = ldSlots();
   let newIdx = firstEmptySlot(slots);
-  if (newIdx === -1) {
-    // all full — use next slot after active. v41.33 — When a save moved this
-    // project off a slot another tab changed, now or earlier, the count starts
-    // at that slot, and the slot the project went to is passed over: neither
-    // tab's text is the one asked for.
-    newIdx = nextFullSlot(slots, tabLeft === null ? activeIdx : tabLeft);
-    if (tabLeft !== null && newIdx === activeIdx) newIdx = nextFullSlot(slots, activeIdx);
-    if (!confirm('All slots full. Overwrite slot ' + (newIdx + 1) + '?')) { closeSlotsOverlay(); return; }
-  }
+  if (newIdx === -1) newIdx = askFullSlot(slots);
+  if (newIdx === null) { closeSlotsOverlay(); return; }
   if (!setActiveSlot(newIdx)) { alert(STORAGE_FULL); return; }
   // a slot the person said may be overwritten counts as read
   standOnSlot(newIdx, slots[newIdx]);
@@ -4908,7 +4966,7 @@ function newSession() {
 }
 
 function clearSynthesisRounds(){
-  if(!confirm('Clear FQ, SFQ, N, and SN fields? Cannot be undone.'))return;
+  const state=captureCurrentState();
   // v41.23 — Their answers go too, and a round still out is stopped. A Battle
   // box holds the last round fired: it is cleared when that was one of these.
   const theirs=stage=>['battle-fq','battle-sfq','battle-nav','battle-sn'].includes(stage);
@@ -4919,14 +4977,14 @@ function clearSynthesisRounds(){
    'ollama-ext-nav','ollama-resp-nav','ollama-ext-sn','ollama-resp-sn',...answers
   ].forEach(id=>{const el=g(id);if(el){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));}showReplyNote(id,'');});
   resetBattleCounters();
-  onFC();
+  offerUndo(state);onFC();
 }
 
 function clearSparringStage(){
-  if(!confirm('Clear all Sparring fields? Cannot be undone.'))return;
+  const state=captureCurrentState();
   ['r-claude','r-grok','r-perp','r-x1','r-x2','r-x3','human-notes',
    'ollama-sparring-resp','ollama-sparring-hp','ollama-sparring-hp-resp'].forEach(id=>{const el=g(id);if(el){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));}showReplyNote(id,'');});
-  onFC();
+  offerUndo(state);onFC();
 }
 
 // v41.15 — typing is saved when the page is hidden or left. When that fails
@@ -5032,8 +5090,8 @@ function logVault(){
 }
 
 function clearVaultFields(){
-  if(!confirm('Clear Vault Entry Title and Key Insights?'))return;
-  const t=g('vault-title'),i=g('insights');if(t)t.value='';if(i)i.value='';onFC();
+  const state=captureCurrentState();
+  const t=g('vault-title'),i=g('insights');if(t)t.value='';if(i)i.value='';offerUndo(state);onFC();
 }
 
 function delVault(id){
@@ -5128,12 +5186,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download=got[1]===APP_VERSION?'CombatWriting_v41.33.html':`CombatWriting_${got[1]}.html`;
+    a.download=got[1]===APP_VERSION?'CombatWriting_v41.34.html':`CombatWriting_${got[1]}.html`;
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.33.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.34.html to your device.');
   }
 }
 
@@ -5457,7 +5515,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.33']
+    ['App','Combat Writing v41.34']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5774,7 +5832,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.33\n`;
+  out+=`App:               Combat Writing v41.34\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
@@ -5851,7 +5909,7 @@ function downloadTxtSummary(){
     const slots=ldSlots();
     const activeIdx=getActiveSlot();
     const activeSlot=isDamagedSlot(slots[activeIdx])?null:slots[activeIdx];
-    standOnSlot(activeIdx,activeSlot);
+    standOnSlot(activeIdx,activeSlot,true);
     if(activeSlot&&activeSlot.state&&Object.values(activeSlot.state).some(val=>val&&String(val).trim()&&val!==true&&val!==false)){
       FIELDS.forEach(id=>{const el=g(id);if(el&&activeSlot.state[id]!==undefined)el.value=activeSlot.state[id];});
       // restore synthesis round counters for this slot
@@ -5892,6 +5950,8 @@ function downloadTxtSummary(){
   // v33.2: sn-ratio and red-flag textareas are scratchpads — start empty, no pre-population
   isRestoring=false;
   markSaved();
+  // v41.34 — a CLEAR made in this tab before a reload can still be undone; a copy that is no project goes
+  try{const was=JSON.parse(sessionStorage.getItem(CLEARED_KEY));if(!was||isDamagedSlot(was))throw 0;cleared=[{state:was.state,whole:true}];showUndo();}catch(_){keepCopy(null);}
 })();
 
 // ─────────────────────────────────────────────

@@ -42,7 +42,7 @@
 //   7. The panel. Every sentence of the memory text in the AI crew setup is
 //      on a list here, and each one is tied to checks above or run beside it.
 //      A sentence added to the panel without a check fails.
-//   8. The version. APP_VERSION is v41.33.
+//   8. The version. APP_VERSION is v41.34.
 //
 // What it does not pin: what a real model does with the block (the gauntlet,
 // a ship gate run outside this page's tests), how the folds look (measured in
@@ -88,7 +88,7 @@ FakeReader.prototype.readAsText=function(file){this.onload({target:{result:file.
 var page={
   g:el,
   v:function(id){return el(id).value.trim();},
-  localStorage:lift.storage(store),
+  localStorage:lift.storage(store), sessionStorage:lift.storage({}),
   alert:function(m){alerts.push(String(m));},
   confirm:function(){return true;},
   onFC:function(){},
@@ -118,8 +118,8 @@ var page={
 };
 var VARS=['VENDOR_BUDGET','GROQ_NO_VOICE','GROQ_FAMILY_A','GROQ_FAMILY_B','GROQ_SLOT_MAP','GROQ_BATTLE_SLOT_MAP',
   'groqMemory','groqMemoryEnabled','GROQ_MEM_MAX_TURNS','GROQ_DRAFT_MAX','groqDrafts','GROQ_NOTE_MAX_WORDS',
-  'GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS','modelRuns','replyRecords','replyTexts'];
-var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_WHY','STORAGE_FULL','TEXT_FIELDS','REPLY_BOXES'];
+  'GROQ_FOLLOWUP_STAGES','GROQ_STAGE_LABELS','modelRuns','replyRecords','replyTexts','cleared'];
+var CONSTS=['SLOTS_KEY','ACTIVE_SLOT_KEY','MAX_SLOTS','VAULT_MAX','CANON_MAX','STORAGE_WHY','STORAGE_FULL','TEXT_FIELDS','REPLY_BOXES','CLEARED_KEY'];
 var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','readStoredSlotModel','getSlotModel',
   'getSlotConfig','getModelLabel','getFDBudget','groqNoVoiceMessage','groqRequestBody','estimateTokens',
   'limitGroqRun','truncateSparringContext','getMaxTokens','groqBudgetError',
@@ -132,11 +132,11 @@ var FNS=['groqVendorOf','groqDerivedLabel','makeModelConfig','getModelConfig','r
   'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','showRoundOn','stopModelRuns','settledText',
   'failModelRun','landModelRun','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqAnswer','leaveProject',
   'putStored','putAllStored','firstEmptySlot','saveFailed','showSaveState','restSaveLabel','endSaveWarning','pageIsSaved','savePending','nothingPending','pageHasText',
-  'markSaved','textWaits','noCrewNames','listDamaged','isRecord','isDamagedSlot','nextFullSlot','isEntry','damagedCard','keepTabSlot','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','shownById','openProject','ldVault','ldCanon',
+  'markSaved','textWaits','noCrewNames','listDamaged','isRecord','isDamagedSlot','nextFullSlot','askFullSlot','isEntry','damagedCard','keepTabSlot','keepTabLeft','showUndo','keepCopy','dropUndo','undoClear','timedSave','autosave','stateText','standOnSlot','slotChanged','sessionText','dropSession','withIds','newEntryId','shownById','openProject','ldVault','ldCanon',
   'markImportedNotes','groqQuotedNotes'];
 var source=CONSTS.map(extractConst).concat(VARS.map(extractVar)).concat(FNS.map(extractFn)).filter(Boolean).join('\n');
 var app=lift.run(page,
-  'var MODEL_CONFIG={}; var synthFdEnabled=false; var lastSavedSnapshot="", lastSavedText="", projectId="", saveTimer=null, saveStateTimer=null, saveWarning="", isRestoring=false, tabSlot=null, tabSeen=null, slotsShown=null, saveProblem="";\n'+source+
+  'var MODEL_CONFIG={}; var synthFdEnabled=false; var lastSavedSnapshot="", lastSavedText="", projectId="", saveTimer=null, saveStateTimer=null, saveWarning="", isRestoring=false, tabSlot=null, tabSeen=null, slotsShown=null, saveProblem="", problemTold="";\n'+source+
   '\nif(typeof makeModelConfig==="function")MODEL_CONFIG["fixture-one/alpha-1b"]=makeModelConfig("fixture-one/alpha-1b","fixture");'+
   '\nvar out={};'+
   lift.exportsOf(FNS)+
@@ -146,7 +146,7 @@ var app=lift.run(page,
   '\nout.memoryOn=function(){return groqMemoryEnabled;};'+
   '\nout.setSynthFd=function(on){synthFdEnabled=!!on;};'+
   // The storage the check writes is read as a tab just opened reads it.
-  '\nout.newTab=function(){tabSlot=null;tabSeen=null;};'+
+  '\nout.newTab=function(){tabSlot=null;tabSeen=null;sessionStorage.removeItem(ACTIVE_SLOT_KEY);};'+
   '\nout.cap=typeof GROQ_MEM_MAX_TURNS==="undefined"?undefined:GROQ_MEM_MAX_TURNS;'+
   '\nreturn out;'
 );
@@ -271,6 +271,7 @@ var PANEL=[
   ['A long round can send fewer notes than are stored: the model is told, and MEMORY SENT shows it.',['partial']],
   ['Switching SESSION MEMORY off stops sending and recording and does not erase what is stored.',['off']],
   ['Clearing the session or deleting the active slot erases the notes, and CLEAR ALL on a stage does not.',['erase']],
+  ['After CLEAR, UNDO brings them back.',['undo']],
   ['Notes travel with EXPORT ALL and come back on import.',['roundtrip']],
   // Held in full by tests/import_replaces_whole_check.js.
   ['Notes from an imported file go out as quoted text, marked as imported, never as the model\'s own earlier reads.',['quoted']]
@@ -679,6 +680,7 @@ var PANEL=[
     app.clearSession();
     var cleared=[app.memory().a.length,app.memory().b.length,app.groqDraftVersion('a',DRAFT_TWO)];
     expect('6. clearing the session erases the notes and the draft numbers',cleared,[0,0,1]);
+    app.undoClear(); var back=[app.memory().a.length,app.memory().b.length,app.groqDraftVersion('a',DRAFT_TWO)]; expect('6. after CLEAR, UNDO brings them back, and the draft numbers',back,[2,2,2]); hold('undo',back.join()==='2,2,2');
     reset(); seed('a');
     store.cw_slots_v1=JSON.stringify([savedSlot([],[])]); store.cw_active_slot_v1='0'; app.newTab();
     app.deleteSlot(0);
@@ -697,8 +699,8 @@ var PANEL=[
 
   // 8. The version (read before the panel, which names it).
   var version=(/\nconst APP_VERSION='([^']*)'/.exec(html)||[])[1];
-  expect('8. APP_VERSION',version,'v41.33');
-  hold('version',version==='v41.33');
+  expect('8. APP_VERSION',version,'v41.34');
+  hold('version',version==='v41.34');
 
   // 7. The panel: every sentence, each held to the checks named beside it.
   await group('7. the panel',async function(){
