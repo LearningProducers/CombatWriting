@@ -716,9 +716,10 @@ function twoTabs(){
       b.asked.length=0; b.confirms=w[4].map(function(){return true;}).concat(false); w[3](b); b.advance(3000);
       expect('12. '+w[0]+', in a second tab whose project a save moved to slot 5, and the answer is no: the question names slot 2 and its title, and nothing changes',
         [b.asked,kept(store),sm(b)],[asks,['One, by A','Two','Three','Four','One, by B'],'One, by B']);
-      b.asked.length=0; w[3](b); b.advance(3000);
+      var left=b.session.cw_tab_left_v1; b.asked.length=0; w[3](b); b.advance(3000);
       expect('12. '+w[0]+', and the answer is yes: slot 2 is the one written, and slot 1 keeps the first tab\'s text',
         [b.asked,kept(store)],[asks,['One, by A','New in B','Three','Four','One, by B']]);
+      expect('12. '+w[0]+': the slot number the tab kept is gone from its storage after the yes',[left,b.session.cw_tab_left_v1],[w[1]==='blocked'?undefined:'0',undefined]);
     });
   });
   group('12. one tab, five projects',function(){
