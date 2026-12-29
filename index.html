@@ -1645,6 +1645,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   linear-gradient(to top, #d4a84399, transparent) bottom/100% 10px no-repeat scroll,
   #14161c; }
 .reply-note.show { display:block; }
+body:has(#cleared-bar.show) .reply-note { scroll-margin-bottom:76px; } /* v41.35: brought into view, it stands above the UNDO bar */
 /* v41.22 — a slot's own line speaks of its model, so it shows only with the crew armed. */
 #card-SPARRING:not(.groq-armed) .slot-note { display:none; }
 #groq-slot-row-c { flex-wrap:wrap; }
@@ -7254,13 +7255,20 @@ function abortGroq(slot){
   stopGroqRuns(slot);
 }
 
+// v41.35 — ▶ with no key saved: it was removed, in this tab or another. The line beside the
+// answer box says so, and the stage's set-up line comes back. The crew stays armed.
+function noGroqKey(box){
+  showReplyNote(box,'No Groq key is saved in this browser. It may have been removed in another tab. Open AI CREW to add it again.');
+  showFirstSteps();
+  g('reply-note-'+box).scrollIntoView({block:'nearest'});   // on a phone ▶ can stand far below the box
+}
 // v41.14 — first is given on the 404 retry only: the open request of the first
 // round. Its texts (first.asked) go out again; only the model is new.
 async function fireGroq(slot,first){
   // v41.22 — nothing goes to Groq while offline shows, a retry included
   if(ollamaMode){failModelRun(first,'cancelled.');return;}
   var key=first?first.key:localStorage.getItem('cw_groq_key');
-  if(!key)return;
+  if(!key)return noGroqKey(GROQ_SLOT_MAP[slot].outputField);
   var cfg=GROQ_SLOT_MAP[slot];
   var model=getSlotModel(slot);
   var mc=getModelConfig(model);
@@ -7379,7 +7387,7 @@ async function fireGroqCustom(slot,customPrompt,sm,ctx,impressionsOnly,first){
   // v41.22 — nothing goes to Groq while offline shows, a retry included
   if(ollamaMode){failModelRun(first,'cancelled.');return;}
   var key=first?first.key:localStorage.getItem('cw_groq_key');
-  if(!key)return;
+  if(!key)return noGroqKey(GROQ_SLOT_MAP[slot].outputField);
   var cfg=GROQ_SLOT_MAP[slot];
   var model=getSlotModel(slot);
   var mc=getModelConfig(model);
@@ -7475,7 +7483,7 @@ async function fireGroqBattle(slot,fieldId,first){
   // v41.22 — nothing goes to Groq while offline shows, a retry included
   if(ollamaMode){failModelRun(first,'cancelled.');return;}
   var key=first?first.key:localStorage.getItem('cw_groq_key');
-  if(!key)return;
+  if(!key)return noGroqKey(GROQ_BATTLE_SLOT_MAP[slot].outputField);
   var cfg=GROQ_BATTLE_SLOT_MAP[slot];
   var stored=localStorage.getItem(cfg.enabledKey);
   var enabled=(stored!==null?stored:(slot==='c'?'0':'1'))==='1';

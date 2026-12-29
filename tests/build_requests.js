@@ -172,7 +172,7 @@ var FNS=['g','v','groqVendorOf','groqDerivedLabel','groqEligible','groqCatalogFr
   'planGroqMemory','buildGroqMessages','groqMemorySentText','showGroqMemorySent','resetGroqMemoryFolds',
   'appendGroqMemory','sanitizeGroqNotes','sanitizeGroqDrafts','loadGroqMemoryFromState','restoreGroqMemoryAtBoot',
   'updateMemoryBadges','ldSlots','getActiveSlot','syncGroqLabels','updateGroqSlotUI','updateGroqBtn','showFirstSteps','saveGroqKey',
-  'fireGroqCustomPrompt','fireGroqCustom','fireGroqBattle','initGroq','groqMemoryNow','groqRunMoved','markImportedNotes','groqQuotedNotes',
+  'fireGroqCustomPrompt','fireGroqCustom','fireGroqBattle','noGroqKey','initGroq','groqMemoryNow','groqRunMoved','markImportedNotes','groqQuotedNotes',
   'openModelRun','isModelRunOpen','showModelWaiting','endModelRun','showRoundOn','stopModelRuns','settledText',
   'failModelRun','landModelRun','replyRecord','replyReader','captureReplyRecords','loadReplyRecords','showReplyNote','groqAnswer'];
 
@@ -203,7 +203,7 @@ function missingFromPage(html){
 function freshPage(html,catalogText){
   var from=lift.from(html);
   var log={chat:[], other:[], alerts:[], built:[], reply:REPLY};
-  var el=lift.elements(function(e){e.title='';e.appendChild=function(){};e.removeChild=function(){};});
+  var el=lift.elements(function(e){e.title='';e.appendChild=function(){};e.removeChild=function(){}; e.scrollIntoView=function(){};});
   var answer=function(json){return {status:200, json:function(){return Promise.resolve(json);}};};
   var page={
     // An element exists only if the page's markup gives it that id.
