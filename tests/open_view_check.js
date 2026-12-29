@@ -15,6 +15,7 @@
 //   - COPY ALL during a round takes the box's earlier text.
 //   - So do 📋 and 🔊 beside the box (v41.35): never the waiting line, and nothing from a box cleared meanwhile.
 //   - The six clear buttons ask nothing and offer UNDO (v41.34): lines a to l. A CLEAR that takes nothing ends no UNDO (v41.35): line m.
+//   - A CLEAR that storage refuses keeps the UNDO of the CLEAR before it, also over a reload: line n.
 //
 // What it does not pin: that a real browser refuses the keys. That was
 // measured in Chrome.
@@ -235,6 +236,12 @@ function good(r){r.answer(200,{choices:[{message:{content:REPLY}}],message:{cont
     var stands=bar(tab), empty=tab.el('sm').value; tab.app.undoClear();
     expect('m. a project whose only text is its draft: the ✕ beside it, then CLEAR on the page that is now empty. The bar still stands,'+
       ' and UNDO brings the draft back, on the page and in storage',[empty,stands,tab.el('sm').value,slot(tab)&&slot(tab).state.sm],['',['Cleared.',true,false],DRAFT,DRAFT]);
+  });
+  await group('n',async function(){
+    var tab=await project(), before=slot(tab); tab.app.clearSession(); type(tab,'sm',NEW); tab.full=function(){return true;}; tab.app.clearSession();
+    var refused=[tab.alerts,tab.el('sm').value,JSON.parse(tab.session.cw_cleared_v1).state.sm]; tab=await tabOn(tab,tab.session); tab.app.undoClear();
+    expect('n. CLEAR, a new draft, storage full, CLEAR again: the page refuses, the draft stays, and the tab\'s copy is the older project again. After a reload UNDO brings it back',
+      [refused,slot(tab),slot(tab,0).state.sm],[[['Storage is full. This project is not saved and stays open.'],NEW,SAVED],before,NEW]);
   });
   // ── v41.35: during a round, 📋 and 🔊 beside a box take what it held before, never the waiting line ──
   // Presses the button the markup wires to fn on that box. this: some button of the page.
