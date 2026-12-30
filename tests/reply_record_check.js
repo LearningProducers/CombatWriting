@@ -11,7 +11,9 @@
 //      export and an import, the card, the .txt, COPY ALL, the copy button
 //      and the expanded view name the model that gave the reply. A small edit
 //      keeps the name and says (edited). A box emptied or pasted over, a
-//      typed text and an older project have no record and show as before.
+//      typed text has no record and shows as before. A project from before
+//      v41.18 holds no records: its crew replies keep the model name it was
+//      saved with. With no such name, Battle says the model was not recorded.
 //   2. A failed, cancelled or refused round leaves the last good reply on the
 //      page, in storage and in an export. Its message stands beside the box,
 //      names the model and the round, and is stored and exported nowhere.
@@ -54,7 +56,7 @@ process.on('unhandledRejection',function(e){fail('a promise the page left unhand
 
 var NAMES=['fireGroq','fireGroqCustomPrompt','fireGroqBattle','fireSparring','fireSparringHP','fireBattle','onFC','exportAll','importState','loadSlot','newSession','clearField',
   'saveGroqSlotModel','disarmGroq','abortGroq','removeGroqKey','saveGroqSlotEnabled','copyAllCrew','copyAllBattle','cpfCrewX','cpf','openFieldOverlay','closeFieldOverlay','downloadTxtSummary'];
-var SLOTS='cw_slots_v1', KEY='gsk_fixtureKEYfixtureKEYfixture0001', KEY_TWO='gsk_fixtureKEYfixtureKEYfixture0002';
+var SLOTS='cw_slots_v1', KEY='gsk_invented-key-number-1', KEY_TWO='gsk_invented-key-number-2';
 function model(id,owner,made){return {id:id,object:'model',created:made,owned_by:owner,active:true,context_window:65536,max_completion_tokens:8192};}
 var A=model('openai/gpt-oss-120b','OpenAI',3), A2=model('openai/gpt-oss-20b','OpenAI',2), B=model('qwen/fixture-9b','Qwen',1), MODELS=[A,A2,B];
 var GOOD='Invented good reply, long enough to be edited in one small place.';
@@ -78,6 +80,7 @@ function calls(tab){return tab.requests.filter(function(r){return /\/chat(\/comp
 function reads(tab){return tab.requests.filter(function(r){return /\/models$/.test(r.url)&&r.open;});}
 async function answer(tab,text){calls(tab).pop().answer(200,{choices:[{message:{content:text}}],message:{content:text}});await tab.settle();}
 function save(tab){tab.app.onFC();tab.advance(3000);}
+function type(tab,text){tab.el('sm').value=text;save(tab);}
 function txt(tab){tab.blobs.length=0;tab.app.downloadTxtSummary();return tab.blobs[0];}
 function copied(tab,fn){tab.copied=null;fn(tab.el('a button'));return String(tab.copied);}
 var LABEL=null, LABEL2=null;
@@ -181,6 +184,33 @@ function beside(tab,box){return tab.el('reply-note-'+box).textContent;}
     store[SLOTS]=JSON.stringify([{state:state,title:'Old',ts:'Dec 1, 2026, 9:00 AM',u:1}]);
     tab=await enter(Object.assign({},store));
     expect('1. a record of the wrong shape is no record',[tab.read('renderSparring')().html.indexOf('My own label')>=0,/Nobody|<img/.test(tab.read('renderSparring')().html)],[true,false]);
+  });
+  // A project saved before v41.18, with the name its slot A had then, opened with slot A on A2.
+  async function older(name,armed,more){
+    var state=Object.assign({sm:'Old draft','r-x1':'Old reply.','label-x1':name,'battle-groq-x1':'Old battle reply.','r-x2':'Old reply of B.','label-x2':'QWEN-OLD 9B'},more), store={};
+    store[SLOTS]=JSON.stringify([{state:state,title:'Old',ts:'Dec 1, 2026, 9:00 AM',u:1}]);
+    return enter(Object.assign(store,{cw_groq_key:KEY,cw_groq_armed:armed,cw_groq_catalog:JSON.stringify(MODELS),cw_groq_slot_a_model:A2.id}));
+  }
+  // The name on each copy: the copy button, COPY ALL in Sparring, COPY ALL in Battle.
+  function namesOn(tab){
+    var button=function(b){tab.app.cpfCrewX('r-x1','label-x1',b);};
+    return [button,tab.app.copyAllCrew,tab.app.copyAllBattle].map(function(fn){return copied(tab,fn).split(':\n')[0];});
+  }
+  await group('1. a project from before v41.18',async function(){
+    for(const name of [LABEL,'LLAMA 3.3 70B','LLAMA-3.3-70B-VERSATILE']){
+      var tab=await older(name,'1'), first=namesOn(tab), card=tab.read('renderSparring')().html; type(tab,'Old draft, and a word.'); var again=namesOn(await enter(tab.store,tab.session));
+      expect('1. a reply saved under '+name+' keeps that name on every copy and on the card, also after a save and a reload',
+        [first,card.indexOf(name)>=0,card.indexOf(LABEL2)>=0,again],[[name,name,name],true,false,[name,name,name]]);
+    }
+    expect('1. with a name that is no model\'s, Battle says the model was not recorded, and Sparring shows its label as before',
+      [namesOn(await older('My reader','1')),namesOn(await older('My reader','0')).slice(0,2)],[[LABEL2,LABEL2,'MODEL NOT RECORDED'],['MY READER','MY READER']]);
+    for(const [name,says] of [['My reader','Model not recorded'],['LLAMA 3.3 70B','LLAMA 3.3 70B']]){
+      var old=await older(name,'1'), print=['renderSparring','renderBattle'].map(function(r){return JSON.stringify(old.read(r)());}).join(''), file=txt(old);
+      expect('1. '+name+', in the .txt and the print: the name, with no dot and empty place behind it where the model has no id',
+        [file.indexOf('\n'+says+':\nOld battle reply.')>=0,/ · *[:(\n]/.test(file),print.indexOf('>'+says+'<')>=0,/ · *["(<]/.test(print)],[true,false,true,false]);
+    }
+    expect('1. each slot takes its own saved name, and an empty box none',['r-x2','r-x3'].map(old.read('replyReader')),['QWEN-OLD 9B','']);
+    expect('1. a project from v41.18 or later with no record on a box holds typed text: today\'s label, as before',namesOn(await older(LABEL,'1',{__replies:{}})),[LABEL2,LABEL2,LABEL2]);
   });
 
   // 2. The failures.
@@ -291,7 +321,7 @@ function beside(tab,box){return tab.el('reply-note-'+box).textContent;}
   for(const [name,box,fire] of PATHS)await group('5. '+name,async function(){
     var tab=await open();
     fire(tab); await tab.settle();
-    var text='invented: key '+KEY+' and ('+KEY+') and '+KEY_TWO+' and gsk_anotherfixtureKEY000000000 refused';
+    var text='invented: key '+KEY+' and ('+KEY+') and '+KEY_TWO+' and gsk_another-invented-key refused';
     tab.store.cw_groq_key=KEY_TWO;
     calls(tab).pop().answer(400,{error:{message:text}}); await tab.settle(); save(tab);
     tab.blobs.length=0; tab.app.exportAll();

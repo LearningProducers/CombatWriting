@@ -73,9 +73,9 @@ BROKEN.forEach(function(b){
 group('1. every other slot full',function(){
   var store=storeOf([good('One'),'damaged',good('Three'),good('Four'),good('Five')]), tab=open(store);
   tab.app.newSession();
-  expect('1. with every other slot full a new session asks for a slot that is not the damaged one',[/slot 3 — "Three"\?/.test(tab.asked[1]||''),tab.app.getActiveSlot()],[true,2]);
+  expect('1. with every other slot full a new session asks for a slot that is not the damaged one',[/slot 3: "Three"\?/.test(tab.asked[1]||''),tab.app.getActiveSlot()],[true,2]);
   store=storeOf([good('One'),'damaged',good('Three'),good('Four'),good('Five')]); tab=open(store); bring(tab,{session:{sm:'From a file'}});
-  expect('1. so does a session file',[/slot 3 — "Three"\?/.test(tab.asked[0]||''),stored(store)[1],stored(store)[2].state.sm],[true,'damaged','From a file']);
+  expect('1. so does a session file',[/slot 3: "Three"\?/.test(tab.asked[0]||''),stored(store)[1],stored(store)[2].state.sm],[true,'damaged','From a file']);
   store=storeOf(['damaged',good('Two'),good('Three'),good('Four'),good('Five')]); tab=open(store); type(tab,'Typed here');
   expect('1. a page on the damaged one with no slot free writes nothing, and says it is not saved',[stored(store)[0],/NOT SAVED/.test(tab.el('save-lbl').textContent),tab.el('sm').value,tab.alerts.length,/damaged/i.test(tab.alerts[0]||'')],['damaged',true,'Typed here',1,true]);
 });
