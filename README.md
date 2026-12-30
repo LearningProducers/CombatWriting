@@ -5,7 +5,7 @@
 Combat Writing is a single HTML file that battle-tests your communications.
 You bring the draft and the context; a crew of AI models attacks it from
 several angles; the weak parts get exposed and the strong parts survive.
-This README describes v41.35.
+This README describes v41.36.
 
 ## What it does
 
@@ -60,14 +60,14 @@ seconds what the local model is reliable for and what it is not.
 Open [combatwriting.learningproducers.com](https://combatwriting.learningproducers.com).
 
 Or press DOWNLOAD in the header, save the file it offers
-(`CombatWriting_v41.35.html`), and open it from your disk: the app runs from a
+(`CombatWriting_v41.36.html`), and open it from your disk: the app runs from a
 file, works offline once you have a copy, and keeps your session in the
 browser's own storage. No build, no server, no dependencies. The page has a
 phone layout; offline AI needs a desktop with Ollama.
 
 For Claude Code there is the [Combat Writing plugin for Claude Code](https://github.com/LearningProducers/CombatWriting-Plugin); its README describes Combat Writing as "a 19-step method in four stages, Strategy, Sparring, Battle, Champion, in which a draft is attacked by several AI models, rated against written rules, and the record shows what was caught."
 
-## What changed at v41.8, v41.9, v41.10, v41.11, v41.12, v41.13, v41.14, v41.15, v41.16, v41.17, v41.18, v41.19, v41.20, v41.21, v41.22, v41.23, v41.24, v41.25, v41.26, v41.27, v41.28, v41.29, v41.30, v41.31, v41.32, v41.33, v41.34 and v41.35
+## What changed at v41.8, v41.9, v41.10, v41.11, v41.12, v41.13, v41.14, v41.15, v41.16, v41.17, v41.18, v41.19, v41.20, v41.21, v41.22, v41.23, v41.24, v41.25, v41.26, v41.27, v41.28, v41.29, v41.30, v41.31, v41.32, v41.33, v41.34, v41.35 and v41.36
 
 The previous README was born with the v41.7 public source and had its crew
 sentence updated at v41.8; everything else on this page is new.
@@ -259,6 +259,14 @@ sentence updated at v41.8; everything else on this page is new.
   holds after a reload too, and a slot whose switch or model can't be saved
   stays as it was and says so. CLEAR on an empty page no longer ends the UNDO
   of a box you cleared before it.
+- **v41.36.** The page's own words are right in two places. A crew reply in a
+  project saved before v41.18 was copied and printed under the name of
+  today's model. It now keeps the model name the project was saved with. When
+  the project holds no model's name for that slot, a Battle reply says "Model
+  not recorded", and a Sparring reply still goes under the name in its box:
+  with the crew armed, that is today's model. A project that v41.18 or a later
+  version has already saved can't get the old name back. The two questions
+  that ask to overwrite a saved project have a colon before its title.
 
 The repository also carries `gmail.html`, a separate one-page tool that
 opens a prefilled Gmail compose from a link. It is not part of Combat
