@@ -16,8 +16,6 @@
 //      storage, whether or not the abort reached the request. No button is
 //      stuck, and no waiting line is on the page or in storage.
 //   3. An old request that ends leaves the buttons of a newer one alone.
-//   4. The staggered crew starts: they go out in turn, and none goes out
-//      after a project change or a disarm.
 //   5. The 404 retry: the ordinary one goes out once on the new model with
 //      the first request's draft, brief, question and crew notes, whatever
 //      was typed since. None goes out after a disarm, a key removal, a key
@@ -66,7 +64,7 @@ async function group(label,fn){
 }
 process.on('unhandledRejection',function(e){fail('a promise the page left unhandled',String(e&&e.message||e));});
 
-var NAMES=['fireGroq','fireGroqCustomPrompt','fireGroqAll','fireGroqBattle','fireSparring','fireSparringHP','fireBattle',
+var NAMES=['fireGroq','fireGroqCustomPrompt','fireGroqBattle','fireSparring','fireSparringHP','fireBattle',
   'newSession','clearSession','importState','loadSlot','deleteSlot','exportAll','onFC','armGroq','disarmGroq','abortGroq',
   'saveGroqKey','removeGroqKey','saveGroqSlotEnabled','appendGroqMemory','openFieldOverlay','closeFieldOverlay'];
 var KEY='fixture-key-one', KEY_TWO='fixture-key-two';
@@ -196,21 +194,6 @@ function good(r){r.answer(200,{choices:[{message:{content:REPLY}}],message:{cont
     expect('3. two rounds on one button: it stays off until the last one ends',[busy(tab,'groq-fire-a'),tab.el('groq-abort-a').style.display],[true,'inline-flex']);
     good(chats(tab)[1]); await tab.settle();
     expect('3. two rounds on one button: then it is back',[busy(tab,'groq-fire-a'),tab.el('groq-fire-a').textContent,tab.el('groq-abort-a').style.display],[false,'▶ A','none']);
-  });
-
-  // 4. The staggered starts.
-  await group('4. the crew goes out in turn',async function(){
-    var tab=await open();
-    tab.app.fireGroqAll(); tab.advance(0); await tab.settle();
-    expect('4. slot A goes out first',chats(tab).length,1);
-    tab.advance(2000); await tab.settle();
-    expect('4. slot B goes out two seconds later',chats(tab).map(function(r){return sent(r).model;}),[OLD_A.id,ONE_B.id]);
-  });
-  for(const [change,go] of CHANGES.concat([['a disarm',function(t){t.app.disarmGroq();}],['a disarm and a new arm',function(t){t.app.disarmGroq();t.app.armGroq();}]]))await group('4. '+change,async function(){
-    var tab=await open();
-    tab.app.fireGroqAll(); tab.advance(1000); await tab.settle();
-    go(tab); tab.advance(5000); await tab.settle();
-    expect('4. after '+change+' the waiting start does not go out',chats(tab).length,1);
   });
 
   // 5. The 404 retry.

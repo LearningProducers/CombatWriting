@@ -40,6 +40,11 @@
 //      site in, and only there, a sentence beside it says so: in the setup,
 //      in the note and in the messages that give the command. The setup and
 //      the README keep the words the owner gave them.
+//   8. The banner at the switch to offline, word for word: one text for
+//      Dolphin3, and another for any other model, with that model's name. The
+//      name goes in as text, so one that holds markup is shown as it is
+//      written. The text follows a change of model, and the banner still shows
+//      once for each load, for twelve seconds.
 //
 // What it does not pin: a real Ollama, a real browser's voices, and whether a
 // voice marked as local really is.
@@ -276,6 +281,41 @@ async function used(models){var t=await open(models);t.app.fireSparring();await 
     var waiting=tab.el('ollama-sparring-resp').value;
     expect('6. the waiting line says a Mac, and no CPU',[/Typical: 2–5 minutes on a Mac\./.test(waiting),/CPU/.test(waiting)],[true,false]);
     expect('6. the setup says this computer, and no CPU',[setup.indexOf('the model runs on this computer')>=0,/CPU/.test(setup)],[true,false]);
+  });
+
+  // 8. The banner at the switch to offline.
+  var DOLPHIN_SAYS='⚠ <strong>Dolphin3 (8B local model)</strong> is reliable for structural critique, S/N analysis, red flag checks, and gauntlet decisions. For factual claims, named entities, and substantive content production, verify against the Groq crew or external sources.';
+  function otherSays(name){return '⚠ <strong id="ollama-cap-name">'+name+'</strong> is running because Dolphin3 was not found. We have not tested this model with Combat Writing. Verify what it says against the Groq crew or external sources.';}
+  // The banner's markup as written, tags and all, less the part the page
+  // hides, with the name the page put in. null when it is not up.
+  function banner(tab){
+    if(!tab.el('ollama-capability-disclosure').classList.contains('show'))return null;
+    var text=(/<div id="ollama-capability-disclosure">([\s\S]*?)<\/div>/.exec(html)||['',''])[1];
+    text=text.replace(/<span id="([^"]+)"[^>]*>([\s\S]*?)<\/span>/g,function(m,id,inner){return tab.el(id).style.display==='none'?'':inner;});
+    return text.replace('<strong id="ollama-cap-name"></strong>',function(){return '<strong id="ollama-cap-name">'+tab.el('ollama-cap-name').textContent+'</strong>';});
+  }
+  await group('8. the banner',async function(){
+    expect('8. with Dolphin3, the banner word for word',banner(await open([LLAMA,DOLPHIN])),DOLPHIN_SAYS);
+    expect('8. with a tag of Dolphin3, the same',banner(await open([local('dolphin3:8b')])),DOLPHIN_SAYS);
+    expect('8. with another model, the banner word for word',banner(await open([LLAMA])),otherSays('llama3.2:3b'));
+  });
+  await group('8. a name that holds markup',async function(){
+    var odd='<img src=x onerror=alert(1)>&amp;:1b', tab=await open([local(odd)]);
+    expect('8. a name that holds markup is shown as it is written',banner(tab),otherSays(odd));
+    expect('8. and none of it goes in as markup',['ollama-cap-name','ollama-cap-other','ollama-cap-dolphin3','ollama-capability-disclosure'].map(function(id){return tab.el(id).innerHTML;}),['','','','']);
+  });
+  await group('8. another model, then Dolphin3',async function(){
+    var tab=await open([LLAMA]); await lists(tab,[LLAMA,DOLPHIN]);
+    expect('8. Dolphin3 found while the banner is up: the text follows',banner(tab),DOLPHIN_SAYS);
+    tab=await open([DOLPHIN]); await lists(tab,[LLAMA]);
+    expect('8. Dolphin3 gone while the banner is up: the text follows',banner(tab),otherSays('llama3.2:3b'));
+    expect('8. the page loaded again with Dolphin3 there: the Dolphin3 text',banner(await open([LLAMA,DOLPHIN])),DOLPHIN_SAYS);
+  });
+  await group('8. once for each load',async function(){
+    var tab=await open([LLAMA]); tab.advance(11999); var last=banner(tab)!==null; tab.advance(1);
+    expect('8. the banner is up for twelve seconds',[last,banner(tab)],[true,null]);
+    tab.app.toggleOllamaMode(); tab.app.toggleOllamaMode();
+    expect('8. and a second switch to offline does not bring it back',banner(tab),null);
   });
 
   finished=true;

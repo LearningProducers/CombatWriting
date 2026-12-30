@@ -13,8 +13,8 @@
 //   3. The key check: only a 401 is a bad key. No connection, 403, 429, a 500,
 //      an empty list and an answer that cannot be read each say what they are.
 //      Nothing is stored, and a stored key and what was typed are kept.
-//   4. While offline shows, no crew round goes out, called straight, as a
-//      staggered start or as a retry, and none leaves a button off.
+//   4. While offline shows, no crew round goes out, called straight or as a
+//      retry, and none leaves a button off.
 //   5. A key removed in another tab: each of the three ways to fire a round
 //      says so beside its answer box, brings that line into view, and brings
 //      the set-up line back. Nothing
@@ -48,7 +48,7 @@ async function group(label,fn){
 }
 process.on('unhandledRejection',function(e){fail('a promise the page left unhandled',String(e&&e.message||e));});
 
-var NAMES=['saveGroqKey','saveGroqSlotModel','saveGroqSlotEnabled','armGroq','fireGroq','fireGroqCustom','fireGroqCustomPrompt','fireGroqAll','fireGroqBattle','toggleOllamaMode','exitOllamaMode'];
+var NAMES=['saveGroqKey','saveGroqSlotModel','saveGroqSlotEnabled','armGroq','fireGroq','fireGroqCustom','fireGroqCustomPrompt','fireGroqBattle','toggleOllamaMode','exitOllamaMode'];
 function model(id,owner,made){return {id:id,object:'model',created:made,owned_by:owner,active:true,context_window:65536,max_completion_tokens:8192};}
 var A=model('openai/gpt-oss-120b','OpenAI',3), B=model('qwen/fixture-9b','Qwen',2), A2=model('openai/gpt-oss-20b','OpenAI',1);
 var KEY='gsk_invented-key-1', KEY_TWO='gsk_invented-key-2';
@@ -153,16 +153,11 @@ function drawer(tab,slot){return tab.el('groq-drawer-model-'+slot).textContent;}
   function fill(tab){['sm','context','final-draft','human-notes','fq','sfq','nav','sn'].forEach(function(id){tab.el(id).value='Invented text.';});return tab;}
   function crew(tab){return tab.requests.filter(function(r){return /api\.groq/.test(r.url);});}
   for(const [name,fire] of [['the rating round',function(t){t.app.fireGroq('a');}],['the crew prompt',function(t){t.app.fireGroqCustom('a','Q?','Draft.','Brief.',false);}],['the crew prompt from its button',function(t){t.app.fireGroqCustomPrompt('a');}],
-    ['the whole crew',function(t){t.app.fireGroqAll();t.advance(5000);}],['a Battle round',function(t){t.app.fireGroqBattle('a','sfq');}],['the S/N round',function(t){t.app.fireGroqBattle('b','snratio');}]])await group('4. '+name,async function(){
+    ['a Battle round',function(t){t.app.fireGroqBattle('a','sfq');}],['the S/N round',function(t){t.app.fireGroqBattle('b','snratio');}]])await group('4. '+name,async function(){
     var tab=await offline(); tab.app.toggleOllamaMode(); fire(tab); await tab.settle();
     expect('4. '+name+', offline: nothing is sent, no waiting line, no button off',[crew(tab).length,tab.el('r-x1').value,tab.el('battle-groq-x1').value,!!tab.el('groq-fire-a').disabled],[0,'','',false]);
     tab.app.exitOllamaMode(); fire(tab); await tab.settle();
     expect('4. '+name+', online again: it goes out',crew(tab).length>0,true);
-  });
-  await group('4. a staggered start',async function(){
-    var tab=await offline(); tab.app.fireGroqAll(); tab.advance(500); await tab.settle(); var before=crew(tab).length;
-    tab.app.toggleOllamaMode(); tab.advance(9000); await tab.settle();
-    expect('4. a start still waiting does not go out once offline shows',[before,crew(tab).length],[1,1]);
   });
   // The three ways to fire a round: its name, its answer box, its button.
   var ROUNDS=[['the rating round','r-x1','groq-fire-a',function(t){t.app.fireGroq('a');}],

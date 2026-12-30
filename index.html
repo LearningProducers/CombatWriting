@@ -9,6 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
+║  v41.37 · The offline banner speaks of the model that runs (2026-12-29)      ║
 ║  v41.36 · The page's own words are right (2026-12-29)                        ║
 ║  v41.35 · Buttons do what they say, or say why not (2026-12-29)              ║
 ║  v41.34 · A clear has an UNDO; an overwrite names the project (2026-12-29)   ║
@@ -1793,7 +1794,7 @@ body:has(#cleared-bar.show) .reply-note { scroll-margin-bottom:76px; } /* v41.35
 <div id="restore-banner">⚡ SESSION RESTORED FROM LAST SAVE</div>
 <div id="ollama-mode-banner">⬤ OFFLINE AI ACTIVE — SINGLE MODEL</div>
 <div id="ollama-cors-note">⚠ <span id="ollama-cors-name">Dolphin3</span> not responding? Restart Ollama with: <strong id="ollama-cors-cmd">OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve</strong> <span id="ollama-star-note"></span></div>
-<div id="ollama-capability-disclosure">⚠ <strong>Dolphin3 (8B local model)</strong> is reliable for structural critique, S/N analysis, red flag checks, and gauntlet decisions. For factual claims, named entities, and substantive content production, verify against the Groq crew or external sources.</div>
+<div id="ollama-capability-disclosure">⚠ <span id="ollama-cap-dolphin3"><strong>Dolphin3 (8B local model)</strong> is reliable for structural critique, S/N analysis, red flag checks, and gauntlet decisions. For factual claims, named entities, and substantive content production, verify against the Groq crew or external sources.</span><span id="ollama-cap-other" style="display:none"><strong id="ollama-cap-name"></strong> is running because Dolphin3 was not found. We have not tested this model with Combat Writing. Verify what it says against the Groq crew or external sources.</span></div>
 
 <!-- OLLAMA SETUP DRAWER -->
 <div id="ollama-setup-drawer">
@@ -1890,7 +1891,7 @@ body:has(#cleared-bar.show) .reply-note { scroll-margin-bottom:76px; } /* v41.35
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.36</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.37</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1899,7 +1900,7 @@ body:has(#cleared-bar.show) .reply-note { scroll-margin-bottom:76px; } /* v41.35
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.36</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.37</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -1966,7 +1967,7 @@ body:has(#cleared-bar.show) .reply-note { scroll-margin-bottom:76px; } /* v41.35
             <button class="btn-icon r-rounds-copy-btn" onclick="cpRoundsPrompt(this)" title="Copy R — Rounds prompt">📋</button>
           </div>
         </div>
-        <div class="groq-crew-label crew-only">GROQ CREW <span>AUTO-FIRE · FREE TIER</span></div>
+        <div class="groq-crew-label crew-only">GROQ CREW <span>· FREE TIER</span></div>
         <div class="crew-row crew-only crew-tier1"><div class="crew-tag" title="Claude">C: <span style="font-size:9px;color:#555;font-weight:400;letter-spacing:0.5px">Claude</span></div><div class="crew-row-top"><textarea id="r-claude" rows="3" placeholder="Claude response..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearField('r-claude')" title="Clear">✕</button><button class="btn-icon" onclick="cpfCrew('r-claude','C (CLAUDE)',this)">📋</button><button class="btn-icon" onclick="tts('r-claude',this)">🔊</button><button class="btn-icon" onclick="openFieldOverlay('r-claude','C — CLAUDE')" title="Expand">⛶</button></div></div>
         <div class="crew-row crew-only crew-tier1"><div class="crew-tag" title="Grok">G: <span style="font-size:9px;color:#555;font-weight:400;letter-spacing:0.5px">Grok</span></div><div class="crew-row-top"><textarea id="r-grok" rows="3" placeholder="Grok response..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearField('r-grok')" title="Clear">✕</button><button class="btn-icon" onclick="cpfCrew('r-grok','G (GROK)',this)">📋</button><button class="btn-icon" onclick="tts('r-grok',this)">🔊</button><button class="btn-icon" onclick="openFieldOverlay('r-grok','G — GROK')" title="Expand">⛶</button></div></div>
         <div class="crew-row crew-only crew-tier1"><div class="crew-tag" title="Perplexity">P: <span style="font-size:9px;color:#555;font-weight:400;letter-spacing:0.5px">Perplexity</span></div><div class="crew-row-top"><textarea id="r-perp" rows="3" placeholder="Perplexity response..." oninput="onFC()"></textarea><button class="btn-icon clr" onclick="clearField('r-perp')" title="Clear">✕</button><button class="btn-icon" onclick="cpfCrew('r-perp','P (PERPLEXITY)',this)">📋</button><button class="btn-icon" onclick="tts('r-perp',this)">🔊</button><button class="btn-icon" onclick="openFieldOverlay('r-perp','P — PERPLEXITY')" title="Expand">⛶</button></div></div>
@@ -2536,7 +2537,7 @@ body:has(#cleared-bar.show) .reply-note { scroll-margin-bottom:76px; } /* v41.35
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.36</span>
+    <span class="ovb-label">Combat Writing v41.37</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2568,7 +2569,7 @@ body:has(#cleared-bar.show) .reply-note { scroll-margin-bottom:76px; } /* v41.35
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.36';
+const APP_VERSION='v41.37';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -2657,17 +2658,16 @@ let pollTimer=null;
 //  OPEN MODEL REQUESTS (v41.14)
 // ─────────────────────────────────────────────
 // Every request that waits for a model, Groq or offline, is in this list from
-// the moment it goes out until it ends, and a staggered crew start is in it
-// while it waits on its timer. A request writes its ending only while it is
-// in the list. leaveProject empties the list, so what one project asked for
-// never reaches the next one.
+// the moment it goes out until it ends. A request writes its ending only while
+// it is in the list. leaveProject empties the list, so what one project asked
+// for never reaches the next one.
 //   slot       the Groq slot, or '' for the offline model
 //   outEl      the field the answer goes to
 //   before     the newest text that field held, but for the waiting lines
 //   waiting    the waiting line the field shows meanwhile
 //   btn, label, abortBtn   the fire button, its own text, the cancel button
 //   stop       the AbortController of its fetch
-//   timer      a staggered start's timer, or a Groq request's time limit
+//   timer      a Groq request's time limit
 var modelRuns = [];
 
 function openModelRun(slot,outEl,btn,abortBtn){
@@ -3394,6 +3394,13 @@ function updateOllamaBtn(){
   // Update model tag in sparring panel
   const tag=g('sparring-model-tag');
   if(tag)tag.textContent=ollamaModel?`[${ollamaModel}]`:'';
+  // v41.37 — The capability banner speaks of the model that runs. This runs at
+  // each change of model, so the text stays true while the banner is up. The
+  // name comes from Ollama's list and goes in as text, never as markup.
+  const other=ollamaName()!=='Dolphin3';
+  g('ollama-cap-name').textContent=other?ollamaName():'';
+  g('ollama-cap-dolphin3').style.display=other?'none':'';
+  g('ollama-cap-other').style.display=other?'':'none';
 }
 
 // v38 — One-time-per-session flag for Dolphin3 capability disclosure banner.
@@ -5195,12 +5202,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download=got[1]===APP_VERSION?'CombatWriting_v41.36.html':`CombatWriting_${got[1]}.html`;
+    a.download=got[1]===APP_VERSION?'CombatWriting_v41.37.html':`CombatWriting_${got[1]}.html`;
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.36.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.37.html to your device.');
   }
 }
 
@@ -5524,7 +5531,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.36']
+    ['App','Combat Writing v41.37']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5841,7 +5848,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.36\n`;
+  out+=`App:               Combat Writing v41.37\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
@@ -7380,25 +7387,6 @@ function fireGroqCustomPrompt(slot){
   // If no SM present, HP fires in impressions-only mode — no unsolicited critique or suggestions
   var impressionsOnly=!sm;
   fireGroqCustom(slot,prompt,sm,ctx,impressionsOnly);
-}
-
-function fireGroqAll(){
-  var prompt=g('human-notes').value.trim();
-  if(!prompt){alert('Add a prompt in Human Processing before firing the crew.');return;}
-  var sm=g('sm').value.trim();
-  var ctx=g('context').value.trim();
-  // Stagger fires to avoid rate limits: A=0s, B=2s, C=4s
-  var delays={a:0,b:2000,c:4000};
-  ['a','b','c'].forEach(function(slot){
-    var cfg=GROQ_SLOT_MAP[slot];
-    var stored=localStorage.getItem(cfg.enabledKey);
-    var enabled=(stored!==null?stored:(slot==='c'?'0':'1'))==='1';
-    if(enabled){
-      var impressionsOnly=!sm;
-      var start=openModelRun(slot);
-      start.timer=setTimeout(function(){ if(endModelRun(start)) fireGroqCustom(slot,prompt,sm,ctx,impressionsOnly); }, delays[slot]);
-    }
-  });
 }
 
 async function fireGroqCustom(slot,customPrompt,sm,ctx,impressionsOnly,first){

@@ -66,6 +66,8 @@
 //      element. The rule that dims a disabled button to opacity:0.5 passes.
 //      Planted copies of the stylesheet and of the panel, one for each way of
 //      hiding and each selector, stay in the check, and it must refuse each.
+//  15. The label over the crew's slots in Sparring, word for word. It does not
+//      say AUTO-FIRE: each slot waits for its own button.
 //
 // What group 14 does not see: it reads the stylesheet and not a browser, so a
 // button covered by something else passes, and so does a rule that hides the
@@ -455,6 +457,10 @@ var folded=panel.split(saveTag).join('').replace('</details>',function(end){retu
 expect('14. refused, planted in the panel: the button inside a <details>',saveKeyButton(folded).place,'inside a <details>');
 var styled=panel.replace('id="groq-save-btn"','id="groq-save-btn" style="display:none"');
 expect('14. refused, planted in the panel: the button with style="display:none"',saveKeyButton(styled).hiddenBy,['display:none']);
+
+// 15. The label over the crew's slots.
+expect('15. the label over the slots, word for word',html.match(/<div class="groq-crew-label[^"]*">[\s\S]*?<\/div>/g),['<div class="groq-crew-label crew-only">GROQ CREW <span>· FREE TIER</span></div>']);
+expect('15. AUTO-FIRE in the file',html.split('AUTO-FIRE').length-1,0);
 
 finished=true;
 if(failures.length){
