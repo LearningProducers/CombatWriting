@@ -9,6 +9,7 @@
 <!--
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  COMBAT WRITING — FILE MAP                                                   ║
+║  v41.35 · Buttons do what they say, or say why not (2026-12-29)              ║
 ║  v41.34 · A clear has an UNDO; an overwrite names the project (2026-12-29)   ║
 ║  v41.33 · Nine faults a stranger can meet are mended (2026-12-28)            ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
@@ -1645,6 +1646,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   linear-gradient(to top, #d4a84399, transparent) bottom/100% 10px no-repeat scroll,
   #14161c; }
 .reply-note.show { display:block; }
+body:has(#cleared-bar.show) .reply-note { scroll-margin-bottom:76px; } /* v41.35: brought into view, it stands above the UNDO bar */
 /* v41.22 — a slot's own line speaks of its model, so it shows only with the crew armed. */
 #card-SPARRING:not(.groq-armed) .slot-note { display:none; }
 #groq-slot-row-c { flex-wrap:wrap; }
@@ -1887,7 +1889,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 </div>
 
 <div id="header">
-  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.34</button></div>
+  <div id="logo"><div class="title">COMBAT WRITING</div><div class="sub">READING IS PEACE &nbsp;·&nbsp; WRITING IS WAR</div><button class="hbtn hbtn-download mobile-dl-btn" onclick="downloadApp()">⬇ DOWNLOAD v41.35</button></div>
   <div id="stage-nav">
     <button class="nav-pill" data-stage="STRATEGY" onclick="showStageTab('STRATEGY')">STRATEGY</button>
     <button class="nav-pill" data-stage="SPARRING"  onclick="showStageTab('SPARRING')">SPARRING</button>
@@ -1896,7 +1898,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
   </div>
   <div id="title-download-row">
     <input type="text" id="project-title-input" placeholder="PROJECT TITLE" oninput="onFC()">
-    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.34</button>
+    <button class="hbtn hbtn-download" onclick="downloadApp()">⬇ DOWNLOAD v41.35</button>
   </div>
   <div class="save-area">
     <span class="save-group"><div class="save-dot" id="save-dot"></div><span class="save-lbl" id="save-lbl">READY</span></span>
@@ -2533,7 +2535,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
      their own filesystem; not the app's place to instruct). -->
 <div id="offline-version-banner" style="display:none;">
   <div class="ovb-inner">
-    <span class="ovb-label">Combat Writing v41.34</span>
+    <span class="ovb-label">Combat Writing v41.35</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
     <span class="ovb-msg">Always use the latest downloaded version</span>
     <span class="ovb-sep">&nbsp;·&nbsp;</span>
@@ -2565,7 +2567,7 @@ body.ollama-mode #synth-fd-toggle-label { display:flex !important; }
 // ─────────────────────────────────────────────
 //  FIELDS & CONSTANTS
 // ─────────────────────────────────────────────
-const APP_VERSION='v41.34';
+const APP_VERSION='v41.35';
 const FIELDS=[
   'project-title-input','sm','context',
   'label-x1','label-x2','label-x3',
@@ -4162,7 +4164,7 @@ function clearSession(){
   // v41.34 — It asks nothing: what it takes is kept for UNDO, and in the tab's own
   // storage for a reload. Only where that copy cannot be kept does it ask first.
   const state=captureCurrentState(),took=pageHasText()||state.__groqMemoryA.length+state.__groqMemoryB.length>0;
-  if(!took&&cleared.some(c=>c.whole))return;   // a second press on the page CLEAR emptied takes nothing and ends no UNDO
+  if(!took&&cleared.length)return;   // v41.35 — a CLEAR that takes nothing ends no UNDO, of a box or of a project
   const kept=took&&keepCopy(state);
   if(took&&!kept&&!confirm('Clear all fields? Cannot be undone.'))return;
   // v41.15 — the active slot is deleted, from storage first: when that fails the page keeps its text. The
@@ -4194,8 +4196,8 @@ function clearSession(){
 }
 
 function cpf(id,btn){
-  const el=g(id);if(!el||!el.value.trim())return;
-  cwText(el.value.trim()).then(()=>{
+  const text=settledText(g(id)).trim();if(!text)return;   // v41.35 — during a round, what the box held before
+  cwText(text).then(()=>{
     const o=btn.textContent;btn.textContent='✓';btn.classList.add('copied');
     setTimeout(()=>{btn.textContent=o;btn.classList.remove('copied');},1500);
   });
@@ -4236,9 +4238,9 @@ function cpfCrew(id,label,btn){
 function cpfCrewX(id,labelId,btn){
   // v34.2 — defensive resync for armed Groq slots before reading label
   if(typeof syncGroqLabels==='function') syncGroqLabels();
-  const el=g(id);if(!el||!el.value.trim())return;
+  const held=settledText(g(id)).trim();if(!held)return;   // v41.35 — during a round, what the box held before
   const lbl=(replyReader(id)||(g(labelId)||{}).value||labelId).trim().toUpperCase();
-  const text=lbl+':\n'+el.value.trim();
+  const text=lbl+':\n'+held;
   cwText(text).then(()=>{
     const o=btn.textContent;btn.textContent='✓';btn.classList.add('copied');
     setTimeout(()=>{btn.textContent=o;btn.classList.remove('copied');},1500);
@@ -4468,7 +4470,7 @@ function tts(id,btn){
     }
     // different button or idle → cancel any current, start new
     ttsStop();
-    const el=g(id);const raw=el?el.value.trim():'';if(!raw)return;
+    const raw=settledText(g(id)).trim();if(!raw)return;   // v41.35 — during a round, what the box held before
     const text=cleanForTTS(raw);
     const voice=ttsVoice();
     if(voice===false)return;
@@ -5186,12 +5188,12 @@ async function downloadApp(){
     const blobUrl=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=blobUrl;
-    a.download=got[1]===APP_VERSION?'CombatWriting_v41.34.html':`CombatWriting_${got[1]}.html`;
+    a.download=got[1]===APP_VERSION?'CombatWriting_v41.35.html':`CombatWriting_${got[1]}.html`;
     document.body.appendChild(a);
     a.click();
     setTimeout(()=>{URL.revokeObjectURL(blobUrl);document.body.removeChild(a);},2000);
   }catch(e){
-    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.34.html to your device.');
+    alert('Download failed. Try right-clicking the page and selecting "Save As" to save CombatWriting_v41.35.html to your device.');
   }
 }
 
@@ -5515,7 +5517,7 @@ function renderProvenance(st,sparringContributors,battleContributors){
   const rows=[
     ['Operator project',pEsc(title)],
     ['Date',pEsc(prnTs())],
-    ['App','Combat Writing v41.34']
+    ['App','Combat Writing v41.35']
   ];
   if(championLine){
     rows.push(['Status',pEsc(st.status)]);
@@ -5832,7 +5834,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
   out+=`§ 10 — PROVENANCE\n\n`;
   out+=`Operator project:  ${title}\n`;
   out+=`Date:              ${prnTs()}\n`;
-  out+=`App:               Combat Writing v41.34\n`;
+  out+=`App:               Combat Writing v41.35\n`;
   // v36.1 — Status + Publication gated on CHAMPION
   if(championLine){
     out+=`Status:            ${st.status}\n`;
@@ -7058,9 +7060,18 @@ async function saveGroqKey(){
   }
 }
 
+// v41.35 — A slot's switch and its model are read from storage at every round. When storage refuses
+// one, the slot is unchanged: its controls show what is stored again, and the page says so once.
+function groqSlotStays(slot){
+  var toggle=g('groq-toggle-'+slot), on=localStorage.getItem(GROQ_SLOT_MAP[slot].enabledKey);
+  if(toggle)toggle.checked=(on!==null?on:(slot==='c'?'0':'1'))==='1';
+  populateGroqDropdowns();
+  alert(STORAGE_WHY+' Slot '+slot.toUpperCase()+' stays as it was.');
+}
+
 function saveGroqSlotEnabled(slot,enabled){
   var cfg=GROQ_SLOT_MAP[slot];
-  localStorage.setItem(cfg.enabledKey,enabled?'1':'0');
+  if(!putStored(cfg.enabledKey,enabled?'1':'0')){groqSlotStays(slot);return;}
   localStorage.removeItem(cfg.enabledKey+'_by_page');
   if(!enabled) stopGroqRuns(slot);
   updateGroqSlotUI(slot);
@@ -7068,7 +7079,7 @@ function saveGroqSlotEnabled(slot,enabled){
 }
 
 function saveGroqSlotModel(slot,modelId){
-  localStorage.setItem(GROQ_SLOT_MAP[slot].modelKey,modelId);
+  if(!putStored(GROQ_SLOT_MAP[slot].modelKey,modelId)){groqSlotStays(slot);return;}
   // Keep label input in sync so COPY ALL uses a meaningful label
   var cfg=GROQ_SLOT_MAP[slot];
   var labelEl=g(cfg.labelField);
@@ -7191,7 +7202,7 @@ function updateGroqBtn(){
 function armGroq(){
   if(ollamaMode) exitOllamaMode();
   groqArmed=true;
-  localStorage.setItem('cw_groq_armed','1');
+  putStored('cw_groq_armed','1');   // v41.35 — with storage full the crew is armed for this visit
   var card=g('card-SPARRING');
   if(card) card.classList.add('groq-armed');
   var battleCard=g('card-BATTLE');
@@ -7220,7 +7231,8 @@ function armGroq(){
 
 function disarmGroq(){
   groqArmed=false;
-  localStorage.setItem('cw_groq_armed','0');
+  // v41.35 — a DISARM holds through a reload with storage full: a mark that cannot be written over is taken away
+  if(!putStored('cw_groq_armed','0'))try{localStorage.removeItem('cw_groq_armed');}catch(_){}
   stopGroqRuns();
   var card=g('card-SPARRING');
   if(card) card.classList.remove('groq-armed');
@@ -7254,13 +7266,20 @@ function abortGroq(slot){
   stopGroqRuns(slot);
 }
 
+// v41.35 — ▶ with no key saved: it was removed, in this tab or another. The line beside the
+// answer box says so, and the stage's set-up line comes back. The crew stays armed.
+function noGroqKey(box){
+  showReplyNote(box,'No Groq key is saved in this browser. It may have been removed in another tab. Open AI CREW to add it again.');
+  showFirstSteps();
+  g('reply-note-'+box).scrollIntoView({block:'nearest'});   // on a phone ▶ can stand far below the box
+}
 // v41.14 — first is given on the 404 retry only: the open request of the first
 // round. Its texts (first.asked) go out again; only the model is new.
 async function fireGroq(slot,first){
   // v41.22 — nothing goes to Groq while offline shows, a retry included
   if(ollamaMode){failModelRun(first,'cancelled.');return;}
   var key=first?first.key:localStorage.getItem('cw_groq_key');
-  if(!key)return;
+  if(!key)return noGroqKey(GROQ_SLOT_MAP[slot].outputField);
   var cfg=GROQ_SLOT_MAP[slot];
   var model=getSlotModel(slot);
   var mc=getModelConfig(model);
@@ -7379,7 +7398,7 @@ async function fireGroqCustom(slot,customPrompt,sm,ctx,impressionsOnly,first){
   // v41.22 — nothing goes to Groq while offline shows, a retry included
   if(ollamaMode){failModelRun(first,'cancelled.');return;}
   var key=first?first.key:localStorage.getItem('cw_groq_key');
-  if(!key)return;
+  if(!key)return noGroqKey(GROQ_SLOT_MAP[slot].outputField);
   var cfg=GROQ_SLOT_MAP[slot];
   var model=getSlotModel(slot);
   var mc=getModelConfig(model);
@@ -7475,7 +7494,7 @@ async function fireGroqBattle(slot,fieldId,first){
   // v41.22 — nothing goes to Groq while offline shows, a retry included
   if(ollamaMode){failModelRun(first,'cancelled.');return;}
   var key=first?first.key:localStorage.getItem('cw_groq_key');
-  if(!key)return;
+  if(!key)return noGroqKey(GROQ_BATTLE_SLOT_MAP[slot].outputField);
   var cfg=GROQ_BATTLE_SLOT_MAP[slot];
   var stored=localStorage.getItem(cfg.enabledKey);
   var enabled=(stored!==null?stored:(slot==='c'?'0':'1'))==='1';

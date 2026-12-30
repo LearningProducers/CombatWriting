@@ -13,7 +13,9 @@
 //     shows what the box holds, under the name of the model that gave it, and
 //     can be typed in again. What is typed then is saved with the reply.
 //   - COPY ALL during a round takes the box's earlier text.
-//   - The six clear buttons ask nothing and offer UNDO (v41.34): lines a to l, at the end.
+//   - So do 📋 and 🔊 beside the box (v41.35): never the waiting line, and nothing from a box cleared meanwhile.
+//   - The six clear buttons ask nothing and offer UNDO (v41.34): lines a to l. A CLEAR that takes nothing ends no UNDO (v41.35): line m.
+//   - A CLEAR that storage refuses keeps the UNDO of the CLEAR before it, also over a reload: line n.
 //
 // What it does not pin: that a real browser refuses the keys. That was
 // measured in Chrome.
@@ -228,6 +230,36 @@ function good(r){r.answer(200,{choices:[{message:{content:REPLY}}],message:{cont
     expect('k. where the tab cannot keep the copy, CLEAR asks first, in the old words: on no nothing changes; on yes it clears, with no bar',[no,tab.asked.length,tab.el('sm').value,slot(tab),bar(tab)],[[['Clear all fields? Cannot be undone.'],before,SAVED],2,'',null,NONE]);
     tab=await project(); tab.read('TEXT_FIELDS').forEach(function(id){tab.el(id).value='';}); tab.app.onFC(); tab.advance(3000); var notes=tab.read('groqMemory.a.length'); tab.app.clearSession(); var after=[tab.asked,tab.read('groqMemory.a.length'),note(tab)]; tab.app.undoClear();
     expect('l. CLEAR offers UNDO when it took crew notes and no text, and UNDO brings the notes back',[notes>0,after,tab.read('groqMemory.a.length')],[true,[[],0,'Cleared.'],notes]);
+  });
+  await group('m',async function(){
+    var tab=await open(null,null,null,{}); type(tab,'sm',DRAFT); beside(tab,'clearField','sm'); tab.advance(3000); wired(tab,'clearSession');
+    var stands=bar(tab), empty=tab.el('sm').value; tab.app.undoClear();
+    expect('m. a project whose only text is its draft: the ✕ beside it, then CLEAR on the page that is now empty. The bar still stands,'+
+      ' and UNDO brings the draft back, on the page and in storage',[empty,stands,tab.el('sm').value,slot(tab)&&slot(tab).state.sm],['',['Cleared.',true,false],DRAFT,DRAFT]);
+  });
+  await group('n',async function(){
+    var tab=await project(), before=slot(tab); tab.app.clearSession(); type(tab,'sm',NEW); tab.full=function(){return true;}; tab.app.clearSession();
+    var refused=[tab.alerts,tab.el('sm').value,JSON.parse(tab.session.cw_cleared_v1).state.sm]; tab=await tabOn(tab,tab.session); tab.app.undoClear();
+    expect('n. CLEAR, a new draft, storage full, CLEAR again: the page refuses, the draft stays, and the tab\'s copy is the older project again. After a reload UNDO brings it back',
+      [refused,slot(tab),slot(tab,0).state.sm],[[['Storage is full. This project is not saved and stays open.'],NEW,SAVED],before,NEW]);
+  });
+  // ── v41.35: during a round, 📋 and 🔊 beside a box take what it held before, never the waiting line ──
+  // Presses the button the markup wires to fn on that box. this: some button of the page.
+  function beside(t,fn,id){t.read(new RegExp('onclick="('+fn+"\\('"+id+"'[^\"]*)\"").exec(html)[1].replace('this',"g('copy-all-btn')"));}
+  // -> [what 📋 put on the clipboard, what 🔊 read aloud]
+  async function taken(t,id){
+    t.copied=''; t.spoken.length=0; beside(t,'cpf(?:CrewX)?',id); beside(t,'tts',id); await t.settle(); t.read('ttsStop()');
+    return [t.copied,t.spoken.map(function(s){return s.text;}).join(' | ')];
+  }
+  for(const p of [PATHS[0],PATHS[2],PATHS[3]])await group('📋 and 🔊, '+p[0],async function(){
+    var tab=await open(), id=p[1], NEXT='Rating: 9/10. Invented second reply.', named=function(name,text){return (id==='r-x1'?name+':\n':'')+text;};
+    p[3](tab); await tab.settle(); var first=await taken(tab,id); good(chats(tab)[0]); await tab.settle();
+    tab.read("saveGroqSlotModel('a','"+NEW_A.id+"')"); p[3](tab); await tab.settle(); var second=await taken(tab,id);
+    beside(tab,'clearField',id); var emptied=await taken(tab,id);
+    chats(tab)[1].answer(200,{choices:[{message:{content:NEXT}}],message:{content:NEXT}}); await tab.settle();
+    var want=[['',''],[named(OLD_NAME,REPLY),REPLY],['',''],[named(tab.read("getModelLabel('"+NEW_A.id+"')").toUpperCase(),NEXT),NEXT]];
+    expect('📋 and 🔊 during '+p[0]+': nothing from an empty box, then the earlier answer (in Sparring under the name of the model that gave it),'+
+      ' and nothing once the box is cleared. After the round, the reply',[first,second,emptied,await taken(tab,id)],want);
   });
 
   finished=true;
