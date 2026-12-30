@@ -4914,7 +4914,7 @@ function saveToSlotConfirm(idx) {
   const existing = slots[idx];
   if (isDamagedSlot(existing)) { renderSlotsOverlay(); return; }
   if (existing) {
-    if (!confirm('Overwrite slot ' + (idx + 1) + ' — "' + (existing.title || 'Untitled') + '"?')) return;
+    if (!confirm('Overwrite slot ' + (idx + 1) + ': "' + (existing.title || 'Untitled') + '"?')) return;
   }
   const ok = saveCurrentToSlot(idx);
   renderSlotsOverlay();
@@ -4932,7 +4932,7 @@ function askFullSlot(slots) {
   const active = getActiveSlot();
   let idx = nextFullSlot(slots, tabLeft === null ? active : tabLeft);
   if (tabLeft !== null && idx === active) idx = nextFullSlot(slots, active);
-  return idx < 0 || confirm('All slots full. Overwrite slot ' + (idx + 1) + ' — "' + (slots[idx].title || 'Untitled') + '"?') ? idx : null;
+  return idx < 0 || confirm('All slots full. Overwrite slot ' + (idx + 1) + ': "' + (slots[idx].title || 'Untitled') + '"?') ? idx : null;
 }
 function newSession() {
   if (!confirm('Save current session to active slot and start a new session?')) return;

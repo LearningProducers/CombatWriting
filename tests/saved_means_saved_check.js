@@ -629,8 +629,12 @@ function twoTabs(){
 
   // 11. NEW SESSION in a second tab, after the first tab went on.
   var ASK='Save current session to active slot and start a new session?';
-  function over(n,title){return 'All slots full. Overwrite slot '+n+' — "'+title+'"?';}
+  function over(n,title){return 'All slots full. Overwrite slot '+n+': "'+title+'"?';}
   function count(store){return kept(store).filter(function(t){return t!==null;}).length;}
+  group('11. SAVE over a saved project',function(){
+    var tab=open(storeOf(['One','Two'])); tab.app.saveToSlotConfirm(1);
+    expect('11. SAVE over another saved project asks by its number and title',tab.asked,['Overwrite slot 2: "Two"?']);
+  });
   // NEW SESSION stands in the SLOTS list: the list is opened, then it is pressed.
   function pressNew(t){t.app.openSlotsOverlay();t.app.newSession();}
   function told(tab){return tab.alerts.map(function(m){return /another tab/i.test(m);});}

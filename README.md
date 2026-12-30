@@ -248,7 +248,7 @@ sentence updated at v41.8; everything else on this page is new.
   stood at CLEAR, without that box's text. If you duplicate the tab, both
   tabs offer the UNDO, and the project can come back twice. With five saved
   projects, IMPORT and NEW SESSION name the project they ask to write over:
-  All slots full. Overwrite slot 2 — "Its title"? In a second tab whose
+  All slots full. Overwrite slot 2: "Its title"? In a second tab whose
   project a save had moved to another slot, an import of a session file, and
   NEW SESSION after a reload of that tab, no longer ask for the slot that
   holds the first tab's newer text.
