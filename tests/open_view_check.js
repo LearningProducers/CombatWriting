@@ -45,7 +45,7 @@ async function group(label,fn){
 }
 process.on('unhandledRejection',function(e){fail('a promise the page left unhandled',String(e&&e.message||e));});
 
-var NAMES=['fireGroq','fireGroqCustomPrompt','fireGroqAll','fireGroqBattle','fireSparring','fireSparringHP','fireBattle',
+var NAMES=['fireGroq','fireGroqCustomPrompt','fireGroqBattle','fireSparring','fireSparringHP','fireBattle',
   'newSession','clearSession','importState','loadSlot','deleteSlot','exportAll','onFC','armGroq','disarmGroq','abortGroq',
   'saveGroqKey','removeGroqKey','saveGroqSlotEnabled','appendGroqMemory','openFieldOverlay','closeFieldOverlay','clearFieldOverlay','undoClear','copyAllCrew','copyAllBattle'];
 var KEY='fixture-key-one';

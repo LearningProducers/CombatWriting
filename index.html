@@ -2657,17 +2657,16 @@ let pollTimer=null;
 //  OPEN MODEL REQUESTS (v41.14)
 // ─────────────────────────────────────────────
 // Every request that waits for a model, Groq or offline, is in this list from
-// the moment it goes out until it ends, and a staggered crew start is in it
-// while it waits on its timer. A request writes its ending only while it is
-// in the list. leaveProject empties the list, so what one project asked for
-// never reaches the next one.
+// the moment it goes out until it ends. A request writes its ending only while
+// it is in the list. leaveProject empties the list, so what one project asked
+// for never reaches the next one.
 //   slot       the Groq slot, or '' for the offline model
 //   outEl      the field the answer goes to
 //   before     the newest text that field held, but for the waiting lines
 //   waiting    the waiting line the field shows meanwhile
 //   btn, label, abortBtn   the fire button, its own text, the cancel button
 //   stop       the AbortController of its fetch
-//   timer      a staggered start's timer, or a Groq request's time limit
+//   timer      a Groq request's time limit
 var modelRuns = [];
 
 function openModelRun(slot,outEl,btn,abortBtn){
@@ -7380,25 +7379,6 @@ function fireGroqCustomPrompt(slot){
   // If no SM present, HP fires in impressions-only mode — no unsolicited critique or suggestions
   var impressionsOnly=!sm;
   fireGroqCustom(slot,prompt,sm,ctx,impressionsOnly);
-}
-
-function fireGroqAll(){
-  var prompt=g('human-notes').value.trim();
-  if(!prompt){alert('Add a prompt in Human Processing before firing the crew.');return;}
-  var sm=g('sm').value.trim();
-  var ctx=g('context').value.trim();
-  // Stagger fires to avoid rate limits: A=0s, B=2s, C=4s
-  var delays={a:0,b:2000,c:4000};
-  ['a','b','c'].forEach(function(slot){
-    var cfg=GROQ_SLOT_MAP[slot];
-    var stored=localStorage.getItem(cfg.enabledKey);
-    var enabled=(stored!==null?stored:(slot==='c'?'0':'1'))==='1';
-    if(enabled){
-      var impressionsOnly=!sm;
-      var start=openModelRun(slot);
-      start.timer=setTimeout(function(){ if(endModelRun(start)) fireGroqCustom(slot,prompt,sm,ctx,impressionsOnly); }, delays[slot]);
-    }
-  });
 }
 
 async function fireGroqCustom(slot,customPrompt,sm,ctx,impressionsOnly,first){
