@@ -2801,6 +2801,12 @@ function captureReplyRecords(){
 function loadReplyRecords(state){
   const stored=state&&state.__replies,text=(x,n)=>typeof x==='string'&&x.length<=n;
   replyRecords={};replyTexts={};
+  // v41.36 — A project from before v41.18 holds no records: its crew replies take the model name it was saved with.
+  if(state&&stored===undefined)['r-x1','r-x2','r-x3','battle-groq-x1','battle-groq-x2','battle-groq-x3'].forEach(id=>{
+    const name=String(state['label-x'+id.slice(-1)]||''),now=settledText(g(id)),of=Object.values(MODEL_CONFIG).find(m=>m.label===name);
+    const known=of||/^(.{1,60} \d+B|(?=.{1,80}$)(?=.*\d)[A-Z][A-Z0-9.]*(-[A-Z0-9.]+)+)$/.test(name);   // else a name a person typed, or a preset
+    if(now.trim()&&(known||id[0]==='b')){replyRecords[id]={model:of?of.id:'',label:known?name:'Model not recorded',stage:'',draft:null,reply:true,given:groqDraftHash(now)};replyTexts[id]=now;}
+  });
   if(!stored||typeof stored!=='object')return;
   REPLY_BOXES.forEach(id=>{
     const r=Object.prototype.hasOwnProperty.call(stored,id)?stored[id]:null,now=settledText(g(id));
@@ -5390,7 +5396,7 @@ function renderSparring(){
     if(txt){
       const{persona,model}=resolveGroqSlot(slot,'r-x'+(i+1));
       body+=renderResponseCard(persona+hiddenMark('r-x'+(i+1)),model,txt);
-      contributors.push(`${persona} · ${model}`);
+      contributors.push(persona+(model?' · '+model:''));
     }
   });
   // Ollama Sparring rating fire
@@ -5470,8 +5476,8 @@ function renderBattle(){
     bufs.forEach(({slot,field,txt})=>{
       if(!txt)return;
       const{persona,model}=resolveGroqSlot(slot,field);
-      body+=`<div class="cw-zone-block"><span class="cw-prompt-label">${pEsc(persona)} · ${pEsc(model)}${hiddenMark(field)}</span><pre class="cw-prose-inline">${pEsc(txt)}</pre></div>`;
-      contributors.push(`${persona} · ${model} (latest Battle fire)`);
+      body+=`<div class="cw-zone-block"><span class="cw-prompt-label">${pEsc(persona+(model?' · '+model:''))}${hiddenMark(field)}</span><pre class="cw-prose-inline">${pEsc(txt)}</pre></div>`;
+      contributors.push(persona+(model?' · '+model:'')+' (latest Battle fire)');
     });
     body+=`</div>`;
   }
@@ -5809,7 +5815,7 @@ function buildPlainTextSummary(st,sparringContributors,battleContributors){
       bufs.forEach(({slot,f,txt})=>{
         if(!txt)return;
         const{persona,model}=resolveGroqSlot(slot,f);
-        out+=`\n${persona} · ${model}${hiddenMark(f)}:\n${txt}\n`;
+        out+=`\n${persona+(model?' · '+model:'')}${hiddenMark(f)}:\n${txt}\n`;
       });
     }
     out+=`\n\n`;
