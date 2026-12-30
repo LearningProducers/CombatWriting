@@ -192,6 +192,10 @@ function drawer(tab,slot){return tab.el('groq-drawer-model-'+slot).textContent;}
     store.cw_groq_key=KEY; fire(tab); await tab.settle();
     expect('5. '+name+', with a key stored again: the round goes out and the line is gone',[crew(tab).length,tab.el('reply-note-'+box).textContent],[1,'']);
   });
+  await group('5. a box with no line beside it',async function(){
+    var tab=await visit({cw_groq_key:KEY,cw_groq_armed:'1'},[A,B]); delete tab.store.cw_groq_key; tab.read("noGroqKey('no such box')");
+    expect('5. a box with no line beside it: nothing is thrown, and the set-up line comes back',tab.el('crew-step-sparring').style.display,'');
+  });
 
   // 6. Storage full. press: a crew control is pressed -> what the page threw, or '' when it ran to its end.
   function press(tab,code){try{tab.read(code);return '';}catch(e){return String(e&&e.message||e);}}

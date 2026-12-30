@@ -7277,7 +7277,7 @@ function abortGroq(slot){
 function noGroqKey(box){
   showReplyNote(box,'No Groq key is saved in this browser. It may have been removed in another tab. Open AI CREW to add it again.');
   showFirstSteps();
-  g('reply-note-'+box).scrollIntoView({block:'nearest'});   // on a phone ▶ can stand far below the box
+  const line=g('reply-note-'+box);if(line)line.scrollIntoView({block:'nearest'});   // on a phone ▶ can stand far below the box
 }
 // v41.14 — first is given on the 404 retry only: the open request of the first
 // round. Its texts (first.asked) go out again; only the model is new.
