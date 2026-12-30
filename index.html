@@ -1793,7 +1793,7 @@ body:has(#cleared-bar.show) .reply-note { scroll-margin-bottom:76px; } /* v41.35
 <div id="restore-banner">⚡ SESSION RESTORED FROM LAST SAVE</div>
 <div id="ollama-mode-banner">⬤ OFFLINE AI ACTIVE — SINGLE MODEL</div>
 <div id="ollama-cors-note">⚠ <span id="ollama-cors-name">Dolphin3</span> not responding? Restart Ollama with: <strong id="ollama-cors-cmd">OLLAMA_ORIGINS=https://combatwriting.learningproducers.com ollama serve</strong> <span id="ollama-star-note"></span></div>
-<div id="ollama-capability-disclosure">⚠ <strong>Dolphin3 (8B local model)</strong> is reliable for structural critique, S/N analysis, red flag checks, and gauntlet decisions. For factual claims, named entities, and substantive content production, verify against the Groq crew or external sources.</div>
+<div id="ollama-capability-disclosure">⚠ <span id="ollama-cap-dolphin3"><strong>Dolphin3 (8B local model)</strong> is reliable for structural critique, S/N analysis, red flag checks, and gauntlet decisions. For factual claims, named entities, and substantive content production, verify against the Groq crew or external sources.</span><span id="ollama-cap-other" style="display:none"><strong id="ollama-cap-name"></strong> is running because Dolphin3 was not found. We have not tested this model with Combat Writing. Verify what it says against the Groq crew or external sources.</span></div>
 
 <!-- OLLAMA SETUP DRAWER -->
 <div id="ollama-setup-drawer">
@@ -3393,6 +3393,13 @@ function updateOllamaBtn(){
   // Update model tag in sparring panel
   const tag=g('sparring-model-tag');
   if(tag)tag.textContent=ollamaModel?`[${ollamaModel}]`:'';
+  // v41.37 — The capability banner speaks of the model that runs. This runs at
+  // each change of model, so the text stays true while the banner is up. The
+  // name comes from Ollama's list and goes in as text, never as markup.
+  const other=ollamaName()!=='Dolphin3';
+  g('ollama-cap-name').textContent=other?ollamaName():'';
+  g('ollama-cap-dolphin3').style.display=other?'none':'';
+  g('ollama-cap-other').style.display=other?'':'none';
 }
 
 // v38 — One-time-per-session flag for Dolphin3 capability disclosure banner.
