@@ -284,15 +284,15 @@ async function used(models){var t=await open(models);t.app.fireSparring();await 
   });
 
   // 8. The banner at the switch to offline.
-  var DOLPHIN_SAYS='⚠ Dolphin3 (8B local model) is reliable for structural critique, S/N analysis, red flag checks, and gauntlet decisions. For factual claims, named entities, and substantive content production, verify against the Groq crew or external sources.';
-  function otherSays(name){return '⚠ '+name+' is running because Dolphin3 was not found. We have not tested this model with Combat Writing. Verify what it says against the Groq crew or external sources.';}
-  // What a person reads in the banner: its markup as written, less the part
-  // the page hides, with the name the page put in. null when it is not up.
+  var DOLPHIN_SAYS='⚠ <strong>Dolphin3 (8B local model)</strong> is reliable for structural critique, S/N analysis, red flag checks, and gauntlet decisions. For factual claims, named entities, and substantive content production, verify against the Groq crew or external sources.';
+  function otherSays(name){return '⚠ <strong id="ollama-cap-name">'+name+'</strong> is running because Dolphin3 was not found. We have not tested this model with Combat Writing. Verify what it says against the Groq crew or external sources.';}
+  // The banner's markup as written, tags and all, less the part the page
+  // hides, with the name the page put in. null when it is not up.
   function banner(tab){
     if(!tab.el('ollama-capability-disclosure').classList.contains('show'))return null;
     var text=(/<div id="ollama-capability-disclosure">([\s\S]*?)<\/div>/.exec(html)||['',''])[1];
     text=text.replace(/<span id="([^"]+)"[^>]*>([\s\S]*?)<\/span>/g,function(m,id,inner){return tab.el(id).style.display==='none'?'':inner;});
-    return text.replace(/<strong id="ollama-cap-name"><\/strong>/,'\u0000').replace(/<[^>]*>/g,'').replace('\u0000',function(){return tab.el('ollama-cap-name').textContent;});
+    return text.replace('<strong id="ollama-cap-name"></strong>',function(){return '<strong id="ollama-cap-name">'+tab.el('ollama-cap-name').textContent+'</strong>';});
   }
   await group('8. the banner',async function(){
     expect('8. with Dolphin3, the banner word for word',banner(await open([LLAMA,DOLPHIN])),DOLPHIN_SAYS);

@@ -459,7 +459,7 @@ var styled=panel.replace('id="groq-save-btn"','id="groq-save-btn" style="display
 expect('14. refused, planted in the panel: the button with style="display:none"',saveKeyButton(styled).hiddenBy,['display:none']);
 
 // 15. The label over the crew's slots.
-expect('15. the label over the slots, word for word',(html.match(/<div class="groq-crew-label[^"]*">[\s\S]*?<\/div>/g)||[]).map(function(d){return d.replace(/<[^>]*>/g,'');}),['GROQ CREW · FREE TIER']);
+expect('15. the label over the slots, word for word',html.match(/<div class="groq-crew-label[^"]*">[\s\S]*?<\/div>/g),['<div class="groq-crew-label crew-only">GROQ CREW <span>· FREE TIER</span></div>']);
 expect('15. AUTO-FIRE in the file',html.split('AUTO-FIRE').length-1,0);
 
 finished=true;
